@@ -1,3 +1,6 @@
+import { Buffer } from 'buffer';
+import { Connection, PublicKey, SystemProgram, Transaction } from '@solana/web3.js';
+import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getMint, getAccount } from '@solana/spl-token';
 import { getWallets } from '@wallet-standard/app';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
@@ -11,6 +14,8 @@ import {
   Play, Pause, Square, Radio, Cpu, Database, Server, KeyRound,
   Heart, Star, Eye, HelpCircle, Terminal, Activity, Clock
 } from 'lucide-react';
+
+if (!globalThis.Buffer) globalThis.Buffer = Buffer;
 
 /**
  * ============================================================================
@@ -777,6 +782,108 @@ function DevnetBalanceLookup() {
   </section>;
 }
 
+// Test transfers only: sign locally with the connected wallet and broadcast ONLY to Devnet.
+function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider, onRefresh, setParentBusy }) {
+  const [asset, setAsset] = useState('MKW');
+  const [recipient, setRecipient] = useState('');
+  const [amount, setAmount] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const lock = useRef(false);
+  const allowed = network === 'devnet' && walletSubTab === 'vault' && walletState.connected && !!walletState.verifiedSignature;
+  const send = async (e) => {
+    e.preventDefault();
+    if (!allowed || lock.current || result?.signature) return;
+    lock.current = true; setBusy(true); setParentBusy(true); setResult(null);
+    let signature = null, submitted = false;
+    try {
+      const target = connectedProvider.current;
+      if (!target) throw new Error('ウォレットを再接続してください。');
+      const owner = new PublicKey(walletState.publicKey);
+      const dest = new PublicKey(recipient.trim());
+      if (!PublicKey.isOnCurve(dest.toBytes()) || dest.equals(owner)) throw new Error('自分以外のSolanaウォレット公開アドレスを指定してください。');
+      const meta = asset === 'MKT' ? MKT_TOKEN_META : asset === 'MKW' ? MKW_TOKEN_META : null;
+      const decimals = meta ? meta.decimals : 9;
+      if (!/^\d+(\.\d+)?$/.test(amount) || amount.length > 32) throw new Error('数量を正しく入力してください。');
+      const [whole, fraction = ''] = amount.split('.');
+      if (fraction.length > decimals) throw new Error(`小数点以下は${decimals}桁までです。`);
+      const raw = BigInt(whole) * 10n ** BigInt(decimals) + BigInt((fraction.padEnd(decimals, '0') || '0'));
+      if (raw <= 0n || raw > 18446744073709551615n) throw new Error('送金数量が範囲外です。');
+      const connection = new Connection(SOLANA_NETWORKS.devnet.rpc, 'confirmed');
+      const destinationInfo = await connection.getAccountInfo(dest, 'confirmed');
+      if (destinationInfo && !destinationInfo.owner.equals(SystemProgram.programId)) throw new Error('送金先には通常のウォレット公開アドレスを指定してください。');
+      const tx = new Transaction();
+      tx.feePayer = owner;
+      let rent = 0;
+      if (!meta) {
+        if (raw > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('SOL数量が大きすぎます。');
+        tx.add(SystemProgram.transfer({fromPubkey:owner,toPubkey:dest,lamports:Number(raw)}));
+      } else {
+        const mint = new PublicKey(meta.devnetMintAddress);
+        const sourceAta = getAssociatedTokenAddressSync(mint,owner);
+        const destinationAta = getAssociatedTokenAddressSync(mint,dest);
+        const source = await getAccount(connection, sourceAta, 'confirmed');
+        if (!source.owner.equals(owner) || !source.mint.equals(mint) || source.amount < raw || source.isFrozen) throw new Error('送金元のトークン残高が不足しているか、利用できません。');
+        const mintData = await getMint(connection,mint,'confirmed');
+        if (mintData.decimals !== decimals) throw new Error('トークン設定が一致しません。');
+        if (!(await connection.getAccountInfo(destinationAta,'confirmed'))) rent = await connection.getMinimumBalanceForRentExemption(165,'confirmed');
+        tx.add(createAssociatedTokenAccountIdempotentInstruction(owner,destinationAta,dest,mint));
+        tx.add(createTransferCheckedInstruction(sourceAta,mint,destinationAta,owner,raw,decimals));
+      }
+      const latest = await connection.getLatestBlockhash('confirmed');
+      tx.recentBlockhash = latest.blockhash;
+      const fee = (await connection.getFeeForMessage(tx.compileMessage(),'confirmed')).value;
+      if (fee == null) throw new Error('手数料を取得できませんでした。');
+      const solNeeded = BigInt(fee + rent) + (meta ? 0n : raw);
+      if (BigInt(await connection.getBalance(owner,'confirmed')) < solNeeded) throw new Error('送金額または手数料用のテストSOLが不足しています。');
+      if (connectedProvider.current !== target) throw new Error('ウォレットが変更されました。');
+      const message = tx.serializeMessage();
+      let signed;
+      if (target.standard) {
+        const feature = target.provider.features['solana:signTransaction'];
+        const account = target.provider.accounts.find(a => a.address === owner.toBase58() && a.chains.includes('solana:devnet'));
+        if (!feature || !account || !feature.supportedTransactionVersions.includes('legacy')) throw new Error('このウォレットはDevnetのトランザクション署名に対応していません。');
+        const [output] = await feature.signTransaction({account,chain:'solana:devnet',transaction:new Uint8Array(tx.serialize({requireAllSignatures:false,verifySignatures:false}))});
+        signed = Transaction.from(output.signedTransaction);
+      } else {
+        if (target.provider.publicKey?.toString() !== owner.toBase58() || typeof target.provider.signTransaction !== 'function') throw new Error('ウォレットのアカウントを確認して再接続してください。');
+        signed = await target.provider.signTransaction(tx);
+      }
+      if (connectedProvider.current !== target || !signed?.signature || !nacl.verify(new Uint8Array(message),new Uint8Array(signed.serializeMessage())) || !signed.verifySignatures()) throw new Error('署名または取引内容が一致しません。送信を中止しました。');
+      signature = bs58.encode(new Uint8Array(signed.signature));
+      // Never use a wallet broadcast method: the destination RPC is explicitly Devnet.
+      const bytes = signed.serialize();
+      submitted = true;
+      const returned = await connection.sendRawTransaction(bytes,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});
+      if (returned !== signature) throw new Error('RPCの取引IDが一致しません。');
+      setResult({signature,text:'送信済み。ブロックチェーンの確認中です。',kind:'pending'});
+      for (let i=0;i<15;i++) {
+        const status = (await connection.getSignatureStatuses([signature],{searchTransactionHistory:true})).value[0];
+        if (status?.err) { setResult({signature,text:'ブロックチェーン上で取引が失敗しました。',kind:'error'}); return; }
+        if (status?.confirmationStatus === 'confirmed' || status?.confirmationStatus === 'finalized') {
+          setResult({signature,text:'Devnetで送金が確認されました。',kind:'success'});
+          if (connectedProvider.current === target) await onRefresh(owner.toBase58());
+          return;
+        }
+        await new Promise(resolve=>setTimeout(resolve,1500));
+      }
+      throw new Error('確認結果を取得できませんでした。');
+    } catch (err) {
+      setResult({signature:submitted?signature:null,kind:'error',text:submitted?'取引結果が未確定です。再送せず、下の取引IDから確認してください。':(err?.message || '署名または送金準備に失敗しました。')});
+    } finally {lock.current=false;setBusy(false);setParentBusy(false);}
+  };
+  return <form onSubmit={send} className="space-y-3">
+    <p className="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl p-3">Devnetテスト専用。実資金・Spendingの入出金・交換には対応していません。</p>
+    {!allowed && <p className="text-xs text-rose-700">Solana Devnetに切り替え、ウォレットを接続してVaultから操作してください。</p>}
+    <label className="block text-xs font-bold">送金する通貨<select disabled={!allowed||busy||!!result?.signature} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3" value={asset} onChange={e=>setAsset(e.target.value)}><option>SOL</option><option>MKT</option><option>MKW</option></select></label>
+    <label className="block text-xs font-bold">送金先の公開ウォレットアドレス<input disabled={!allowed||busy||!!result?.signature} required value={recipient} onChange={e=>setRecipient(e.target.value)} autoCapitalize="none" autoComplete="off" spellCheck={false} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3 font-mono" placeholder="Solanaの公開アドレス"/></label>
+    <label className="block text-xs font-bold">数量 ({asset})<input disabled={!allowed||busy||!!result?.signature} required inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3" placeholder="1"/></label>
+    <p className="text-[11px] text-[#49333F]/75">送金にはウォレットで取引の承認が必要です。テストSOLの手数料・必要に応じて受取口座作成費がかかります。</p>
+    <button type="submit" disabled={!allowed||busy||!!result?.signature} className="w-full rounded-full bg-[#EC78A7] text-white font-bold text-xs py-3 disabled:opacity-50">{busy?'処理中…':'ウォレットで確認してテスト送金'}</button>
+    {result && <div role="status" className={`p-3 rounded-xl text-xs break-all ${result.kind==='success'?'bg-emerald-50 text-emerald-800':'bg-amber-50 text-amber-900'}`}><p>{result.text}</p>{result.signature && <a href={`https://explorer.solana.com/tx/${result.signature}?cluster=devnet`} target="_blank" rel="noreferrer" className="underline block mt-2">Solana Explorerで取引を確認</a>}</div>}
+  </form>;
+}
+
 export default function App() {
   // Language & Navigation State
   const [lang, setLang] = useState('ja');
@@ -881,7 +988,7 @@ export default function App() {
 
   // Wallet Sub-tab ('spending' | 'vault')
   const [walletSubTab, setWalletSubTab] = useState('spending');
-  const [transferForm, setTransferForm] = useState({ asset: 'SOL', toAddress: '', amount: '' });
+  const [transferBusy, setTransferBusy] = useState(false);
 
   // Notification Log (Real system & security notices only)
   const [notifications] = useState([
@@ -1369,7 +1476,7 @@ export default function App() {
         }}
       />
 
-      <div className="relative z-10 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center p-2">開発プレビュー・初期設定 Devnet｜NFT売買・入出金・報酬配布は未実装。実資金を送らないでください。</div>
+      <div className="relative z-10 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center p-2">開発プレビュー・Devnetテスト送金｜NFT売買・交換・入出金・報酬配布は未実装。実資金を送らないでください。</div>
       {/* Toast Notification Banner */}
       {toastBanner && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md">
@@ -2601,7 +2708,7 @@ export default function App() {
           ==================================================================== */}
       {selectedSneakerDetail && (
         <div className="fixed inset-0 z-50 bg-[#49333F]/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[32px] max-w-md w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-4">
+          <div className="bg-white rounded-[32px] max-w-md w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <span
                 className={`text-xs font-extrabold px-3 py-1 rounded-full border ${
@@ -2660,7 +2767,7 @@ export default function App() {
           ==================================================================== */}
       {escrowNoticeListing && (
         <div className="fixed inset-0 z-50 bg-[#49333F]/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[32px] max-w-md w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-4">
+          <div className="bg-white rounded-[32px] max-w-md w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h4 className="text-base font-extrabold">オンチェーン購入・手数料明細</h4>
               <button
@@ -2720,11 +2827,11 @@ export default function App() {
           ==================================================================== */}
       {walletActionModal && (
         <div className="fixed inset-0 z-50 bg-[#49333F]/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[32px] max-w-md w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-4">
+          <div className="bg-white rounded-[32px] max-w-md w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h4 className="text-base font-extrabold uppercase">{walletActionModal}</h4>
               <button
-                onClick={() => setWalletActionModal(null)}
+                onClick={() => setWalletActionModal(null)} disabled={transferBusy}
                 className="w-8 h-8 rounded-full bg-[#FFF5F8] font-bold text-xs"
               >
                 ✕
@@ -2742,58 +2849,8 @@ export default function App() {
               </div>
             )}
 
-            {(walletActionModal === 'transfer' ||
-              walletActionModal === 'deposit' ||
-              walletActionModal === 'withdraw') && (
-              <div className="space-y-3">
-                <div>
-                  <label className="text-[11px] font-bold block mb-1">送金先Solanaアドレス (Base58検証)</label>
-                  <input
-                    type="text"
-                    value={transferForm.toAddress}
-                    onChange={(e) => setTransferForm({ ...transferForm, toAddress: e.target.value })}
-                    placeholder="Solanaアドレスを入力..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF5F8] border border-[#F5B8D0] text-xs font-mono"
-                  />
-                  {transferForm.toAddress && !validateSolanaBase58Address(transferForm.toAddress) && (
-                    <p className="text-[10px] text-rose-600 mt-1">
-                      無効なSolanaアドレス形式です（32〜44文字のBase58文字列が必要）。
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold block mb-1">数量 ({transferForm.asset})</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.0001"
-                    value={transferForm.amount}
-                    onChange={(e) => setTransferForm({ ...transferForm, amount: e.target.value })}
-                    placeholder="0.00"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF5F8] border border-[#F5B8D0] text-xs font-bold"
-                  />
-                </div>
-                <p className="text-[11px] text-[#49333F]/70">
-                  送金・入出金は未実装です。実際の資金を送らないでください。
-                </p>
-                <button
-                  onClick={() => {
-                    if (!walletState.connected) {
-                      showToast('先にSolanaウォレットを接続してください', 'error');
-                      return;
-                    }
-                    if (!validateSolanaBase58Address(transferForm.toAddress)) {
-                      showToast('有効なSolanaアドレスを入力してください', 'error');
-                      return;
-                    }
-                    showToast('送金機能は未実装です。資金を送らないでください。', 'error');
-                  }}
-                  className="w-full py-3 rounded-full bg-[#EC78A7] text-white text-xs font-bold"
-                >
-                  送金機能は準備中
-                </button>
-              </div>
-            )}
+            {walletActionModal === 'transfer' && <DevnetTransfer network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
+            {(walletActionModal === 'deposit' || walletActionModal === 'withdraw') && <p className="p-4 rounded-xl bg-amber-50 text-amber-900 text-xs">Spendingの入出金は未実装です。資金を送らないでください。</p>}
 
             {(walletActionModal === 'swap' || walletActionModal === 'buy') && (
               <div className="p-4 rounded-2xl bg-[#FFF5F8] border border-[#F5B8D0] text-xs text-[#49333F]/80 space-y-2 leading-relaxed">
@@ -2901,7 +2958,7 @@ export default function App() {
           ==================================================================== */}
       {showNotificationsModal && (
         <div className="fixed inset-0 z-50 bg-[#49333F]/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[32px] max-w-md w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-4">
+          <div className="bg-white rounded-[32px] max-w-md w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h4 className="text-base font-extrabold">システム通知</h4>
               <button
