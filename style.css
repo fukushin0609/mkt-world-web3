@@ -1,0 +1,5 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+html { background:#fff5f8; }
+body { margin:0; min-width:320px; }
