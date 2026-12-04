@@ -202,16 +202,18 @@ const MKT_TOKEN_META = {
   name: 'MKT Governance Token',
   maxSupply: '1,000,000,000',
   decimals: 9,
-  mintAddress: null, // Explicitly null until SPL Mint deployment
-  status: 'UNISSUED_PRE_LAUNCH'
+  mintAddress: null, // Mainnet is not deployed
+  devnetMintAddress: 'F4qceFQBQ3Xhsq8LD3JvqYpbtTfSwR45UL4Ui6NF4gQm',
+  status: 'DEVNET_TEST_ONLY'
 };
 
 const MKW_TOKEN_META = {
   symbol: 'MKW',
   name: 'MKT World Utility Token',
   decimals: 6,
-  mintAddress: null, // Explicitly null until SPL Mint deployment
-  status: 'UNISSUED_PRE_LAUNCH'
+  mintAddress: null, // Mainnet is not deployed
+  devnetMintAddress: 'DDaimKPUikwktwb3sUFrKJFgw9aQ9rNwzqcjB9UAstyL',
+  status: 'DEVNET_TEST_ONLY'
 };
 
 // ----------------------------------------------------------------------------
@@ -708,6 +710,73 @@ function validateSolanaBase58Address(address) {
 // ----------------------------------------------------------------------------
 // 5. MAIN APPLICATION COMPONENT
 // ----------------------------------------------------------------------------
+// Devnet read-only balance lookup. No keypair, signing, or transaction submission.
+async function balanceRpc(endpoint, method, params) {
+  const res = await fetch(endpoint, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({jsonrpc:'2.0', id:1, method, params}),
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await res.json();
+  if (!res.ok || data.error || !data.result) throw new Error('RPC ' + method + ' failed');
+  return data.result;
+}
+async function tokenAmount(endpoint, owner, mint, decimals) {
+  const result = await balanceRpc(endpoint, 'getTokenAccountsByOwner', [owner, {mint}, {encoding:'jsonParsed', commitment:'confirmed'}]);
+  if (!Array.isArray(result.value)) throw new Error('Invalid RPC response');
+  let raw = 0n;
+  for (const entry of result.value) {
+    const info = entry?.account?.data?.parsed?.info;
+    const amount = info?.tokenAmount;
+    if (info?.mint !== mint || info?.owner !== owner || amount?.decimals !== decimals || !/^\d+$/.test(amount?.amount ?? '')) throw new Error('Invalid token account');
+    raw += BigInt(amount.amount);
+  }
+  const scale = 10n ** BigInt(decimals);
+  const frac = (raw % scale).toString().padStart(decimals, '0').replace(/0+$/, '');
+  return (raw / scale).toString() + (frac ? '.' + frac : '');
+}
+function DevnetBalanceLookup() {
+  const [address, setAddress] = useState('');
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const lookup = async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    const owner = address.trim();
+    setResult(null); setError('');
+    try { if (bs58.decode(owner).length !== 32) throw new Error(); }
+    catch { setError('Solanaの公開ウォレットアドレスを確認してください。'); return; }
+    setBusy(true);
+    try {
+      const endpoint = SOLANA_NETWORKS.devnet.rpc;
+      const [sol, mkt, mkw] = await Promise.all([
+        balanceRpc(endpoint, 'getBalance', [owner, {commitment:'confirmed'}]),
+        tokenAmount(endpoint, owner, MKT_TOKEN_META.devnetMintAddress, 9),
+        tokenAmount(endpoint, owner, MKW_TOKEN_META.devnetMintAddress, 6),
+      ]);
+      if (!Number.isSafeInteger(sol.value) || sol.value < 0) throw new Error('Invalid SOL balance');
+      setResult({owner, sol:(sol.value/1e9).toFixed(9), mkt, mkw, time:new Date().toLocaleString('ja-JP')});
+    } catch { setError('残高を取得できませんでした。通信状況・公開アドレスを確認して再試行してください。'); }
+    finally { setBusy(false); }
+  };
+  return <section className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] space-y-3">
+    <h3 className="font-extrabold text-sm">Devnet テスト残高照会</h3>
+    <p className="text-xs text-[#49333F]/75">公開アドレスのみ使用する読み取り専用機能です。ウォレット接続・入金・送金ではありません。</p>
+    <form onSubmit={lookup} className="space-y-2">
+      <label className="block text-xs font-bold" htmlFor="devnet-owner">Solana公開ウォレットアドレス</label>
+      <input id="devnet-owner" value={address} disabled={busy} onChange={e=>{setAddress(e.target.value);setResult(null);setError('');}} placeholder="solana address の結果を貼り付け" autoCapitalize="none" autoComplete="off" spellCheck={false} className="w-full px-3 py-3 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] font-mono text-xs" />
+      <button type="submit" disabled={busy || !address.trim()} className="w-full py-3 rounded-full bg-[#EC78A7] text-white text-xs font-bold disabled:opacity-50">{busy ? '取得中…' : '残高を取得・更新'}</button>
+    </form>
+    {error && <p role="alert" className="text-xs text-rose-700">{error}</p>}
+    {result && <div className="space-y-2" aria-live="polite">
+      <p className="text-[10px] break-all">照会先: {result.owner}</p>
+      {[['SOL',result.sol],['MKT',result.mkt],['MKW',result.mkw]].map(([symbol,value])=><div key={symbol} className="flex justify-between items-center border-t border-[#F5B8D0]/60 py-2 gap-2"><span className="font-bold text-xs">{symbol}</span><span className="font-black text-base break-all text-right">{value}</span></div>)}
+      <p className="text-[10px] text-[#49333F]/60">取得日時: {result.time} / Devnet / 金銭的価値なし</p>
+    </div>}
+  </section>;
+}
+
 export default function App() {
   // Language & Navigation State
   const [lang, setLang] = useState('ja');
@@ -956,12 +1025,16 @@ export default function App() {
           if (typeof uiAmt === 'number') usdcAmount += uiAmt;
         }
 
+        const [mktAmount, mkwAmount] = network === 'devnet' ? await Promise.all([
+          tokenAmount(netCfg.rpc, pubkey, MKT_TOKEN_META.devnetMintAddress, 9),
+          tokenAmount(netCfg.rpc, pubkey, MKW_TOKEN_META.devnetMintAddress, 6),
+        ]) : [null, null];
         if (requestId !== balanceRequestId.current) return;
         setVaultBalances({
           sol: solAmount,
           usdc: usdcAmount,
-          mkt: 0, // MKT SPL Mint not yet deployed
-          mkw: 0, // MKW SPL Mint not yet deployed
+          mkt: mktAmount,
+          mkw: mkwAmount,
           lastFetched: new Date().toLocaleTimeString(),
           fetchError: null,
         });
@@ -1487,7 +1560,7 @@ export default function App() {
               {/* MKT & MKW Mobile Balances */}
               <div className="bg-white/90 backdrop-blur-md rounded-3xl p-3.5 border border-[#D4AF37]/50 shadow-xs">
                 <div className="flex items-center justify-between text-xs text-[#49333F]/70 mb-1">
-                  <span className="font-semibold">MKT / MKW 残高</span>
+                  <span className="font-semibold">MKT / MKW アプリ内残高</span>
                   <Crown className="w-3.5 h-3.5 text-[#D4AF37]" />
                 </div>
                 <div className="text-xs font-bold space-y-0.5">
@@ -2051,6 +2124,7 @@ export default function App() {
             ------------------------------------------------------------------ */}
         {activeTab === 'wallet' && (
           <div className="space-y-5">
+            <DevnetBalanceLookup />
             {/* Top Segmented Toggle: Spending vs Vault */}
             <div className="bg-white/90 p-1.5 rounded-full border border-[#F5B8D0] grid grid-cols-2 max-w-md mx-auto shadow-xs">
               <button
@@ -2156,6 +2230,7 @@ export default function App() {
                 )}
               </div>
 
+              {walletSubTab === 'vault' && vaultBalances.fetchError && <p className="text-xs text-rose-700" role="alert">{vaultBalances.fetchError}</p>}
               <div className="divide-y divide-[#F5B8D0]/40">
                 {/* SOL */}
                 <div className="py-3 flex items-center justify-between">
@@ -2183,14 +2258,14 @@ export default function App() {
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-extrabold">MKW Token</p>
                         <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold">
-                          {t.unissued}
+                          {network === 'devnet' ? 'Devnet テスト用' : t.unissued}
                         </span>
                       </div>
-                      <p className="text-[10px] text-[#49333F]/60">SPL Mintアドレス発行後に有効化</p>
+                      <p className="text-[10px] text-[#49333F]/60">Devnet発行済み・Mainnet未発行</p>
                     </div>
                   </div>
                   <span className="text-base font-black">
-                    {(walletSubTab === 'spending' ? spendingBalances.mkw : vaultBalances.mkw).toFixed(2)} MKW
+                    {walletSubTab === 'spending' ? spendingBalances.mkw.toFixed(2) : (!walletState.connected || !vaultBalances.lastFetched || vaultBalances.fetchError || network !== 'devnet' || vaultBalances.mkw == null ? '—' : vaultBalances.mkw)} MKW
                   </span>
                 </div>
 
@@ -2204,14 +2279,14 @@ export default function App() {
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-extrabold">MKT Governance</p>
                         <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold">
-                          {t.unissued}
+                          {network === 'devnet' ? 'Devnet テスト用' : t.unissued}
                         </span>
                       </div>
-                      <p className="text-[10px] text-[#49333F]/60">最大供給量: 1,000,000,000 MKT</p>
+                      <p className="text-[10px] text-[#49333F]/60">予定最大供給量: 1,000,000,000 MKT（未設定）</p>
                     </div>
                   </div>
                   <span className="text-base font-black">
-                    {(walletSubTab === 'spending' ? spendingBalances.mkt : vaultBalances.mkt).toFixed(2)} MKT
+                    {walletSubTab === 'spending' ? spendingBalances.mkt.toFixed(2) : (!walletState.connected || !vaultBalances.lastFetched || vaultBalances.fetchError || network !== 'devnet' || vaultBalances.mkt == null ? '—' : vaultBalances.mkt)} MKT
                   </span>
                 </div>
 
