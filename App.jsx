@@ -1,6 +1,6 @@
 import { Buffer } from 'buffer';
-import { Connection, PublicKey, SystemProgram, Transaction, ComputeBudgetProgram } from '@solana/web3.js';
-import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getMint, getAccount } from '@solana/spl-token';
+import { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction, ComputeBudgetProgram } from '@solana/web3.js';
+import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getMint, getAccount, NATIVE_MINT, TOKEN_PROGRAM_ID, createInitializeAccountInstruction, createCloseAccountInstruction } from '@solana/spl-token';
 import { getWallets } from '@wallet-standard/app';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
@@ -904,7 +904,7 @@ function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider,
     } finally {lock.current=false;setBusy(false);setParentBusy(false);}
   };
   return <form onSubmit={send} className="space-y-3">
-    <p className="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl p-3">Devnetテスト専用。実資金・Spendingの入出金・交換には対応していません。</p>
+    <p className="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl p-3">Devnetテスト送金専用。実資金・Spendingの入出金には対応していません。</p>
     {!allowed && <p className="text-xs text-rose-700">Solana Devnetに切り替え、ウォレットを接続してVaultから操作してください。</p>}
     <label className="block text-xs font-bold">送金する通貨<select disabled={!allowed||busy||!!result?.signature} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3" value={asset} onChange={e=>setAsset(e.target.value)}><option>SOL</option><option>MKT</option><option>MKW</option></select></label>
     <label className="block text-xs font-bold">送金先の公開ウォレットアドレス<input disabled={!allowed||busy||!!result?.signature} required value={recipient} onChange={e=>setRecipient(e.target.value)} autoCapitalize="none" autoComplete="off" spellCheck={false} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3 font-mono" placeholder="Solanaの公開アドレス"/></label>
@@ -913,6 +913,152 @@ function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider,
     <button type="submit" disabled={!allowed||busy||!!result?.signature||pendingPrior} className="w-full rounded-full bg-[#EC78A7] text-white font-bold text-xs py-3 disabled:opacity-50">{busy?'処理中…':'ウォレットで確認してテスト送金'}</button>
     {diagnostic && <div className="p-3 rounded-xl bg-slate-50 text-xs break-all" role="status"><b>前回・現在の処理記録</b><p>{diagnostic.time}：{diagnostic.text}</p>{diagnostic.signature && <a href={`https://explorer.solana.com/tx/${diagnostic.signature}?cluster=devnet`} target="_blank" rel="noreferrer" className="underline block mt-2">取引IDを確認</a>}{pendingPrior && <p>二重送金防止のため、結果未確定の間は送金を停止しています。</p>}{pendingPrior && <button type="button" disabled={busy} onClick={checkPrior} className="underline mt-2">取引結果を再確認する</button>}</div>}
     {result && <div role="status" className={`p-3 rounded-xl text-xs break-all ${result.kind==='success'?'bg-emerald-50 text-emerald-800':'bg-amber-50 text-amber-900'}`}><p>{result.text}</p>{result.signature && <a href={`https://explorer.solana.com/tx/${result.signature}?cluster=devnet`} target="_blank" rel="noreferrer" className="underline block mt-2">Solana Explorerで取引を確認</a>}</div>}
+  </form>;
+}
+
+// Devnet-only direct Raydium CPMM swap. No external trade API or private keys.
+const SWAP_POOLS = {
+  MKT: 'F7FrRawd2MGoK2LSTVF7FHsfuqFvmscqKuJBZkjfawR3',
+  MKW: '3SDKG9q8MK9xWjPCw6oZ7gq8ydcXeU4edYseU36qqRgz',
+};
+const SWAP_PROGRAM = 'DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb';
+const swapDecimals = a => a === 'MKW' ? 6 : 9;
+const swapMint = a => a === 'SOL' ? NATIVE_MINT : new PublicKey(a === 'MKT' ? MKT_TOKEN_META.devnetMintAddress : MKW_TOKEN_META.devnetMintAddress);
+function swapRaw(s, decimals) {
+  if (!/^\d+(\.\d+)?$/.test(s) || s.length > 32) throw new Error('数量を正しく入力してください。');
+  const [w,f=''] = s.split('.');
+  if (f.length > decimals) throw new Error(`小数点以下は${decimals}桁までです。`);
+  const raw = BigInt(w)*10n**BigInt(decimals)+BigInt(f.padEnd(decimals,'0')||'0');
+  if (raw <= 0n || raw > 18446744073709551615n) throw new Error('数量が範囲外です。');
+  return raw;
+}
+function swapFormat(raw, decimals) {
+  const s = raw.toString().padStart(decimals+1,'0');
+  return s.slice(0,-decimals)+(s.slice(-decimals).replace(/0+$/,'') ? '.'+s.slice(-decimals).replace(/0+$/,'') : '');
+}
+const swapConnection = () => new Connection(SOLANA_NETWORKS.devnet.rpc,'confirmed');
+async function readDevnetSwap(connection, from, to, amount) {
+  if (!['SOL:MKT','MKT:SOL','SOL:MKW','MKW:SOL'].includes(`${from}:${to}`)) throw new Error('この交換ペアには対応していません。');
+  const raw = swapRaw(amount,swapDecimals(from));
+  const pool = new PublicKey(SWAP_POOLS[from==='SOL'?to:from]);
+  const program = new PublicKey(SWAP_PROGRAM);
+  const info = await connection.getAccountInfo(pool,'confirmed');
+  if (!info || !info.owner.equals(program) || info.data.length !== 637 || !info.data.subarray(0,8).equals(Buffer.from([247,237,227,245,215,195,222,70]))) throw new Error('DevnetのCPMMプールを検証できません。');
+  const d = info.data;
+  const pk = offset => new PublicKey(d.subarray(offset,offset+32));
+  const config = pk(8), vaults = [pk(72),pk(104)], mints = [pk(168),pk(200)], observation=pk(296);
+  const authority = PublicKey.findProgramAddressSync([Buffer.from('vault_and_lp_mint_auth_seed')],program)[0];
+  if ((d[329]&4) || d.readBigUInt64LE(373)>BigInt(Math.floor(Date.now()/1000))) throw new Error('現在このプールは交換できません。');
+  // Only legacy SPL, original no-creator-fee pool layout is supported.
+  if (d[390] !== 0 || !pk(232).equals(TOKEN_PROGRAM_ID) || !pk(264).equals(TOKEN_PROGRAM_ID)) throw new Error('未対応のトークンプログラムまたは追加手数料設定です。');
+  const i = mints[0].equals(swapMint(from)) ? 0 : 1, j=1-i;
+  if (!mints[i].equals(swapMint(from)) || !mints[j].equals(swapMint(to)) || d[331+i]!==swapDecimals(from) || d[331+j]!==swapDecimals(to)) throw new Error('プールの通貨設定が一致しません。');
+  const [cfg,v0,v1] = await Promise.all([connection.getAccountInfo(config,'confirmed'),getAccount(connection,vaults[0],'confirmed'),getAccount(connection,vaults[1],'confirmed')]);
+  if (!cfg || !cfg.owner.equals(program) || cfg.data.length<20 || !cfg.data.subarray(0,8).equals(Buffer.from([218,244,33,104,203,203,43,111]))) throw new Error('プール手数料を検証できません。');
+  const feeRate=cfg.data.readBigUInt64LE(12);
+  if (feeRate>=1000000n) throw new Error('手数料設定が範囲外です。');
+  if (![v0,v1].every((v,k)=>v.owner.equals(authority)&&v.mint.equals(mints[k])&&!v.isFrozen)) throw new Error('プール金庫の検証に失敗しました。');
+  const reserves=[v0.amount-d.readBigUInt64LE(341)-d.readBigUInt64LE(357)-d.readBigUInt64LE(397),v1.amount-d.readBigUInt64LE(349)-d.readBigUInt64LE(365)-d.readBigUInt64LE(405)];
+  if (reserves.some(x=>x<=0n)) throw new Error('プールに流動性がありません。');
+  const fee=(raw*feeRate+999999n)/1000000n, net=raw-fee;
+  const out=net*reserves[j]/(reserves[i]+net), min=out*995n/1000n;
+  if (net<=0n || min<=0n) throw new Error('交換数量が小さすぎます。');
+  return {raw,out,min,fee,feeRate,pool,program,config,authority,vaults,mints,observation,i,j,when:Date.now(),from,to,amount};
+}
+function DevnetSwap({network,walletSubTab,walletState,connectedProvider,onRefresh,setParentBusy}) {
+  const [from,setFrom]=useState('SOL'), [to,setTo]=useState('MKT'), [amount,setAmount]=useState('0.001');
+  const [quote,setQuote]=useState(null), [busy,setBusy]=useState(false), [loading,setLoading]=useState(false), [error,setError]=useState('');
+  const lock=useRef(false), quoteSeq=useRef(0);
+  const storageKey=`mkt-devnet-swap-v1:${walletState.publicKey||'none'}`;
+  const [record,setRecord]=useState(()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'null')}catch{return null}});
+  const pending=record?.state==='pending';
+  const allowed=network==='devnet'&&walletSubTab==='vault'&&walletState.connected&&!!walletState.verifiedSignature;
+  const store=(state,signature,description)=>{
+    const entry={state,signature,description,time:new Date().toLocaleString('ja-JP')};
+    localStorage.setItem(storageKey,JSON.stringify(entry)); setRecord(entry);
+  };
+  const refresh=async()=>{
+    if (!allowed||lock.current) return;
+    const seq=++quoteSeq.current;
+    setQuote(null);setError('');setLoading(true);
+    try {const q=await readDevnetSwap(swapConnection(),from,to,amount);if(seq===quoteSeq.current)setQuote(q);}
+    catch(e){if(seq===quoteSeq.current)setError(e.message||'レート取得に失敗しました。');}
+    finally{if(seq===quoteSeq.current)setLoading(false);}
+  };
+  useEffect(()=>{setQuote(null);setLoading(false);setError('');const timer=setTimeout(refresh,500);return()=>{clearTimeout(timer);quoteSeq.current++;};},[from,to,amount,allowed]);
+  const check=async()=>{
+    if (!pending||busy||lock.current)return;
+    lock.current=true;setBusy(true);setParentBusy(true);setError('');
+    try{const s=(await swapConnection().getSignatureStatuses([record.signature],{searchTransactionHistory:true})).value[0];
+      if(s?.err)store('failed',record.signature,'オンチェーン取引失敗。');
+      else if(['confirmed','finalized'].includes(s?.confirmationStatus)){store('success',record.signature,'Devnetで交換が確認されました。');await onRefresh(walletState.publicKey);}
+      else setError('結果はまだ未確定です。再送せずExplorerで確認してください。');
+    }catch(e){setError(e.message||'確認できませんでした。');}finally{lock.current=false;setBusy(false);setParentBusy(false);}
+  };
+  const send=async(e)=>{
+    e.preventDefault();if(!allowed||lock.current||pending||!quote||loading||quote.from!==from||quote.to!==to||quote.amount!==amount)return;
+    lock.current=true;setBusy(true);setParentBusy(true);setError('');let signature=null,submitted=false;
+    try{
+      const target=connectedProvider.current;if(!target)throw new Error('ウォレットを再接続してください。');
+      const owner=new PublicKey(walletState.publicKey), connection=swapConnection();
+      const q=await readDevnetSwap(connection,from,to,amount);
+      if(Date.now()-quote.when>30000||q.out<quote.min){setQuote(q);throw new Error('レートが更新されました。新しい数量を確認してから再度操作してください。');}
+      const tx=new Transaction();tx.feePayer=owner;
+      tx.add(ComputeBudgetProgram.setComputeUnitLimit({units:250000}),ComputeBudgetProgram.setComputeUnitPrice({microLamports:1000}));
+      const seed='mkt'+Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('');
+      const wsol=await PublicKey.createWithSeed(owner,seed,TOKEN_PROGRAM_ID);
+      const rent=await connection.getMinimumBalanceForRentExemption(165,'confirmed');
+      const fund=BigInt(rent)+(from==='SOL'?q.raw:0n);
+      if(fund>BigInt(Number.MAX_SAFE_INTEGER))throw new Error('SOL数量が大きすぎます。');
+      tx.add(SystemProgram.createAccountWithSeed({fromPubkey:owner,basePubkey:owner,newAccountPubkey:wsol,seed,lamports:Number(fund),space:165,programId:TOKEN_PROGRAM_ID}),createInitializeAccountInstruction(wsol,NATIVE_MINT,owner));
+      const tokenMint=swapMint(from==='SOL'?to:from), ata=getAssociatedTokenAddressSync(tokenMint,owner);
+      let extraRent=0;
+      if(from==='SOL'){
+        if(!(await connection.getAccountInfo(ata,'confirmed')))extraRent=rent;
+        tx.add(createAssociatedTokenAccountIdempotentInstruction(owner,ata,owner,tokenMint));
+      }else{
+        const a=await getAccount(connection,ata,'confirmed');if(a.amount<q.raw||a.isFrozen||!a.owner.equals(owner)||!a.mint.equals(tokenMint))throw new Error('トークン残高不足または口座が利用できません。');
+      }
+      const ro=pubkey=>({pubkey,isSigner:false,isWritable:false}),rw=pubkey=>({pubkey,isSigner:false,isWritable:true});
+      const data=Buffer.alloc(24);Buffer.from([143,190,90,218,196,30,51,222]).copy(data);data.writeBigUInt64LE(q.raw,8);data.writeBigUInt64LE(quote.min,16);
+      tx.add(new TransactionInstruction({programId:q.program,keys:[{pubkey:owner,isSigner:true,isWritable:false},ro(q.authority),ro(q.config),rw(q.pool),rw(from==='SOL'?wsol:ata),rw(from==='SOL'?ata:wsol),rw(q.vaults[q.i]),rw(q.vaults[q.j]),ro(TOKEN_PROGRAM_ID),ro(TOKEN_PROGRAM_ID),ro(q.mints[q.i]),ro(q.mints[q.j]),rw(q.observation)],data}));
+      tx.add(createCloseAccountInstruction(wsol,owner,owner));
+      const latest=await connection.getLatestBlockhash('confirmed');tx.recentBlockhash=latest.blockhash;
+      const networkFee=(await connection.getFeeForMessage(tx.compileMessage(),'confirmed')).value;
+      if(networkFee==null||BigInt(await connection.getBalance(owner,'confirmed'))<fund+BigInt(extraRent+networkFee))throw new Error('手数料または一時口座用のテストSOLが不足しています。');
+      if(connectedProvider.current!==target)throw new Error('ウォレットが変更されました。');
+      const message=tx.serializeMessage();let signed;
+      if(target.standard){const feature=target.provider.features['solana:signTransaction'];const account=target.provider.accounts.find(a=>a.address===owner.toBase58()&&a.chains.includes('solana:devnet'));if(!feature||!account||!feature.supportedTransactionVersions.includes('legacy'))throw new Error('DevnetのLEGACY署名に対応していません。');const [output]=await feature.signTransaction({account,chain:'solana:devnet',transaction:new Uint8Array(tx.serialize({requireAllSignatures:false,verifySignatures:false}))});signed=Transaction.from(output.signedTransaction);}
+      else{if(target.provider.publicKey?.toString()!==owner.toBase58()||typeof target.provider.signTransaction!=='function')throw new Error('ウォレットを再接続してください。');signed=await target.provider.signTransaction(tx);}
+      if(connectedProvider.current!==target||!signed?.signature||!signed.verifySignatures()||!nacl.verify(new Uint8Array(message),new Uint8Array(signed.serializeMessage())))throw new Error('署名または取引内容の検証に失敗しました。送信していません。');
+      if(await connection.getBlockHeight('confirmed')>latest.lastValidBlockHeight)throw new Error('署名の有効期限が切れました。再度レートを取得してください。');
+      signature=bs58.encode(new Uint8Array(signed.signature));
+      store('pending',signature,`${amount} ${from} → ${to}：送信開始・結果未確定`);submitted=true;
+      const returned=await connection.sendRawTransaction(signed.serialize(),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2});
+      if(returned!==signature)throw new Error('取引IDが一致しません。');
+      for(let n=0;n<15;n++){
+        const s=(await connection.getSignatureStatuses([signature],{searchTransactionHistory:true})).value[0];
+        if(s?.err){store('failed',signature,'オンチェーン取引失敗。');return;}
+        if(['confirmed','finalized'].includes(s?.confirmationStatus)){store('success',signature,'Devnetで交換が確認されました。');setQuote(null);await onRefresh(owner.toBase58());return;}
+        await new Promise(r=>setTimeout(r,1500));
+      }
+      throw new Error('結果未確定です。');
+    }catch(e){setError(submitted?'結果未確定です。再送せず取引IDを確認してください。':(e.message||'交換に失敗しました。'));}
+    finally{lock.current=false;setBusy(false);setParentBusy(false);}
+  };
+  const cls='w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3';
+  return <form onSubmit={send} className="space-y-3">
+    <p className="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl p-3">Devnet専用 / Raydium CPMM直接交換。実資金・Spendingには非対応。</p>
+    {!allowed&&<p className="text-xs text-rose-700">Devnetでウォレットを接続してVaultを選択してください。</p>}
+    <label className="block text-xs font-bold">支払う通貨<select className={cls} disabled={busy||pending} value={from} onChange={e=>{const a=e.target.value;setFrom(a);if(a!=='SOL')setTo('SOL');else if(to==='SOL')setTo('MKT');}}>{['SOL','MKT','MKW'].map(a=><option key={a}>{a}</option>)}</select></label>
+    <input className={cls} aria-label="支払数量" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} disabled={busy||pending}/>
+    <button type="button" className="block mx-auto rounded-full bg-[#F9D5E5] p-3" disabled={busy||pending} onClick={()=>{setFrom(to);setTo(from);setAmount('');}}>↓ 交換方向を反転</button>
+    <label className="block text-xs font-bold">受け取る通貨<select className={cls} disabled={busy||pending} value={to} onChange={e=>setTo(e.target.value)}>{(from==='SOL'?['MKT','MKW']:['SOL']).map(a=><option key={a}>{a}</option>)}</select></label>
+    <div className="rounded-2xl border border-[#F5B8D0] bg-[#FFF5F8] p-4"><p className="text-xs">受取見積り（オンチェーン残高から計算）</p><p className="text-2xl font-extrabold break-all">{quote?swapFormat(quote.out,swapDecimals(to)):loading?'取得中…':'—'} {to}</p>{quote&&<div className="text-xs space-y-1 mt-2"><p>最低受取: {swapFormat(quote.min,swapDecimals(to))} {to}</p><p>交換手数料: {swapFormat(quote.fee,swapDecimals(from))} {from}（{Number(quote.feeRate)/10000}%）</p><p>スリッページ許容: 0.5% / 別途SOLネットワーク手数料・一時口座資金</p></div>}</div>
+    <button type="button" onClick={refresh} disabled={!allowed||busy||loading||pending} className="w-full rounded-full border border-[#F5B8D0] p-2 text-xs font-bold disabled:opacity-50">レート更新</button>
+    <button type="submit" disabled={!allowed||busy||loading||pending||!quote||quote.from!==from||quote.to!==to||quote.amount!==amount} className="w-full rounded-full bg-[#EC78A7] text-white font-bold py-3 disabled:opacity-50">{busy?'処理中…':'ウォレットで確認して交換'}</button>
+    {error&&<p role="alert" className="text-xs bg-amber-50 text-amber-900 rounded-xl p-3 break-all">{error}</p>}
+    {record&&<div className="p-3 rounded-xl bg-slate-50 text-xs break-all" role="status"><b>前回・現在の取引</b><p>{record.time}：{record.description}</p><a className="underline block mt-2" target="_blank" rel="noreferrer" href={`https://explorer.solana.com/tx/${record.signature}?cluster=devnet`}>Solana Explorerで取引を確認</a>{pending&&<button type="button" onClick={check} disabled={busy} className="underline mt-2">取引結果を再確認（再送停止中）</button>}</div>}
   </form>;
 }
 
@@ -1508,7 +1654,7 @@ export default function App() {
         }}
       />
 
-      <div className="relative z-10 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center p-2">開発プレビュー・Devnetテスト送金｜NFT売買・交換・入出金・報酬配布は未実装。実資金を送らないでください。</div>
+      <div className="relative z-10 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center p-2">開発プレビュー・Devnetテスト送金・Swap｜NFT売買・Spending入出金・報酬配布は未実装。実資金を送らないでください。</div>
       {/* Toast Notification Banner */}
       {toastBanner && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md">
@@ -2884,7 +3030,8 @@ export default function App() {
             {walletActionModal === 'transfer' && <DevnetTransfer network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
             {(walletActionModal === 'deposit' || walletActionModal === 'withdraw') && <p className="p-4 rounded-xl bg-amber-50 text-amber-900 text-xs">Spendingの入出金は未実装です。資金を送らないでください。</p>}
 
-            {(walletActionModal === 'swap' || walletActionModal === 'buy') && (
+            {walletActionModal === 'swap' && <DevnetSwap key={walletState.publicKey||'none'} network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
+            {walletActionModal === 'buy' && (
               <div className="p-4 rounded-2xl bg-[#FFF5F8] border border-[#F5B8D0] text-xs text-[#49333F]/80 space-y-2 leading-relaxed">
                 <p className="font-extrabold text-[#49333F]">DEX流動性・法定通貨オンランプ検証</p>
                 <p>
