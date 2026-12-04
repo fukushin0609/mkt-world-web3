@@ -1,5 +1,5 @@
 import { Buffer } from 'buffer';
-import { Connection, PublicKey, SystemProgram, Transaction } from '@solana/web3.js';
+import { Connection, PublicKey, SystemProgram, Transaction, ComputeBudgetProgram } from '@solana/web3.js';
 import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getMint, getAccount } from '@solana/spl-token';
 import { getWallets } from '@wallet-standard/app';
 import bs58 from 'bs58';
@@ -790,10 +790,32 @@ function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider,
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const lock = useRef(false);
+  const diagnosticKey = `mkt-devnet-transfer-v2:${walletState.publicKey || 'none'}`;
+  const [diagnostic, setDiagnostic] = useState(() => { try { return JSON.parse(localStorage.getItem(diagnosticKey) || 'null'); } catch { return null; } });
+  const recordDiagnostic = (text, signature = null) => {
+    const entry = {text, signature, time: new Date().toLocaleString('ja-JP')};
+    try { localStorage.setItem(diagnosticKey, JSON.stringify(entry)); } catch (_) {}
+    setDiagnostic(entry);
+  };
   const allowed = network === 'devnet' && walletSubTab === 'vault' && walletState.connected && !!walletState.verifiedSignature;
+  const pendingPrior = !!diagnostic?.signature && /送信開始|未確定/.test(diagnostic.text || '');
+  const checkPrior = async () => {
+    if (!pendingPrior || busy || lock.current) return;
+    lock.current = true; setBusy(true);
+    try {
+      const connection = new Connection(SOLANA_NETWORKS.devnet.rpc, 'confirmed');
+      const status = (await connection.getSignatureStatuses([diagnostic.signature], {searchTransactionHistory:true})).value[0];
+      if (status?.err) recordDiagnostic('ブロックチェーン上で取引が失敗しました。', diagnostic.signature);
+      else if (status?.confirmationStatus === 'confirmed' || status?.confirmationStatus === 'finalized') {
+        recordDiagnostic('Devnetで送金が確認されました。', diagnostic.signature);
+        await onRefresh(walletState.publicKey);
+      } else recordDiagnostic('取引結果が未確定です。再送せず取引IDを確認してください。', diagnostic.signature);
+    } catch (_) { recordDiagnostic('取引結果が未確定です。通信エラー。再送せず取引IDを確認してください。', diagnostic.signature); }
+    finally { lock.current = false; setBusy(false); }
+  };
   const send = async (e) => {
     e.preventDefault();
-    if (!allowed || lock.current || result?.signature) return;
+    if (!allowed || lock.current || result?.signature || pendingPrior) return;
     lock.current = true; setBusy(true); setParentBusy(true); setResult(null);
     let signature = null, submitted = false;
     try {
@@ -814,6 +836,9 @@ function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider,
       if (destinationInfo && !destinationInfo.owner.equals(SystemProgram.programId)) throw new Error('送金先には通常のウォレット公開アドレスを指定してください。');
       const tx = new Transaction();
       tx.feePayer = owner;
+      // Explicit bounded compute budget prevents Phantom from adding its own priority-fee instructions.
+      tx.add(ComputeBudgetProgram.setComputeUnitLimit({units: 100000}));
+      tx.add(ComputeBudgetProgram.setComputeUnitPrice({microLamports: 1000}));
       let rent = 0;
       if (!meta) {
         if (raw > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('SOL数量が大きすぎます。');
@@ -838,6 +863,7 @@ function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider,
       if (BigInt(await connection.getBalance(owner,'confirmed')) < solNeeded) throw new Error('送金額または手数料用のテストSOLが不足しています。');
       if (connectedProvider.current !== target) throw new Error('ウォレットが変更されました。');
       const message = tx.serializeMessage();
+      recordDiagnostic('ウォレットの署名待ち。送信前です。');
       let signed;
       if (target.standard) {
         const feature = target.provider.features['solana:signTransaction'];
@@ -849,18 +875,22 @@ function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider,
         if (target.provider.publicKey?.toString() !== owner.toBase58() || typeof target.provider.signTransaction !== 'function') throw new Error('ウォレットのアカウントを確認して再接続してください。');
         signed = await target.provider.signTransaction(tx);
       }
-      if (connectedProvider.current !== target || !signed?.signature || !nacl.verify(new Uint8Array(message),new Uint8Array(signed.serializeMessage())) || !signed.verifySignatures()) throw new Error('署名または取引内容が一致しません。送信を中止しました。');
+      if (connectedProvider.current !== target) throw new Error('署名中にウォレット接続が変化しました。送信を中止しました。');
+      if (!signed?.signature || !signed.verifySignatures()) throw new Error('有効な取引署名を取得できませんでした。送信を中止しました。');
+      if (!nacl.verify(new Uint8Array(message),new Uint8Array(signed.serializeMessage()))) throw new Error('Phantomが取引内容を変更したため、安全確認で送信を中止しました。');
       signature = bs58.encode(new Uint8Array(signed.signature));
       // Never use a wallet broadcast method: the destination RPC is explicitly Devnet.
       const bytes = signed.serialize();
       submitted = true;
+      recordDiagnostic('署名検証済み。Devnetへ送信開始。結果確認まで再送しないでください。', signature);
       const returned = await connection.sendRawTransaction(bytes,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});
       if (returned !== signature) throw new Error('RPCの取引IDが一致しません。');
       setResult({signature,text:'送信済み。ブロックチェーンの確認中です。',kind:'pending'});
       for (let i=0;i<15;i++) {
         const status = (await connection.getSignatureStatuses([signature],{searchTransactionHistory:true})).value[0];
-        if (status?.err) { setResult({signature,text:'ブロックチェーン上で取引が失敗しました。',kind:'error'}); return; }
+        if (status?.err) { recordDiagnostic('ブロックチェーン上で取引が失敗しました。', signature); setResult({signature,text:'ブロックチェーン上で取引が失敗しました。',kind:'error'}); return; }
         if (status?.confirmationStatus === 'confirmed' || status?.confirmationStatus === 'finalized') {
+          recordDiagnostic('Devnetで送金が確認されました。', signature);
           setResult({signature,text:'Devnetで送金が確認されました。',kind:'success'});
           if (connectedProvider.current === target) await onRefresh(owner.toBase58());
           return;
@@ -869,6 +899,7 @@ function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider,
       }
       throw new Error('確認結果を取得できませんでした。');
     } catch (err) {
+      recordDiagnostic(submitted ? '取引結果が未確定です。再送せず取引IDを確認してください。' : (err?.message || '署名または送金準備に失敗しました。'), submitted ? signature : null);
       setResult({signature:submitted?signature:null,kind:'error',text:submitted?'取引結果が未確定です。再送せず、下の取引IDから確認してください。':(err?.message || '署名または送金準備に失敗しました。')});
     } finally {lock.current=false;setBusy(false);setParentBusy(false);}
   };
@@ -879,7 +910,8 @@ function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider,
     <label className="block text-xs font-bold">送金先の公開ウォレットアドレス<input disabled={!allowed||busy||!!result?.signature} required value={recipient} onChange={e=>setRecipient(e.target.value)} autoCapitalize="none" autoComplete="off" spellCheck={false} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3 font-mono" placeholder="Solanaの公開アドレス"/></label>
     <label className="block text-xs font-bold">数量 ({asset})<input disabled={!allowed||busy||!!result?.signature} required inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3" placeholder="1"/></label>
     <p className="text-[11px] text-[#49333F]/75">送金にはウォレットで取引の承認が必要です。テストSOLの手数料・必要に応じて受取口座作成費がかかります。</p>
-    <button type="submit" disabled={!allowed||busy||!!result?.signature} className="w-full rounded-full bg-[#EC78A7] text-white font-bold text-xs py-3 disabled:opacity-50">{busy?'処理中…':'ウォレットで確認してテスト送金'}</button>
+    <button type="submit" disabled={!allowed||busy||!!result?.signature||pendingPrior} className="w-full rounded-full bg-[#EC78A7] text-white font-bold text-xs py-3 disabled:opacity-50">{busy?'処理中…':'ウォレットで確認してテスト送金'}</button>
+    {diagnostic && <div className="p-3 rounded-xl bg-slate-50 text-xs break-all" role="status"><b>前回・現在の処理記録</b><p>{diagnostic.time}：{diagnostic.text}</p>{diagnostic.signature && <a href={`https://explorer.solana.com/tx/${diagnostic.signature}?cluster=devnet`} target="_blank" rel="noreferrer" className="underline block mt-2">取引IDを確認</a>}{pendingPrior && <p>二重送金防止のため、結果未確定の間は送金を停止しています。</p>}{pendingPrior && <button type="button" disabled={busy} onClick={checkPrior} className="underline mt-2">取引結果を再確認する</button>}</div>}
     {result && <div role="status" className={`p-3 rounded-xl text-xs break-all ${result.kind==='success'?'bg-emerald-50 text-emerald-800':'bg-amber-50 text-amber-900'}`}><p>{result.text}</p>{result.signature && <a href={`https://explorer.solana.com/tx/${result.signature}?cluster=devnet`} target="_blank" rel="noreferrer" className="underline block mt-2">Solana Explorerで取引を確認</a>}</div>}
   </form>;
 }
