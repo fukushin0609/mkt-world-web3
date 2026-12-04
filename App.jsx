@@ -904,7 +904,7 @@ function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider,
     } finally {lock.current=false;setBusy(false);setParentBusy(false);}
   };
   return <form onSubmit={send} className="space-y-3">
-    <p className="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl p-3">Devnetテスト送金専用。実資金・Spendingの入出金には対応していません。</p>
+    <p className="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl p-3">Devnetテスト送金専用。実資金は禁止。Spendingには専用の入出金画面を使ってください。</p>
     {!allowed && <p className="text-xs text-rose-700">Solana Devnetに切り替え、ウォレットを接続してVaultから操作してください。</p>}
     <label className="block text-xs font-bold">送金する通貨<select disabled={!allowed||busy||!!result?.signature} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3" value={asset} onChange={e=>setAsset(e.target.value)}><option>SOL</option><option>MKT</option><option>MKW</option></select></label>
     <label className="block text-xs font-bold">送金先の公開ウォレットアドレス<input disabled={!allowed||busy||!!result?.signature} required value={recipient} onChange={e=>setRecipient(e.target.value)} autoCapitalize="none" autoComplete="off" spellCheck={false} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3 font-mono" placeholder="Solanaの公開アドレス"/></label>
@@ -1062,6 +1062,21 @@ function DevnetSwap({network,walletSubTab,walletState,connectedProvider,onRefres
   </form>;
 }
 
+// Server-backed single-wallet Devnet Spending pilot. No private key in the browser.
+const SPENDING_URL_KEY='mkt_spending_server_devnet_v1';
+function spendingServerUrl(s){const u=new URL(s);if(u.protocol!=='https:'||!u.hostname.endsWith('-8787.app.github.dev')||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash)throw new Error('Codespacesの8787番HTTPS URLを入力してください。');return u.origin;}
+async function spendingApi(url,path,owner,body={}){const response=await fetch(spendingServerUrl(url)+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,owner}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(25000)});const r=await response.json();if(!response.ok)throw new Error(r.error||'サーバー通信エラー');return r;}
+function DevnetSpending({kind,network,walletState,connectedProvider,url,setUrl,onStatus,onRefresh,setParentBusy}){
+ const [draft,setDraft]=useState(url);const [asset,setAsset]=useState('MKW');const [amount,setAmount]=useState('1');const [status,setStatus]=useState(null);const [busy,setBusy]=useState(false);const [msg,setMsg]=useState('');const lock=useRef(false);const allowed=network==='devnet'&&walletState.connected&&!!walletState.publicKey;const owner=walletState.publicKey;
+ const update=async(base=url)=>{const r=await spendingApi(base,'/status',owner);if(r.owner!==owner||r.network!=='devnet')throw Error('サーバーのウォレット・ネットワークが一致しません。');setStatus(r);onStatus(r,base);return r;};
+ const run=async(fn)=>{if(lock.current)return;lock.current=true;setBusy(true);setParentBusy(true);setMsg('');try{await fn();}catch(e){setMsg(e.message||'処理に失敗しました。');}finally{lock.current=false;setBusy(false);setParentBusy(false);}};
+ const connect=()=>run(async()=>{if(!allowed)throw Error('Devnetウォレットを接続してください。');const base=spendingServerUrl(draft);await update(base);localStorage.setItem(SPENDING_URL_KEY,base);setUrl(base);setMsg('テストサーバーに接続しました。');});
+ const send=()=>run(async()=>{if(!allowed||!url||!status)throw Error('サーバーを接続してください。');const target=connectedProvider.current;if(!target)throw Error('ウォレットを再接続してください。');const current=await update();if(current.last?.state==='pending')throw Error('前回の取引が未確定です。再送しないでください。');const from=new PublicKey(kind==='deposit'?owner:current.custody),to=new PublicKey(kind==='deposit'?current.custody:owner),payer=new PublicKey(owner);const decimals=asset==='MKW'?6:9; if(!/^\d{1,12}(\.\d+)?$/.test(amount))throw Error('数量を確認してください。');const [a,b='']=amount.split('.');if(b.length>decimals)throw Error('小数桁数が多すぎます。');const raw=BigInt(a)*10n**BigInt(decimals)+BigInt(b.padEnd(decimals,'0'));if(raw<=0n||raw>(asset==='SOL'?100000000n:1000n*10n**BigInt(decimals)))throw Error('テスト上限: 0.1 SOL / 1000トークン');
+ const p=await spendingApi(url,'/prepare',owner,{kind,asset,amount});if(p.custody!==current.custody)throw Error('保管先が変更されました。');const tx=Transaction.from(Buffer.from(p.transaction,'base64'));const expected=new Transaction({feePayer:payer,recentBlockhash:tx.recentBlockhash});if(asset==='SOL'){expected.add(SystemProgram.transfer({fromPubkey:from,toPubkey:to,lamports:Number(raw)}));}else{const mint=new PublicKey(asset==='MKT'?MKT_TOKEN_META.devnetMintAddress:MKW_TOKEN_META.devnetMintAddress),src=getAssociatedTokenAddressSync(mint,from),dst=getAssociatedTokenAddressSync(mint,to);expected.add(createAssociatedTokenAccountIdempotentInstruction(payer,dst,to,mint),createTransferCheckedInstruction(src,mint,dst,from,raw,decimals));}const message=expected.serializeMessage();if(!nacl.verify(new Uint8Array(message),new Uint8Array(tx.serializeMessage())))throw Error('サーバー取引の内容が一致しません。');const rpc=new Connection('https://api.devnet.solana.com','confirmed');if(!(await rpc.isBlockhashValid(tx.recentBlockhash,'confirmed')).value)throw Error('Devnetの有効な取引ではありません。');if(connectedProvider.current!==target)throw Error('ウォレットが変更されました。');let signed;if(target.standard){const f=target.provider.features['solana:signTransaction'];const account=target.provider.accounts.find(a=>a.address===owner&&a.chains.includes('solana:devnet'));if(!f||!account||!f.supportedTransactionVersions.includes('legacy'))throw Error('Devnet署名に非対応です。');const [out]=await f.signTransaction({account,chain:'solana:devnet',transaction:new Uint8Array(tx.serialize({requireAllSignatures:false,verifySignatures:false}))});signed=Transaction.from(out.signedTransaction);}else{if(target.provider.publicKey?.toString()!==owner||typeof target.provider.signTransaction!=='function')throw Error('再接続してください。');signed=await target.provider.signTransaction(tx);}const sig=signed.signatures.find(s=>s.publicKey.equals(payer))?.signature;if(connectedProvider.current!==target||!sig||!nacl.verify(new Uint8Array(message),new Uint8Array(signed.serializeMessage()))||!nacl.sign.detached.verify(new Uint8Array(message),new Uint8Array(sig),payer.toBytes()))throw Error('署名または取引内容が一致しません。');setMsg('署名済み。結果確認までは再送しないでください。');try{const r=await spendingApi(url,'/submit',owner,{id:p.id,transaction:signed.serialize({requireAllSignatures:false,verifySignatures:false}).toString('base64')});setStatus(r);onStatus(r,url);setMsg('送信処理を受付。確定状況を更新してください。');}catch(e){setMsg('送信結果が不明です。再送せず状態更新をしてください。'+e.message);setStatus(null);return;}await onRefresh(owner);});
+ const field='w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3 text-sm';const btn='w-full rounded-full bg-[#EC78A7] text-white font-bold text-sm py-3 disabled:opacity-50';
+ return <div className="space-y-3"><p className="p-3 bg-amber-50 rounded-xl text-amber-900 text-xs font-bold">Devnet・1人用テスト。実資金禁止。出金にはサーバー保管鍵とあなたのウォレット署名が必要です。</p>{!allowed&&<p className="text-rose-700 text-xs">Devnetでウォレットを接続してください。</p>}<label className="block text-xs font-bold">Spendingサーバー URL<input className={field} value={draft} disabled={busy} onChange={e=>setDraft(e.target.value)} placeholder="https://...-8787.app.github.dev" autoCapitalize="none"/></label><button className={btn} disabled={busy||!allowed} onClick={connect}>サーバー接続・残高取得</button>{status&&<><div className="p-3 rounded-xl bg-[#FFF5F8] text-xs space-y-1"><b>Spending 確定残高（出金予約分を除く）</b>{Object.entries(status.balances).map(([a,n])=><p key={a}>{a}: {String(n).padStart((a==='MKW'?6:9)+1,'0').slice(0,-(a==='MKW'?6:9))+'.'+String(n).padStart((a==='MKW'?6:9)+1,'0').slice(-(a==='MKW'?6:9))}</p>)}<p className="break-all">テスト保管先: {status.custody}</p></div><p className="text-sm font-bold">{kind==='deposit'?'Vault → Spending（入金）':'Spending → Vault（出金）'}</p><label className="block text-xs">通貨<select className={field} value={asset} onChange={e=>setAsset(e.target.value)} disabled={busy}><option>MKW</option><option>MKT</option><option>SOL</option></select></label><label className="block text-xs">数量<input className={field} value={amount} onChange={e=>setAmount(e.target.value)} inputMode="decimal" disabled={busy}/></label><p className="text-xs">ネットワーク手数料と必要なトークン口座作成費はVaultのテストSOLから支払います。</p><button className={btn} disabled={!allowed||busy||status.last?.state==='pending'||draft.trim()!==url} onClick={send}>{busy?'処理中…':'ウォレットで確認して'+(kind==='deposit'?'入金':'出金')}</button>{status.last&&<div className="p-3 bg-slate-50 rounded-xl text-xs"><b>直近のサーバー取引: {status.last.state==='finalized'?'確定':status.last.state==='failed'?'失敗':'未確定・再送禁止'}</b><p>{status.last.kind} / {status.last.asset}</p><a className="underline break-all" target="_blank" rel="noreferrer" href={'https://explorer.solana.com/tx/'+status.last.signature+'?cluster=devnet'}>Solana Explorerで確認</a></div>}</>}{url&&<button className="w-full border rounded-full py-3 text-xs" disabled={busy||!allowed} onClick={()=>run(async()=>{await update();await onRefresh(owner);})}>取引状況・残高を更新</button>}{msg&&<p role="status" className="p-3 rounded-xl bg-amber-50 text-xs break-words">{msg}</p>}</div>;
+}
+
 export default function App() {
   // Language & Navigation State
   const [lang, setLang] = useState('ja');
@@ -1097,12 +1112,12 @@ export default function App() {
   });
 
   // Spending Account State (Starts strictly at 0; persistent via IndexedDB/localStorage backup)
-  const [spendingBalances, setSpendingBalances] = useState({
-    sol: 0,
-    usdc: 0,
-    mkt: 0,
-    mkw: 0,
-  });
+  const [spendingUrl,setSpendingUrl]=useState(()=>{try{return localStorage.getItem(SPENDING_URL_KEY)||'';}catch{return '';}});
+  const [spendingSnapshot,setSpendingSnapshot]=useState(null);
+  const acceptSpendingStatus=useCallback((r,base)=>setSpendingSnapshot({...r,base}),[]);
+  useEffect(()=>{let active=true;setSpendingSnapshot(null);if(network!=='devnet'||!walletState.connected||!walletState.publicKey||!spendingUrl)return;const load=()=>spendingApi(spendingUrl,'/status',walletState.publicKey).then(r=>{if(active&&r.network==='devnet'&&r.owner===walletState.publicKey)acceptSpendingStatus(r,spendingUrl);}).catch(()=>{if(active)setSpendingSnapshot(null);});load();const timer=setInterval(load,20000);return()=>{active=false;clearInterval(timer);};},[network,walletState.connected,walletState.publicKey,spendingUrl,acceptSpendingStatus]);
+  const spendingReady=network==='devnet'&&walletState.connected&&spendingSnapshot?.owner===walletState.publicKey&&spendingSnapshot?.base===spendingUrl;
+  const spendingText=(asset)=>{if(!spendingReady||asset==='USDC')return '—';const raw=spendingSnapshot.balances[asset];const d=asset==='MKW'?6:9;const n=String(raw).padStart(d+1,'0');return n.slice(0,-d)+'.'+n.slice(-d);};
 
   // User Inventory State (Starts strictly empty: 0 sneakers, 0 boxes, 0 badges, 0 gems)
   const [ownedSneakers, setOwnedSneakers] = useState([]);
@@ -1654,7 +1669,7 @@ export default function App() {
         }}
       />
 
-      <div className="relative z-10 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center p-2">開発プレビュー・Devnetテスト送金・Swap｜NFT売買・Spending入出金・報酬配布は未実装。実資金を送らないでください。</div>
+      <div className="relative z-10 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center p-2">開発プレビュー・Devnetテスト送金・Swap｜Spending入出金は1人用テストサーバー接続時のみ。NFT売買・報酬配布は未実装。実資金を送らないでください。</div>
       {/* Toast Notification Banner */}
       {toastBanner && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md">
@@ -1723,7 +1738,7 @@ export default function App() {
                 M
               </span>
               <span className="text-xs font-bold text-[#49333F]">
-                {spendingBalances.mkt.toFixed(2)} <span className="text-[#B8860B]">MKT</span>
+                {spendingText('MKT')} <span className="text-[#B8860B]">MKT</span>
               </span>
             </button>
 
@@ -1736,7 +1751,7 @@ export default function App() {
                 W
               </span>
               <span className="text-xs font-bold text-[#49333F]">
-                {spendingBalances.mkw.toFixed(2)} <span className="text-slate-500">MKW</span>
+                {spendingText('MKW')} <span className="text-slate-500">MKW</span>
               </span>
             </button>
           </div>
@@ -1851,11 +1866,11 @@ export default function App() {
                 <div className="text-xs font-bold space-y-0.5">
                   <div className="flex justify-between">
                     <span className="text-[#B8860B]">MKT:</span>
-                    <span>{spendingBalances.mkt.toFixed(2)}</span>
+                    <span>{spendingText('MKT')}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">MKW:</span>
-                    <span>{spendingBalances.mkw.toFixed(2)}</span>
+                    <span>{spendingText('MKW')}</span>
                   </div>
                 </div>
               </div>
@@ -2515,6 +2530,7 @@ export default function App() {
                 )}
               </div>
 
+              {walletSubTab === 'spending' && <p className="text-xs text-[#49333F]/70">{spendingReady?'Devnetサーバーの確定残高（出金予約分を除く）':'サーバー未接続・残高未確認。Deposit / Withdrawから接続してください。'} USDCは未対応です。</p>}
               {walletSubTab === 'vault' && vaultBalances.fetchError && <p className="text-xs text-rose-700" role="alert">{vaultBalances.fetchError}</p>}
               <div className="divide-y divide-[#F5B8D0]/40">
                 {/* SOL */}
@@ -2529,7 +2545,7 @@ export default function App() {
                     </div>
                   </div>
                   <span className="text-base font-black">
-                    {(walletSubTab === 'spending' ? spendingBalances.sol : vaultBalances.sol).toFixed(4)} SOL
+                    {walletSubTab === 'spending' ? spendingText('SOL') : vaultBalances.sol.toFixed(4)} SOL
                   </span>
                 </div>
 
@@ -2550,7 +2566,7 @@ export default function App() {
                     </div>
                   </div>
                   <span className="text-base font-black">
-                    {walletSubTab === 'spending' ? spendingBalances.mkw.toFixed(2) : (!walletState.connected || !vaultBalances.lastFetched || vaultBalances.fetchError || network !== 'devnet' || vaultBalances.mkw == null ? '—' : vaultBalances.mkw)} MKW
+                    {walletSubTab === 'spending' ? spendingText('MKW') : (!walletState.connected || !vaultBalances.lastFetched || vaultBalances.fetchError || network !== 'devnet' || vaultBalances.mkw == null ? '—' : vaultBalances.mkw)} MKW
                   </span>
                 </div>
 
@@ -2571,7 +2587,7 @@ export default function App() {
                     </div>
                   </div>
                   <span className="text-base font-black">
-                    {walletSubTab === 'spending' ? spendingBalances.mkt.toFixed(2) : (!walletState.connected || !vaultBalances.lastFetched || vaultBalances.fetchError || network !== 'devnet' || vaultBalances.mkt == null ? '—' : vaultBalances.mkt)} MKT
+                    {walletSubTab === 'spending' ? spendingText('MKT') : (!walletState.connected || !vaultBalances.lastFetched || vaultBalances.fetchError || network !== 'devnet' || vaultBalances.mkt == null ? '—' : vaultBalances.mkt)} MKT
                   </span>
                 </div>
 
@@ -2589,7 +2605,7 @@ export default function App() {
                     </div>
                   </div>
                   <span className="text-base font-black">
-                    {(walletSubTab === 'spending' ? spendingBalances.usdc : vaultBalances.usdc).toFixed(2)} USDC
+                    {walletSubTab === 'spending' ? spendingText('USDC') : vaultBalances.usdc.toFixed(2)} USDC
                   </span>
                 </div>
               </div>
@@ -3028,7 +3044,7 @@ export default function App() {
             )}
 
             {walletActionModal === 'transfer' && <DevnetTransfer network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
-            {(walletActionModal === 'deposit' || walletActionModal === 'withdraw') && <p className="p-4 rounded-xl bg-amber-50 text-amber-900 text-xs">Spendingの入出金は未実装です。資金を送らないでください。</p>}
+            {(walletActionModal === 'deposit' || walletActionModal === 'withdraw') && <DevnetSpending key={walletActionModal+':'+walletState.publicKey} kind={walletActionModal} network={network} walletState={walletState} connectedProvider={connectedProvider} url={spendingUrl} setUrl={setSpendingUrl} onStatus={acceptSpendingStatus} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
 
             {walletActionModal === 'swap' && <DevnetSwap key={walletState.publicKey||'none'} network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
             {walletActionModal === 'buy' && (
