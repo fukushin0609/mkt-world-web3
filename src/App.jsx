@@ -1125,6 +1125,7 @@ export default function App() {
 
   // MKT_CORE_NFT_SYNC
   const [coreNftStatus, setCoreNftStatus] = useState('idle');
+  const [coreNftError, setCoreNftError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -1176,6 +1177,7 @@ export default function App() {
       } catch (error) {
         if (!cancelled) {
           setOwnedSneakers([]);
+          setCoreNftError(String(error?.message || error));
           setCoreNftStatus('error');
           console.error('NFT sync failed', error);
         }
@@ -2241,7 +2243,7 @@ export default function App() {
   <p>Checking NFT ownership...</p>
 )}
 {coreNftStatus === 'error' && (
-  <p>NFT sync failed. Please reconnect.</p>
+  <p>NFT sync failed: {coreNftError}</p>
 )}
 {coreNftStatus === 'verified' && ownedSneakers.map((shoe) => (
   <div key={shoe.nftId}
