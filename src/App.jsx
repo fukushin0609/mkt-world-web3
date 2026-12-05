@@ -1551,16 +1551,17 @@ export default function App() {
             setPlayerStats(prev => ({
                 ...prev,
                 currentEnergy: result.state.currentEnergy,
+                sneakerCount: result.state.sneakerCount,
                 maxEnergy: result.state.maxEnergy
             }));
 
             setGameConnectionStatus('connected');
             showToast('ゲームサーバー認証成功', 'success');
 
-        } catch {
+        } catch (error) {
             if (attempt === gameLoginAttempt.current) {
                 setGameConnectionStatus('error');
-                showToast('ゲームサーバー接続失敗', 'error');
+                showToast('ゲーム認証失敗: ' + (error?.message || 'Unknown error'), 'error');
             }
         }
     };
@@ -2051,7 +2052,7 @@ export default function App() {
                   />
                 </div>
                 <p className="text-[10px] text-[#49333F]/60 mt-1.5">
-                  シューズ所有数0足のため上限 0.0
+                  シューズ所有数{playerStats.sneakerCount ?? 0}足のため上限 {Number(playerStats.maxEnergy ?? 0).toFixed(1)}
                 </p>
               </div>
 

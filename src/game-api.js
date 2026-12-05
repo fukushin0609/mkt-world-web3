@@ -36,14 +36,18 @@ export async function gameApi(url, path, body = {}, token) {
     headers.Authorization = 'Bearer ' + token;
 
   const response = await fetch(
-    gameServerUrl(url) + path,
+    (
+      globalThis.location?.origin === 'https://fictional-space-pancake-r4w4wp5j7j43xvgv-4173.app.github.dev'
+        ? '/game-api'
+        : gameServerUrl(url)
+    ) + path,
     {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
       redirect: 'error',
       cache: 'no-store',
-      credentials: 'omit',
+      credentials: 'same-origin',
       signal: AbortSignal.timeout(20000)
     }
   );
