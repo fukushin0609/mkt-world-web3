@@ -1,3 +1,5 @@
+import { connectGame } from './game-connect.js';
+import { gameApi } from './game-api.js';
 import {ComputeBudgetProgram as MktAppComputeBudget} from '@solana/web3.js';
 import { Buffer } from 'buffer';
 import { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction, ComputeBudgetProgram } from '@solana/web3.js';
@@ -1200,7 +1202,14 @@ export default function App() {
   const [ownedGems, setOwnedGems] = useState([]);
 
   // Player Progression & Energy State (Strictly 0 when 0 sneakers owned)
-  const [playerStats, setPlayerStats] = useState({
+  const [gameSession, setGameSession] = useState(null);
+    const [gameConnectionStatus, setGameConnectionStatus] = useState('disconnected');
+    const gameSessionRef = useRef(null);
+    const gameLoginAttempt = useRef(0);
+    const gameServerUrl = 'https://fictional-space-pancake-r4w4wp5j7j43xvgv-8788.app.github.dev';
+
+
+    const [playerStats, setPlayerStats] = useState({
     level: 1,
     exp: 0,
     totalDistanceKm: 0,
@@ -1431,7 +1440,53 @@ export default function App() {
   // --------------------------------------------------------------------------
   // C. CONNECT SOLANA WALLET & CRYPTOGRAPHIC SIGNATURE AUTHENTICATION
   // --------------------------------------------------------------------------
-  const clearWallet = () => {
+  useEffect(() => {
+        if (!gameSession) return;
+
+        const checkExpiry = () => {
+            if (
+                !Number.isFinite(gameSession.expires) ||
+                Date.now() >= gameSession.expires
+            ) {
+                gameLoginAttempt.current++;
+                gameSessionRef.current = null;
+                setGameSession(null);
+                setGameConnectionStatus('disconnected');
+                setPlayerStats(prev => ({
+                    ...prev,
+                    currentEnergy: 0,
+                    maxEnergy: 0
+                }));
+            }
+        };
+
+        checkExpiry();
+        const timer = setInterval(checkExpiry, 1000);
+        return () => clearInterval(timer);
+    }, [gameSession]);
+
+    const clearWallet = () => {
+        gameLoginAttempt.current++;
+
+        const previousSession = gameSessionRef.current;
+        gameSessionRef.current = null;
+
+        if (previousSession?.token && previousSession?.url) {
+            gameApi(
+                previousSession.url,
+                '/auth/logout',
+                {},
+                previousSession.token
+            ).catch(() => {});
+        }
+
+        setGameSession(null);
+        setGameConnectionStatus('disconnected');
+        setPlayerStats(prev => ({
+            ...prev,
+            currentEnergy: 0,
+            maxEnergy: 0
+        }));
     balanceRequestId.current++;
     providerCleanup.current?.();
     providerCleanup.current = null;
@@ -1439,7 +1494,78 @@ export default function App() {
     setWalletState(prev => ({ ...prev, connected: false, providerName: null, publicKey: null, verifiedSignature: null }));
     setVaultBalances({ sol: 0, usdc: 0, mkt: 0, mkw: 0, lastFetched: null, fetchError: null });
   };
-  const handleConnectSolanaWallet = async (selectedProviderObj) => {
+  const handleGameLogin = async () => {
+        const target = connectedProvider.current;
+        const wallet = walletState.publicKey;
+
+        if (!target || !wallet || network !== 'devnet') return;
+
+        const attempt = ++gameLoginAttempt.current;
+        const previous = gameSessionRef.current;
+
+        gameSessionRef.current = null;
+        setGameSession(null);
+        setGameConnectionStatus('connecting');
+        setPlayerStats(prev => ({
+            ...prev,
+            currentEnergy: 0,
+            maxEnergy: 0
+        }));
+
+        try {
+            if (previous?.token) {
+                await gameApi(
+                    previous.url,
+                    '/auth/logout',
+                    {},
+                    previous.token
+                ).catch(() => {});
+            }
+
+            const result = await connectGame(
+                gameServerUrl, wallet, target
+            );
+
+            if (attempt !== gameLoginAttempt.current ||
+                connectedProvider.current !== target) {
+                await gameApi(
+                    gameServerUrl,
+                    '/auth/logout',
+                    {},
+                    result.session.token
+                ).catch(() => {});
+                return;
+            }
+
+            gameSessionRef.current = {
+                ...result.session,
+                url: gameServerUrl,
+                wallet
+            };
+
+            setGameSession({
+                wallet,
+                expires: result.session.expires
+            });
+
+            setPlayerStats(prev => ({
+                ...prev,
+                currentEnergy: result.state.currentEnergy,
+                maxEnergy: result.state.maxEnergy
+            }));
+
+            setGameConnectionStatus('connected');
+            showToast('ゲームサーバー認証成功', 'success');
+
+        } catch {
+            if (attempt === gameLoginAttempt.current) {
+                setGameConnectionStatus('error');
+                showToast('ゲームサーバー接続失敗', 'error');
+            }
+        }
+    };
+
+    const handleConnectSolanaWallet = async (selectedProviderObj) => {
     setWalletError(null);
     setIsConnecting(true);
     clearWallet();
@@ -1894,6 +2020,22 @@ export default function App() {
                   </span>
                   <span className="font-bold text-[#49333F]">
                     {playerStats.currentEnergy} / {playerStats.maxEnergy}
+    {walletState.connected && network === 'devnet' && (
+        <button
+            type="button"
+            onClick={handleGameLogin}
+            disabled={gameConnectionStatus === 'connecting'}
+            className="block mt-2 px-3 py-2 rounded-xl bg-pink-500 text-white text-xs font-bold disabled:opacity-50"
+        >
+            {gameConnectionStatus === 'connecting'
+                ? '認証中...'
+                : gameConnectionStatus === 'connected'
+                ? 'ゲームデータ更新・再認証'
+                : gameConnectionStatus === 'error'
+                ? 'ゲーム認証を再試行'
+                : 'ゲームサーバー認証'}
+        </button>
+    )}
                   </span>
                 </div>
                 <div className="w-full h-2.5 rounded-full bg-[#FFF5F8] border border-[#F5B8D0]/50 overflow-hidden">
