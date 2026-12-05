@@ -1140,6 +1140,9 @@ export default function App() {
     setCoreNftStatus('checking');
 
     async function syncCoreNFT() {
+      if (typeof globalThis.global === 'undefined') {
+        globalThis.global = globalThis;
+      }
       try {
         const { createUmi } = await import('@metaplex-foundation/umi-bundle-defaults');
         const { mplCore, fetchAsset } = await import('@metaplex-foundation/mpl-core');
