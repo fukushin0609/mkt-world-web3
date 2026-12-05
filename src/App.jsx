@@ -2079,7 +2079,15 @@ export default function App() {
                     </span>
                   </div>
 
-                  <SneakerSVG spec={equippedSneaker} size={260} />
+                  {equippedSneaker.image ? (
+  <img
+    src={equippedSneaker.image}
+    alt={equippedSneaker.name}
+    className="w-full max-w-[260px] mx-auto rounded-3xl object-contain"
+  />
+) : (
+  <SneakerSVG spec={equippedSneaker} size={260} />
+)}
 
                   <div>
                     <h2 className="text-xl font-extrabold text-[#49333F]">{equippedSneaker.name}</h2>
