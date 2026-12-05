@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p src public
           for f in App.jsx main.jsx style.css; do
-            if [ -f "$f" ]; then cp "$f" "src/$f"; fi
+            if [ ! -f "src/$f" ] && [ -f "$f" ]; then cp "$f" "src/$f"; fi
             test -f "src/$f"
           done
           for f in icon-192.png icon-512.png; do
