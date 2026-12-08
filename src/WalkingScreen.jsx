@@ -1,0 +1,1061 @@
+import WalkingMap from './WalkingMap.jsx';
+import { usePedometer } from './game-pedometer.js';
+import React, { useEffect, useRef, useState } from 'react';
+
+// Controlled presentation only: all game data must be supplied by App.jsx.
+// No GPS simulation, fake balance, or payment calls are performed here.
+
+
+let soundContext;
+
+// Call directly from the existing START / RESUME user gesture.
+export function unlockWalkSound() {
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    soundContext ||= new Audio();
+    if (soundContext.state !== 'running') soundContext.resume().catch(() => {});
+  } catch {}
+}
+
+function rewardSound() {
+  const ctx = soundContext;
+  if (!ctx || ctx.state !== 'running') return;
+
+  try {
+    const master = ctx.createGain();
+    master.gain.value = 0.6;
+    master.connect(ctx.destination);
+
+    const start = ctx.currentTime + 0.015;
+    const notes = [2093,2637,3951,5274];
+
+    notes.forEach((hz,j)=>{
+      [
+        [1,.12],
+        [1.5,.024],
+        [2,.034],
+        [2.76,.011]
+      ].forEach(([mult,amp],k)=>{
+        const freq = hz*mult;
+        if(freq>=ctx.sampleRate*.45)return;
+
+        const t = start+j*.05;
+        const d = 1.5*(1-k*.16);
+        const peak = amp*(j===0?1:.78);
+
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+
+        o.type='sine';
+        o.frequency.value=freq;
+
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.exponentialRampToValueAtTime(
+          peak,t+.007);
+        g.gain.exponentialRampToValueAtTime(
+          peak*.35,t+.13);
+        g.gain.exponentialRampToValueAtTime(
+          peak*.10,t+d*.63);
+        g.gain.exponentialRampToValueAtTime(
+          .0001,t+d);
+
+        o.connect(g);
+        g.connect(master);
+
+        o.start(t);
+        o.stop(t+d+.02);
+
+        o.onended=()=>{
+          o.disconnect();
+          g.disconnect();
+        };
+      });
+    });
+
+    setTimeout(()=>master.disconnect(),1900);
+  } catch {}
+}
+
+const finite = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const number = (v, digits=2) => finite(v) ? v.toFixed(digits) : '—';
+const ratio = (v,max) => finite(v) && finite(max) && max > 0 ? Math.max(0, Math.min(1,v/max)) : 0;
+const percent = (v,max) => Math.floor(ratio(v,max)*100);
+function timeLabel(seconds) {
+  if (!finite(seconds)) return '—';
+  const s = Math.floor(seconds);
+  return `${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
+}
+function Icon({name, size=24, ...props}) {
+  const paths={back:<path d="m15 5-7 7 7 7"/>, clock:<><circle cx="12" cy="13" r="8"/><path d="M12 9v5l-3 2M9 2h6m-3 0v3m6 1 2 2"/></>, speed:<><path d="M3 18a9 9 0 1 1 18 0M12 13l5-5M5 12l2 1m10 0 2-1M12 6v2"/><circle cx="12" cy="14" r="1"/></>, steps:<><ellipse cx="7" cy="7" rx="3" ry="4.8" transform="rotate(-17 7 7)"/><ellipse cx="17" cy="7" rx="3" ry="4.8" transform="rotate(17 17 7)"/><path d="m5 16 1 3q2 3 4 0l-1-3zm10 0-1 3q2 3 4 0l1-3z"/></>, energy:<path fill="currentColor" stroke="none" d="m13 1-9 13h7l-1 9 10-14h-7l2-8z"/>, map:<><path d="m3 9 5-3 5 3 5-3 3 2v12l-5-3-5 3-5-3-3 2z"/><path d="M12 16S6 10 6 6a6 6 0 0 1 12 0c0 4-6 10-6 10z" fill="#a45a75" stroke="#a45a75"/><circle cx="12" cy="6" r="2" fill="#fff4f5" stroke="none"/></>, crown:<><path d="m3 6 4 4 5-6 5 6 4-4-3 12H6zM6 21h12"/></>, shoe:<><path d="M3 15c5 0 5-3 8-8l4 4c1 2 5 2 6 5v3H3zM3 16h18m-9-5-2 2m4 0-2 2"/></>, pause:<><rect x="6" y="3" width="4" height="18" rx="1.5" fill="currentColor" stroke="none"/><rect x="14" y="3" width="4" height="18" rx="1.5" fill="currentColor" stroke="none"/></>, play:<path d="m7 3 15 9L7 21z" fill="currentColor" stroke="none"/>, stop:<rect x="5" y="5" width="14" height="14" rx="1.5" fill="currentColor" stroke="none"/>};
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{paths[name]}</svg>;
+}
+function Bar({value,max,gold=false,label}) {
+  return <div className={'mw-track'+(gold?' mw-gold':'')} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={finite(value)&&finite(max)&&max>0?percent(value,max):undefined}><div style={{width:`${ratio(value,max)*100}%`}}/></div>;
+}
+
+
+function useHappyReward(
+  sessionId,earnedMkw,soundEnabled,
+  distanceRef,shoeRef
+) {
+  const value = finite(earnedMkw)
+    ? Math.round(earnedMkw*100):0;
+
+  const [shown,setShown]=useState(value);
+  const current=useRef(value);
+  const target=useRef(value);
+  const running=useRef(false);
+  const frame=useRef(0);
+  const audio=useRef(soundEnabled);
+  audio.current=soundEnabled;
+
+  useEffect(()=>{
+    current.current=value;
+    target.current=value;
+    setShown(value);
+    running.current=false;
+
+    return ()=>{
+      cancelAnimationFrame(frame.current);
+      running.current=false;
+      distanceRef.current?.getAnimations?.()
+        .forEach(a=>a.cancel());
+      shoeRef.current?.getAnimations?.()
+        .forEach(a=>a.cancel());
+    };
+  },[sessionId]);
+
+  useEffect(()=>{
+    target.current=value;
+
+    if(value<current.current){
+      cancelAnimationFrame(frame.current);
+      running.current=false;
+      current.current=value;
+      setShown(value);
+      distanceRef.current?.getAnimations?.()
+        .forEach(a=>a.cancel());
+      return;
+    }
+
+    if(running.current)return;
+
+    function next(){
+      const from=current.current;
+      const end=Math.min(
+        from+100,target.current
+      );
+
+      if(end<=from){
+        running.current=false;
+        return;
+      }
+
+      running.current=true;
+
+      if(audio.current && end-from===100){
+        rewardSound();
+      }
+
+      const reduced=window.matchMedia?.(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+
+      if(!reduced){
+
+const coin = distanceRef.current
+  ?.closest('.mw-v3-reward')
+  ?.querySelector('.mw-coin');
+
+coin?.getAnimations?.()
+  .forEach(a=>a.cancel());
+
+coin?.animate?.([
+  {transform:'rotateY(0deg)'},
+  {transform:'rotateY(360deg)'}
+],{
+  duration:1000,
+  iterations:6,
+  easing:'linear'
+});
+
+        distanceRef.current?.getAnimations?.()
+          .forEach(a=>a.cancel());
+
+        distanceRef.current?.animate?.([
+          {
+            transform:'translateY(0) scale(1)',
+            offset:0
+          },
+          {
+            transform:'translateY(5px) scale(1.12,.86)',
+            offset:.12
+          },
+          {
+            transform:'translateY(-32px) scale(.94,1.17)',
+            offset:.38
+          },
+          {
+            transform:'translateY(-18px) scale(1.08,1.08)',
+            offset:.58
+          },
+          {
+            transform:'translateY(3px) scale(1.13,.9)',
+            offset:.82
+          },
+          {
+            transform:'translateY(0) scale(1)',
+            offset:1
+          }
+        ],{
+          duration:1000,
+          iterations:6,
+          easing:'ease-in-out'
+        });
+
+        shoeRef.current?.animate?.([
+          {transform:'translateY(0) rotate(0)'},
+          {transform:'translateY(-4px) rotate(-4deg)'},
+          {transform:'translateY(0) rotate(0)'}
+        ],{
+          duration:600,
+          easing:'ease-out'
+        });
+      }
+
+      const start=performance.now();
+      let last=start;
+
+      function tick(now){
+        if(target.current<end){
+          current.current=target.current;
+          setShown(current.current);
+          running.current=false;
+          distanceRef.current?.getAnimations?.()
+            .forEach(a=>a.cancel());
+          return;
+        }
+
+        const t=Math.min(1,(now-start)/6000);
+
+        if(now-last>=220||t===1){
+          current.current=
+            from+Math.floor((end-from)*t);
+          setShown(current.current);
+          last=now;
+        }
+
+        if(t<1){
+          frame.current=
+            requestAnimationFrame(tick);
+        }else{
+          current.current=end;
+          setShown(end);
+          next();
+        }
+      }
+
+      frame.current=requestAnimationFrame(tick);
+    }
+
+    next();
+  },[sessionId,value,soundEnabled]);
+
+  return finite(earnedMkw)
+    ? '+'+(shown/100).toFixed(2):'—';
+}
+
+
+function SakuraMeter({speed,shoe,paused}){
+  const raw=String(
+    shoe?.type||shoe?.shoeType||
+    shoe?.sneakerType||shoe?.category||''
+  ).trim().toLowerCase();
+
+  const ranges={
+    walker:[1,6],
+    jogger:[4,10],
+    runner:[8,20],
+    trainer:[1,20]
+  };
+
+  const range=
+    finite(shoe?.minSpeedKmh)&&
+    finite(shoe?.maxSpeedKmh)&&
+    shoe.maxSpeedKmh>shoe.minSpeedKmh
+      ? [shoe.minSpeedKmh,shoe.maxSpeedKmh]
+      : ranges[raw]||null;
+
+  const max=range
+    ? Math.max(8,range[1]+2):22;
+
+  const v=paused?0:finite(speed)?speed:0;
+
+  const point=(n,r=65)=>{
+    const a=Math.PI-ratio(n,max)*Math.PI;
+    return [
+      95+r*Math.cos(a),
+      95-r*Math.sin(a)
+    ];
+  };
+
+  const arc=(a,b)=>{
+    const x=point(a),y=point(b);
+    return `M ${x.join(' ')}
+      A 65 65 0 0 1 ${y.join(' ')}`;
+  };
+
+  const needle=point(v,53);
+
+  return <div className="mw-v3-dial">
+    <svg viewBox="0 0 190 118"
+      className="mw-v3-dial-svg"
+      role="img"
+      aria-label="現在の速度">
+
+      <path d={arc(0,max)}
+        fill="none"
+        stroke="#edd9e3"
+        strokeWidth="10"
+        strokeLinecap="round"/>
+
+      {range&&<path
+        d={arc(range[0],range[1])}
+        fill="none"
+        stroke="#e68caf"
+        strokeWidth="10"
+        strokeLinecap="round"/>}
+
+      {Array.from({length:9},(_,i)=>{
+        const a=point(max*i/8,53);
+        const b=point(max*i/8,59);
+        return <line key={i}
+          x1={a[0]} y1={a[1]}
+          x2={b[0]} y2={b[1]}
+          stroke="#bb93a3"/>;
+      })}
+
+      <line x1="95" y1="95"
+        x2={needle[0]} y2={needle[1]}
+        stroke="#934663"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        style={{transition:'all .3s ease'}}/>
+
+      <circle cx="95" cy="95"
+        r="5" fill="#b86b8a"/>
+
+
+    </svg>
+
+    <div className="mw-v3-speed mw-serif">
+      {number(v,1)}<small> km/h</small>
+    </div>
+
+    <div className="mw-v3-range">
+      {range
+        ? `適正速度 ${range[0]}〜${range[1]} km/h`
+        : '適正速度未設定'}
+    </div>
+
+
+  </div>;
+}
+
+
+function useWalkingViewport() {
+  useEffect(()=>{
+    const root = document.querySelector(
+      '.mw-walking'
+    );
+
+    if(!root)return;
+
+    const viewport = window.visualViewport;
+
+    function resize(){
+      const height = viewport
+        ? viewport.height
+        : window.innerHeight;
+
+      root.style.setProperty(
+        '--mw-height',
+        Math.floor(height)+'px'
+      );
+
+      root.style.setProperty(
+        '--mw-top',
+        (viewport?.offsetTop || 0)+'px'
+      );
+    }
+
+    resize();
+
+    window.addEventListener('resize',resize);
+    viewport?.addEventListener('resize',resize);
+    viewport?.addEventListener('scroll',resize);
+
+    return ()=>{
+      window.removeEventListener('resize',resize);
+      viewport?.removeEventListener('resize',resize);
+      viewport?.removeEventListener('scroll',resize);
+    };
+  },[]);
+}
+
+export default function WalkingScreen({ routePoints = [],
+  sessionId, earnedMkw, energyNow, energyMax, elapsedSeconds, speedKmh,
+  steps, distanceKm, totalBalance, todayMkw, todayLimit, durability,
+  shoe, paused=false, busy=false, soundEnabled=true, targetKm=2,
+  targetSpeedLabel, onPause, onFinish, onMap, statusMessage
+}) {
+
+const pedometer = usePedometer(
+  sessionId,
+  paused || busy
+);
+
+const [mapOpen,setMapOpen] = useState(false);
+useWalkingViewport();
+const distanceRef=useRef(null);
+const shoeRef=useRef(null);
+
+const earnings=useHappyReward(
+  sessionId,earnedMkw,soundEnabled,
+  distanceRef,shoeRef
+);
+
+const image=shoe?.imageUrl;
+  const finish=()=>{if(!busy && typeof onFinish==='function' && window.confirm('ウォーキングを終了しますか？')) onFinish();};
+  return <section className="mw-walking" aria-label="ウォーキング画面">
+    <style>{CSS}</style>
+<style>{SAKURA_CSS}</style>
+<style>{ROYAL_FINAL_CSS}</style>
+<style>{PHANTOM_FIT_CSS}</style>
+    <style>{`
+      .mw-controls .mw-round {
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        overflow:visible;
+      }
+      .mw-controls .mw-round svg {
+        flex-shrink:0;
+        margin-left:auto;
+        margin-right:auto;
+        overflow:visible;
+      }
+    `}</style>
+    <div className="mw-shell">
+
+<header className="mw-head mw-v3-head">
+  <button type="button"
+    className="mw-back"
+    disabled={busy||!onFinish}
+    onClick={finish}
+    aria-label="終了して戻る">
+    <Icon name="back"/>
+  </button>
+  <div className="mw-v3-brand">
+    <strong>MKT WORLD</strong>
+    <span>MOVE TO EARN</span>
+  </div>
+</header>
+
+<div className="mw-top mw-panel mw-v3-top">
+  <div className="mw-energy">
+    <div className="mw-v3-energy-label">
+      エナジー
+    </div>
+    <div className="mw-energy-line">
+      <Icon name="energy" size={22}/>
+      <strong className="mw-serif">
+        {number(energyNow)} / {number(energyMax)}
+      </strong>
+    </div>
+    <Bar value={energyNow}
+      max={energyMax} label="エナジー"/>
+  </div>
+
+  <div className="mw-shoe">
+    <div className="mw-shoe-image"
+      ref={shoeRef}>
+      {image
+        ? <img src={image}
+          alt={shoe?.name||'装備中のシューズ'}/>
+        : <Icon name="shoe" size={39}/>}
+    </div>
+    <div className="mw-shoe-caption">
+      <span>{shoe?.rarity??'—'}</span>
+      <span>Lv.{shoe?.level??'—'}</span>
+    </div>
+  </div>
+</div>
+
+<div className="mw-v3-reward">
+  <svg className="mw-coin"
+      viewBox="0 0 100 100"
+      role="img" aria-label="MKW">
+      <defs>
+        <linearGradient id="silver-crown"
+          x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#777D85"/>
+          <stop offset=".23" stopColor="#FFFFFF"/>
+          <stop offset=".45" stopColor="#ACB0B7"/>
+          <stop offset=".72" stopColor="#F5F6F8"/>
+          <stop offset="1" stopColor="#747981"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="47"
+        fill="url(#silver-crown)"
+        stroke="#989DA4" strokeWidth="2"/>
+      <circle cx="50" cy="50" r="40"
+        fill="none" stroke="#FFFFFF"
+        strokeWidth="2"/>
+      <g fill="none" stroke="#C66D94"
+        strokeWidth="4.5"
+        strokeLinecap="round"
+        strokeLinejoin="round">
+        <path d="M28 35 L39 44 L50 29
+          L61 44 L72 35 L65 61 H35 Z"/>
+        <path d="M35 70 H65"/>
+      </g>
+    </svg>
+  <div>
+
+    <div className="mw-v3-amount mw-serif">
+      <span ref={distanceRef}
+        style={{
+          display:'inline-block',
+          transformOrigin:'center bottom',
+          fontVariantNumeric:'tabular-nums'
+        }}>
+        {earnings}
+      </span>
+
+    </div>
+  </div>
+</div>
+
+<div className="mw-v3-meters">
+  <SakuraMeter speed={speedKmh}
+    shoe={shoe} paused={paused}/>
+
+  <div className="mw-panel mw-v3-stats">
+    <div>
+      <span>経過時間</span>
+      <strong className="mw-serif">
+        {timeLabel(elapsedSeconds)}
+      </strong>
+    </div>
+    <div>
+      <span>
+        {pedometer.supported || finite(steps)
+      ? '歩数'
+      : '推定歩数'}
+      </span>
+      <strong className="mw-serif">
+        {pedometer.supported
+          ? pedometer.steps.toLocaleString('ja-JP')
+          : finite(steps)
+          ? Math.floor(steps).toLocaleString('ja-JP')
+          : finite(distanceKm)
+            ? Math.floor(distanceKm*1000/.7)
+                .toLocaleString('ja-JP')
+            : '—'}
+      </strong>
+    </div>
+  </div>
+</div>
+
+<div className="mw-panel mw-v3-balance">
+  <span>総残高</span>
+  <strong className="mw-serif">
+    {number(totalBalance)} <small>MKW</small>
+  </strong>
+</div>
+
+<div className="mw-summary mw-panel"><Icon name="crown" size={25}/><div><div className="mw-summary-line"><span>本日の獲得</span><strong>{number(todayMkw)} / {number(todayLimit,0)} MKW</strong><span>{finite(todayMkw)&&finite(todayLimit)?percent(todayMkw,todayLimit)+'%':'—'}</span></div><Bar value={todayMkw} max={todayLimit} label="本日の獲得"/></div></div>
+      <div className="mw-summary mw-panel mw-dura"><Icon name="shoe" size={25}/><span>シューズ耐久値</span><Bar value={durability} max={100} gold label="シューズ耐久値"/><strong>{number(durability,0)}/100</strong></div>
+      <div className="mw-controls"><button type="button" className="mw-round" onClick={()=>setMapOpen(true)} disabled={busy}><svg width="27" height="27"
+      viewBox="0 0 32 32"
+      fill="none" stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{flexShrink:0,overflow:'visible'}}>
+      <path d="M4 17 L12 14 L20 19
+        L28 16 V27 L20 30
+        L12 25 L4 28 Z"/>
+      <path d="M12 25 V20 M20 19 V30"/>
+      <path d="M23 10 C23 6 20 3 16 3
+        C12 3 9 6 9 10
+        C9 15 16 21 16 21
+        C16 21 23 15 23 10 Z"
+        fill="#F8E3EB"/>
+      <circle cx="16" cy="10" r="2.5"/>
+    </svg><span>MAP</span></button><button type="button" className="mw-round mw-pause" disabled={busy||!onPause} onClick={()=>{unlockWalkSound();onPause?.();}}><Icon name={paused?'play':'pause'} size={40}/><span>{paused?'再開':'一時停止'}</span></button><button type="button" className="mw-round" disabled={busy||!onFinish} onClick={finish}><Icon name="stop" size={27}/><span>終了</span></button></div>
+      {(busy||statusMessage)&&<p className="mw-status" role="status">{statusMessage||'処理中…'}</p>}
+    </div>
+
+    {mapOpen && (
+      <WalkingMap
+        routePoints={routePoints}
+        onClose={()=>setMapOpen(false)}
+      />
+    )}
+    </section>;
+
+}
+
+const CSS=`
+.mw-walking,.mw-walking *{box-sizing:border-box}.mw-walking{position:fixed;inset:0;z-index:1000;overflow:auto;background:radial-gradient(ellipse at 50% 52%,#fff9f7 0,#fcecf0 48%,#f7dce5 100%);color:#86475e;font:14px system-ui,-apple-system,sans-serif;overscroll-behavior:contain}.mw-shell{max-width:540px;margin:0 auto;padding:8px 12px max(16px,env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column;gap:clamp(7px,1.3vh,14px);position:relative;isolation:isolate}.mw-shell:before{content:'';position:absolute;z-index:-1;inset:auto 0 0;height:36%;background:linear-gradient(170deg,transparent 0%,#f9dce6 90%);clip-path:polygon(0 32%,45% 78%,100% 30%,100% 100%,0 100%)}.mw-serif{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-variant-numeric:lining-nums tabular-nums}.mw-panel{background:linear-gradient(125deg,#fffaf8d9,#fce9eed9);border:1px solid #d8b6b5;border-radius:28px;box-shadow:0 5px 10px #a35e7014}.mw-head{height:clamp(64px,11vh,95px);display:grid;place-items:center;position:relative}.mw-brand{width:58%;height:100%;object-fit:contain;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse at center,#000 60%,transparent 100%)}.mw-walking button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.mw-walking button:focus-visible{outline:2px solid #a95b7a;outline-offset:3px}.mw-walking button:disabled{opacity:.48;cursor:default}.mw-back{position:absolute;left:3%;width:39px;height:39px;border:1px solid #dfb9b9;background:linear-gradient(#fff7f5,#f7dce2);border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 5px #a35e7020}.mw-top{display:grid;grid-template-columns:1.2fr 1fr .85fr;align-items:center;min-height:84px;padding:9px;gap:7px}.mw-credit{display:flex;align-items:center;gap:5px;min-width:0}.mw-coin{width:40%;max-width:62px;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 3px 5px #62616b44;flex-shrink:0}.mw-small{font-size:clamp(12px,3.3vw,18px);display:block}.mw-reward{display:block;font-size:clamp(19px,5vw,30px);color:#b85c7d;white-space:nowrap}.mw-energy{border-inline:1px solid #dfc2c5;padding:5px 8px;min-width:0}.mw-energy-line{display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;font-size:clamp(11px,3.25vw,18px)}.mw-energy-line svg{color:#c49762;flex-shrink:0}.mw-track{height:10px;border-radius:20px;background:#ead1dc;overflow:hidden;box-shadow:inset 0 1px 2px #b2899c35}.mw-track>div{height:100%;border-radius:inherit;background:linear-gradient(#f7b3ce,#d96b99);transition:width .35s ease}.mw-energy .mw-track{margin-top:9px;height:13px;border:1px solid #dbaabd;background:#fce9ee;padding:1px}.mw-gold>div{background:linear-gradient(#f5dda4,#ce9e58)}.mw-shoe{min-width:0;text-align:center}.mw-shoe-image{height:clamp(40px,9vh,70px);display:grid;place-items:center;transform-origin:center}.mw-shoe-image img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 3px 2px #9f5b7022)}.mw-shoe-caption{display:flex;justify-content:center;border:1px solid #e1b6c6;border-radius:20px;overflow:hidden;font:italic 13px Georgia;white-space:nowrap}.mw-shoe-caption span{padding:2px 5px;overflow:hidden;text-overflow:ellipsis}.mw-shoe-caption span:first-child{background:linear-gradient(#eaa6bf,#c6678b);color:#fff}.mw-metrics{display:grid;grid-template-columns:1fr 1.15fr .85fr;text-align:center;margin:5px 0}.mw-metrics>div{min-width:0;padding:0 4px}.mw-metrics>div+div{border-left:1px solid #d8b8c0}.mw-metrics span{display:flex;align-items:center;justify-content:center;gap:4px;font-size:clamp(10px,2.8vw,14px);white-space:nowrap}.mw-metrics svg{width:17px;height:17px}.mw-metrics strong{display:block;font-size:clamp(21px,5.6vw,32px);white-space:nowrap;margin-top:3px}.mw-metrics small{font-size:.53em}.mw-ring{width:min(86%,36vh,380px);min-width:235px;aspect-ratio:300/270;margin:auto;position:relative}.mw-ring-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 4px #e4a1b955)}.mw-ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding-top:4%;pointer-events:none}.mw-distance{font-weight:700;font-size:clamp(58px,17vw,96px);line-height:1;color:#8c405b;letter-spacing:-.04em}.mw-unit{font-size:clamp(24px,7vw,35px);line-height:1.1}.mw-target{margin-top:14px;padding:5px 12px;border:1px solid #d7b3be;border-radius:25px;font-size:clamp(10px,2.8vw,14px);display:flex;align-items:center;gap:6px;background:#fff4f4a8;white-space:nowrap}.mw-balance{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:8px 3px}.mw-balance>div+div{border-left:1px solid #d7b6bb}.mw-balance span{display:block;font-size:12px}.mw-balance strong{display:block;font-size:clamp(20px,5.3vw,30px);white-space:nowrap}.mw-balance small{font-size:.65em}.mw-summary{display:flex;align-items:center;gap:7px;padding:8px 12px;border-color:#ecd0d7;border-radius:24px}.mw-summary>svg{flex:none;color:#c69c6e}.mw-summary>div:not(.mw-track){flex:1;min-width:0}.mw-summary-line{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:6px;font-size:clamp(10px,2.8vw,14px);white-space:nowrap}.mw-summary-line strong{font-weight:500;font-variant-numeric:tabular-nums}.mw-summary-line+div{height:8px}.mw-dura{font-size:clamp(10px,2.8vw,14px);white-space:nowrap}.mw-dura .mw-track{flex:1}.mw-dura strong{font-variant-numeric:tabular-nums}.mw-dura>svg{color:#cc7b9d}.mw-controls{display:flex;align-items:center;justify-content:center;gap:clamp(16px,6vw,38px);padding:5px 0 8px}.mw-round{width:clamp(61px,16vw,84px);aspect-ratio:1;border-radius:50%;background:linear-gradient(#fff9f6,#f8e0e6);border:1px solid #d2a8aa;box-shadow:0 5px 9px #985a7020;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:0;font-size:12px!important}.mw-pause{width:clamp(86px,24vw,124px);border:3px solid #d4b089;background:radial-gradient(ellipse at 48% 14%,#f8c2d2,#c16b89 55%,#a34a69);color:#fff!important;box-shadow:inset 0 0 0 2px #fbe1e7,0 6px 12px #985a7040}.mw-status{text-align:center;font-size:12px;margin:0;color:#865167}.mw-walking img{user-select:none;-webkit-user-drag:none}@media(prefers-reduced-motion:reduce){.mw-walking *{transition:none!important}}@media(max-width:350px){.mw-top{gap:3px;padding:6px}.mw-energy{padding:3px}.mw-energy-line svg{width:12px}.mw-shoe-caption{font-size:11px}.mw-summary{padding:7px 8px}.mw-ring{min-width:205px}.mw-summary-line{font-size:10px}}
+`;
+
+const SAKURA_CSS = `
+.mw-walking{
+  background-image:url('data:image/svg+xml,%0A%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20width%3D%22200%22%20height%3D%22220%22%3E%0A%20%3Cdefs%3E%0A%20%20%3Cg%20id%3D%22f%22%20fill%3D%22%23e9a1be%22%3E%0A%20%20%20%3Cellipse%20cy%3D%22-9%22%20rx%3D%225.5%22%20ry%3D%229%22%2F%3E%0A%20%20%20%3Cellipse%20cy%3D%22-9%22%20rx%3D%225.5%22%20ry%3D%229%22%0A%20%20%20%20transform%3D%22rotate%2872%29%22%2F%3E%0A%20%20%20%3Cellipse%20cy%3D%22-9%22%20rx%3D%225.5%22%20ry%3D%229%22%0A%20%20%20%20transform%3D%22rotate%28144%29%22%2F%3E%0A%20%20%20%3Cellipse%20cy%3D%22-9%22%20rx%3D%225.5%22%20ry%3D%229%22%0A%20%20%20%20transform%3D%22rotate%28216%29%22%2F%3E%0A%20%20%20%3Cellipse%20cy%3D%22-9%22%20rx%3D%225.5%22%20ry%3D%229%22%0A%20%20%20%20transform%3D%22rotate%28288%29%22%2F%3E%0A%20%20%20%3Ccircle%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%3C%2Fdefs%3E%0A%20%3Cg%20opacity%3D%22.14%22%3E%0A%20%20%3Cuse%20href%3D%22%23f%22%0A%20%20%20%20transform%3D%22translate%2825%2035%29%20scale%281.5%29%22%2F%3E%0A%20%20%3Cuse%20href%3D%22%23f%22%0A%20%20%20%20transform%3D%22translate%28162%2095%29%20scale%281.8%29%22%2F%3E%0A%20%20%3Cuse%20href%3D%22%23f%22%0A%20%20%20%20transform%3D%22translate%2862%20183%29%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A'),
+    radial-gradient(ellipse at center,
+      #fffafa,#fcecf2,#f8e0e8);
+  background-size:200px 220px,cover;
+}
+.mw-shell{
+  gap:10px;
+  padding:12px 12px
+    max(18px,env(safe-area-inset-bottom));
+}
+.mw-shell:before{display:none}
+.mw-v3-head{height:58px;flex-shrink:0}
+.mw-v3-brand{
+  text-align:center;
+  padding-left:28px;
+}
+.mw-v3-brand strong{
+  display:block;
+  font:clamp(23px,6vw,32px) Georgia,serif;
+  letter-spacing:1px;
+}
+.mw-v3-brand span{
+  font-size:10px;
+  letter-spacing:3px;
+}
+.mw-v3-top{
+  grid-template-columns:2fr 1fr;
+  gap:10px;
+  padding:12px;
+}
+.mw-v3-top .mw-energy{
+  border:0;
+  border-right:1px solid #dfc2c5;
+  padding:0 12px 0 0;
+}
+.mw-v3-energy-label{
+  font-size:11px;
+  text-align:center;
+  margin-bottom:5px;
+}
+.mw-v3-top .mw-energy-line{
+  font-size:clamp(19px,5vw,28px);
+  gap:6px;
+}
+.mw-v3-top .mw-energy .mw-track{
+  height:15px;
+}
+.mw-v3-top .mw-shoe-image{
+  height:62px;
+}
+.mw-v3-top .mw-shoe-caption{
+  font-size:10px;
+  flex-wrap:wrap;
+}
+.mw-v3-reward{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:26px 4px 18px;
+  min-height:135px;
+}
+.mw-v3-reward .mw-coin{
+  width:clamp(64px,22vw,96px);
+  max-width:96px;
+  flex-shrink:0;
+}
+.mw-v3-label{
+  font-size:12px;
+  color:#a36c82;
+  margin-bottom:5px;
+}
+.mw-v3-amount{
+  font-size:clamp(32px,10vw,55px);
+  font-weight:bold;
+  color:#b85c7d;
+  white-space:nowrap;
+  line-height:1.2;
+}
+.mw-v3-amount small{font-size:.34em}
+.mw-v3-meters{
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  gap:9px;
+}
+.mw-v3-dial{
+  min-width:0;
+  padding:10px 7px;
+  text-align:center;
+  background:#fff8fac9;
+  border:1px solid #e5c5d2;
+  border-radius:22px;
+}
+.mw-v3-dial-svg{
+  display:block;
+  width:100%;
+  overflow:visible;
+}
+.mw-v3-speed{
+  font-size:25px;
+  font-weight:bold;
+}
+.mw-v3-speed small{font-size:.5em}
+.mw-v3-range{
+  background:#fbe3ed;
+  color:#a65d7e;
+  border-radius:20px;
+  padding:5px 3px;
+  margin-top:6px;
+  font-size:11px;
+}
+.mw-v3-note{
+  font-size:9px;
+  margin-top:5px;
+}
+.mw-v3-stats{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  text-align:center;
+  min-width:0;
+  padding:10px;
+  border-radius:22px;
+}
+.mw-v3-stats>div{padding:8px 0}
+.mw-v3-stats>div+div{
+  border-top:1px solid #e5cbd5;
+}
+.mw-v3-stats span{font-size:11px}
+.mw-v3-stats strong{
+  display:block;
+  font-size:clamp(23px,7vw,32px);
+  margin-top:5px;
+}
+.mw-v3-balance{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:11px 15px;
+}
+.mw-v3-balance strong{font-size:23px}
+.mw-v3-balance small{font-size:.6em}
+.mw-controls{
+  margin-top:auto;
+  flex-shrink:0;
+}
+`;
+
+const ROYAL_FINAL_CSS = `
+.mw-v3-reward{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  min-height:158px;
+  padding:30px 4px 22px;
+  perspective:500px;
+}
+
+.mw-v3-amount{
+  font-size:clamp(46px,15vw,78px);
+  font-weight:bold;
+  line-height:1.15;
+  letter-spacing:-.035em;
+  color:#b85c7d;
+  white-space:nowrap;
+}
+
+.mw-v3-reward .mw-coin{
+  width:clamp(72px,23vw,100px);
+  max-width:100px;
+  flex-shrink:0;
+  transform-origin:center;
+  transform-style:preserve-3d;
+}
+
+.mw-v3-balance small{
+  color:#bd7796 !important;
+  font-size:14px;
+  font-weight:bold;
+}
+
+.mw-v3-top{
+  grid-template-columns:
+    minmax(0,1.8fr)
+    minmax(0,1fr);
+}
+
+.mw-v3-top .mw-shoe{
+  min-width:0;
+  background:transparent;
+}
+
+.mw-v3-top .mw-shoe-image{
+  width:100%;
+  height:84px;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+
+.mw-v3-top .mw-shoe-image img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  filter:drop-shadow(
+    0 3px 3px #b8759340
+  );
+}
+
+.mw-v3-top .mw-shoe-caption{
+  width:100%;
+  font-size:11px;
+  display:flex;
+  flex-wrap:nowrap;
+  justify-content:center;
+}
+
+.mw-v3-top .mw-shoe-caption span{
+  padding:3px 4px;
+}
+
+.mw-v3-top .mw-shoe-caption span:last-child{
+  flex-shrink:0;
+}
+
+.mw-v3-dial{
+  padding:12px 8px;
+}
+
+.mw-v3-dial-svg{
+  margin-bottom:-8px;
+}
+
+.mw-v3-range{
+  font-size:11px;
+  margin-top:10px;
+}
+
+@media(max-width:360px){
+  .mw-v3-reward{gap:8px}
+  .mw-v3-amount{font-size:46px}
+  .mw-v3-top .mw-shoe-image{
+    height:76px;
+  }
+}
+`;
+
+const PHANTOM_FIT_CSS = `
+.mw-walking{
+  top:var(--mw-top,0px);
+  bottom:auto;
+  height:100vh;
+  height:100dvh;
+  height:var(--mw-height,100dvh);
+  overflow:hidden;
+  overscroll-behavior:none;
+  container-type:size;
+}
+
+.mw-shell{
+  height:100%;
+  min-height:0;
+  max-height:100%;
+  padding:6px 10px
+    max(8px,env(safe-area-inset-bottom));
+  gap:6px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+
+.mw-v3-head{
+  height:44px;
+  min-height:44px;
+  flex-shrink:0;
+}
+
+.mw-v3-brand strong{
+  font-size:24px;
+}
+
+.mw-v3-brand span{
+  font-size:9px;
+}
+
+.mw-back{
+  width:34px;
+  height:34px;
+}
+
+.mw-v3-top{
+  min-height:0;
+  padding:8px 10px;
+  flex-shrink:0;
+}
+
+.mw-v3-top .mw-shoe-image{
+  height:clamp(42px,8cqh,66px);
+}
+
+.mw-v3-top .mw-energy-line{
+  font-size:clamp(18px,3.5cqh,25px);
+}
+
+.mw-v3-top .mw-energy .mw-track{
+  height:11px;
+  margin-top:6px;
+}
+
+.mw-v3-reward{
+  min-height:0;
+  flex:1 0 auto;
+  padding:28px 4px 14px;
+  gap:12px;
+}
+
+.mw-v3-reward .mw-coin{
+  width:clamp(54px,12cqh,84px);
+}
+
+.mw-v3-amount{
+  font-size:clamp(40px,9cqh,66px);
+}
+
+.mw-v3-meters{
+  gap:7px;
+  flex-shrink:0;
+}
+
+.mw-v3-dial{
+  padding:5px 8px 8px;
+}
+
+.mw-v3-dial-svg{
+  height:clamp(62px,15cqh,112px);
+  width:100%;
+  margin:0 auto -5px;
+}
+
+.mw-v3-speed{
+  font-size:23px;
+  line-height:1.1;
+}
+
+.mw-v3-range{
+  margin-top:5px;
+  padding:5px 2px;
+  font-size:10px;
+}
+
+.mw-v3-stats{
+  padding:5px;
+}
+
+.mw-v3-stats>div{
+  padding:5px 0;
+}
+
+.mw-v3-stats strong{
+  font-size:clamp(22px,5cqh,31px);
+  margin-top:2px;
+}
+
+.mw-v3-balance{
+  padding:7px 12px;
+  flex-shrink:0;
+}
+
+.mw-v3-balance strong{
+  font-size:21px;
+}
+
+.mw-summary{
+  padding:6px 10px;
+  flex-shrink:0;
+}
+
+.mw-summary-line{
+  margin-bottom:4px;
+}
+
+.mw-dura .mw-track{
+  height:8px;
+}
+
+.mw-controls{
+  position:sticky;
+  bottom:0;
+  z-index:10;
+  flex-shrink:0;
+  margin-top:auto;
+  padding:6px 0 4px;
+  gap:clamp(15px,5vw,30px);
+  background:linear-gradient(
+    #fcecf200,#fcecf2 25%
+  );
+}
+
+.mw-controls .mw-round{
+  width:clamp(48px,9cqh,64px);
+  min-width:44px;
+  flex-shrink:0;
+  font-size:10px!important;
+}
+
+.mw-controls .mw-pause{
+  width:clamp(62px,12cqh,84px);
+}
+
+.mw-controls .mw-round svg{
+  width:23px;
+  height:23px;
+}
+
+.mw-controls .mw-pause svg{
+  width:32px;
+  height:32px;
+}
+
+.mw-status{
+  font-size:10px;
+  flex-shrink:0;
+}
+
+@container (max-height:620px){
+  .mw-shell{gap:4px}
+  .mw-v3-head{height:36px;min-height:36px}
+  .mw-v3-brand strong{font-size:20px}
+  .mw-v3-reward{
+    padding:22px 2px 8px;
+  }
+  .mw-v3-amount{font-size:42px}
+  .mw-v3-dial-svg{height:72px}
+  .mw-v3-top .mw-shoe-image{height:42px}
+  .mw-v3-top{padding:6px 8px}
+  .mw-summary{padding:5px 8px}
+  .mw-v3-balance{padding:5px 10px}
+}
+`;
