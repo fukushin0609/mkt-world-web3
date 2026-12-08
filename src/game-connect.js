@@ -25,7 +25,35 @@ export async function connectGame(url, wallet, target) {
       state.maxEnergy < state.currentEnergy ||
       state.maxEnergy !== state.sneakerCount * 2 ||
       state.nftVerified !== (state.sneakerCount > 0) ||
-      state.rewardsEnabled !== false
+      !Number.isFinite(state.todayMeters) ||
+      state.todayMeters < 0 ||
+        !Number.isSafeInteger(state.streakDays) ||
+        state.streakDays < 0 ||
+      state.todayMeters > state.totalMeters ||
+      !Number.isFinite(state.totalMeters) ||
+      state.totalMeters < 0 ||
+      !Number.isSafeInteger(state.level) ||
+      state.level < 1 ||
+      !Number.isFinite(state.exp) ||
+      state.exp < 0 ||
+      !Array.isArray(state.shoes) ||
+      state.shoes.length !== state.sneakerCount ||
+      state.shoes.some(shoe =>
+        !shoe ||
+        typeof shoe.assetId !== 'string' ||
+        !Number.isInteger(shoe.durability) ||
+        shoe.durability < 0 ||
+        shoe.durability > 100
+      ) ||
+
+    !Number.isFinite(state.todayMKW) ||
+    state.todayMKW < 0 ||
+    !Number.isFinite(state.dailyLimitMKW) ||
+    state.dailyLimitMKW < state.todayMKW ||
+    !Number.isFinite(state.mkwBalance) ||
+    state.mkwBalance < 0 ||
+    typeof state.testRewardsEnabled !== 'boolean' ||
+state.rewardsEnabled !== false
     ) {
       throw Error('Invalid game state');
     }

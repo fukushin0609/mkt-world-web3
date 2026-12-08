@@ -3,7 +3,7 @@ function gameServerUrl(value) {
 
   if (
     url.protocol !== 'https:' ||
-    url.hostname !== 'fictional-space-pancake-r4w4wp5j7j43xvgv-8788.app.github.dev' ||
+    url.hostname !== 'mkt-world-spending-server.onrender.com' ||
     url.username ||
     url.password ||
     url.port ||
@@ -22,6 +22,10 @@ export async function gameApi(url, path, body = {}, token) {
     '/auth/challenge',
     '/auth/login',
     '/auth/logout',
+  '/walk/start',
+  '/walk/sample',
+  '/walk/finish',
+  '/shoe/repair',
     '/game/state'
   ];
 
@@ -37,7 +41,7 @@ export async function gameApi(url, path, body = {}, token) {
 
   const response = await fetch(
     (
-      globalThis.location?.origin === 'https://fictional-space-pancake-r4w4wp5j7j43xvgv-4173.app.github.dev'
+      (globalThis.location?.origin === 'https://fictional-space-pancake-r4w4wp5j7j43xvgv-4173.app.github.dev' || globalThis.location?.origin === 'https://fictional-space-pancake-r4w4wp5j7j43xvgv-4174.app.github.dev')
         ? '/game-api'
         : gameServerUrl(url)
     ) + path,
@@ -52,8 +56,16 @@ export async function gameApi(url, path, body = {}, token) {
     }
   );
 
-  if (!response.ok)
-    throw Error('Game API error: ' + response.status);
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null);
+    const reason = detail?.error || detail?.message || "UNKNOWN_ERROR";
+
+    throw Error(
+      'Game API [' + path + '] ' +
+    '[' + (response.headers.get('content-type') || 'unknown') + '] error: ' + response.status +
+      ' / ' + String(reason)
+    );
+  }
 
   return response.json();
 }

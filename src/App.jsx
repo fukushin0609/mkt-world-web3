@@ -1,3 +1,9 @@
+import WalkingScreen, { unlockWalkSound } from './WalkingScreen.jsx';
+import { createPortal as createWalkPortal } from 'react-dom';
+import { getJstDay } from './game-day.js';
+import { fetchDailyState } from './game-daily-sync.js';
+import { syncWalkPosition } from './game-walk-sync.js';
+import { startServerWalk, sendServerWalkSample, finishServerWalk, repairServerShoe } from './game-walk-api.js';
 import { connectGame } from './game-connect.js';
 import { gameApi } from './game-api.js';
 import {ComputeBudgetProgram as MktAppComputeBudget} from '@solana/web3.js';
@@ -1197,16 +1203,61 @@ export default function App() {
   }, [walletState.connected, walletState.publicKey, network]);
 
   const [equippedSneakerId, setEquippedSneakerId] = useState(null);
+
+  const equipmentStorageKey =
+    walletState.connected && walletState.publicKey
+      ? `mkt-equipped-v1:${network}:${walletState.publicKey}`
+      : null;
+
+  useEffect(() => {
+    setEquippedSneakerId(null);
+
+    if (!equipmentStorageKey || network !== 'devnet') return;
+
+    try {
+      const saved = localStorage.getItem(equipmentStorageKey);
+      if (saved && ownedSneakers.some(
+        shoe => shoe.nftId === saved
+      )) {
+        setEquippedSneakerId(saved);
+      }
+    } catch {
+      console.warn('Equipment restore unavailable');
+    }
+  }, [equipmentStorageKey, ownedSneakers, network]);
+
+  const saveEquippedSneaker = (id) => {
+    if (!equipmentStorageKey) return;
+    if (id && !ownedSneakers.some(
+      shoe => shoe.nftId === id
+    )) return;
+
+    setEquippedSneakerId(id);
+
+    try {
+      if (id) {
+        localStorage.setItem(equipmentStorageKey, id);
+      } else {
+        localStorage.removeItem(equipmentStorageKey);
+      }
+    } catch {
+      console.warn('Equipment save unavailable');
+    }
+  };
   const [ownedBoxes, setOwnedBoxes] = useState([]);
   const [ownedBadges, setOwnedBadges] = useState([]);
   const [ownedGems, setOwnedGems] = useState([]);
 
   // Player Progression & Energy State (Strictly 0 when 0 sneakers owned)
   const [gameSession, setGameSession] = useState(null);
+  const [repairBusy, setRepairBusy] = useState(false);
+  const [repairMessage, setRepairMessage] = useState('');
+  const repairBusyRef = useRef(false);
+
     const [gameConnectionStatus, setGameConnectionStatus] = useState('disconnected');
     const gameSessionRef = useRef(null);
     const gameLoginAttempt = useRef(0);
-    const gameServerUrl = 'https://fictional-space-pancake-r4w4wp5j7j43xvgv-8788.app.github.dev';
+    const gameServerUrl = 'https://mkt-world-spending-server.onrender.com';
 
 
     const [playerStats, setPlayerStats] = useState({
@@ -1223,7 +1274,11 @@ export default function App() {
   });
 
   // Real Browser GPS Session State
-  const [gpsSession, setGpsSession] = useState({
+
+const walkUiStartRef = useRef(null);
+const [walkUiFinishing, setWalkUiFinishing] = useState(false);
+
+const [gpsSession, setGpsSession] = useState({
     active: false,
     paused: false,
     permissionState: 'prompt', // 'prompt' | 'granted' | 'denied' | 'unsupported'
@@ -1552,7 +1607,21 @@ export default function App() {
                 ...prev,
                 currentEnergy: result.state.currentEnergy,
                 sneakerCount: result.state.sneakerCount,
-                maxEnergy: result.state.maxEnergy
+                maxEnergy: result.state.maxEnergy,
+        totalDistanceKm: result.state.totalMeters / 1000,
+        streakDays: result.state.streakDays,
+        todayDistanceKm: result.state.todayMeters / 1000,
+        level: result.state.level,
+        serverShoeDurability:
+          result.state.shoes.length === 1
+            ? result.state.shoes[0].durability
+            : null,
+        mkwBalance: result.state.mkwBalance,
+        todayMkw: result.state.todayMKW,
+        dailyLimitMKW: result.state.dailyLimitMKW,
+        testRewardsEnabled: result.state.testRewardsEnabled,
+
+        exp: result.state.exp
             }));
 
             setGameConnectionStatus('connected');
@@ -1641,7 +1710,155 @@ export default function App() {
     return () => clearInterval(interval);
   }, [gpsSession.active, gpsSession.paused]);
 
-  const startRealGpsWalk = () => {
+  const serverWalkRef = useRef(null);
+  const serverWalkPausedRef = useRef(false);
+  const serverWalkStartingRef = useRef(false);
+
+  useEffect(() => {
+    let syncedDay = getJstDay();
+    let syncedAuth = null;
+    let syncing = false;
+    let disposed = false;
+
+    const syncDaily = async () => {
+      const auth = gameSessionRef.current;
+      const day = getJstDay();
+
+      if (!auth || syncing || disposed) return;
+
+      if (syncedDay === day && syncedAuth === auth) return;
+
+      if (serverWalkRef.current ||
+          serverWalkStartingRef.current) return;
+
+      syncing = true;
+
+      try {
+        const data = await fetchDailyState(auth);
+
+        if (disposed ||
+            gameSessionRef.current !== auth ||
+            serverWalkRef.current ||
+            serverWalkStartingRef.current ||
+            getJstDay() !== day) return;
+
+        setPlayerStats(prev => ({
+          ...prev,
+          todayDistanceKm: data.todayDistanceKm,
+            todayMkw: data.todayMkw,
+            dailyLimitMKW: data.dailyLimitMKW,
+            mkwBalance: repairBusyRef.current
+              ? prev.mkwBalance
+              : data.mkwBalance,
+            testRewardsEnabled: data.testRewardsEnabled,
+
+        streakDays: data.streakDays,
+        exp: data.exp,
+          totalDistanceKm: Math.max(
+            prev.totalDistanceKm,
+            data.totalDistanceKm
+          )
+        }));
+
+        syncedDay = day;
+        syncedAuth = auth;
+      } catch {
+        console.warn('DAILY SYNC RETRY');
+      } finally {
+        syncing = false;
+      }
+    };
+
+    const timer = setInterval(syncDaily, 10000);
+
+    window.addEventListener('focus', syncDaily);
+    document.addEventListener(
+      'visibilitychange', syncDaily
+    );
+
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+      window.removeEventListener('focus', syncDaily);
+      document.removeEventListener(
+        'visibilitychange', syncDaily
+      );
+    };
+  }, []);
+
+  const handleShoeRepair = async () => {
+    if (repairBusyRef.current) return;
+
+    if (
+      serverWalkRef.current ||
+      serverWalkStartingRef.current
+    ) {
+      setRepairMessage('歩行終了後に修理してください');
+      return;
+    }
+
+    const auth = gameSessionRef.current;
+
+    if (!auth?.token) {
+      setRepairMessage('ゲーム認証が必要です');
+      return;
+    }
+
+    const hp = playerStats.serverShoeDurability;
+
+    if (!Number.isInteger(hp) || hp >= 100 || hp < 0) {
+      return;
+    }
+
+    const cost = (100 - hp) * 0.5;
+
+    if (
+      !Number.isFinite(playerStats.mkwBalance) ||
+      playerStats.mkwBalance < cost
+    ) {
+      setRepairMessage('MKW残高が不足しています');
+      return;
+    }
+
+    if (!window.confirm(
+      cost.toFixed(2) + ' MKWで修理しますか？'
+    )) return;
+
+    repairBusyRef.current = true;
+    setRepairBusy(true);
+    setRepairMessage('');
+
+    try {
+      const repaired = await repairServerShoe(auth);
+
+      if (
+        gameSessionRef.current?.token !== auth.token
+      ) return;
+
+      setPlayerStats(prev => ({
+        ...prev,
+        serverShoeDurability: repaired.durability,
+        mkwBalance: repaired.balanceMKW
+      }));
+
+      setRepairMessage('修理が完了しました！');
+
+    } catch (error) {
+      setRepairMessage(
+        '修理エラー: ' + (
+          error instanceof Error
+            ? error.message
+            : 'UNKNOWN_ERROR'
+        )
+      );
+    } finally {
+      repairBusyRef.current = false;
+      setRepairBusy(false);
+    }
+  };
+
+const startRealGpsWalk = async () => {
+    if (repairBusyRef.current) return;
     // Strict Gate 1: Must own & equip a verified NFT sneaker
     if (!equippedSneaker) {
       showToast('マーケットでシューズを購入して装備するまで開始できません。', 'error');
@@ -1663,10 +1880,133 @@ export default function App() {
       return;
     }
 
+    if (serverWalkStartingRef.current || serverWalkRef.current) return;
+
+    const auth = gameSessionRef.current;
+
+    if (!auth || !auth.token) {
+      showToast('ゲームサーバー認証が必要です。', 'error');
+      return;
+    }
+
+    serverWalkStartingRef.current = true;
+
+    try {
+      const walk = await startServerWalk(auth);
+
+      walkUiStartRef.current = {
+        sessionId: walk.sessionId,
+        balance: Number.isFinite(walk.mkwBalance)
+          ? walk.mkwBalance
+          : playerStats.mkwBalance
+      };
+
+      serverWalkPausedRef.current = false;
+
+      if (!walk.sessionId) {
+        throw new Error('INVALID_WALK_SESSION');
+      }
+
+      serverWalkRef.current = {
+        sessionId: walk.sessionId,
+        auth,
+        sequence: 0,
+        sending: false
+      };
+
+      setPlayerStats(prev => ({
+        ...prev,
+        currentEnergy: walk.currentEnergy,
+        maxEnergy: walk.maxEnergy
+      }));
+
+    } catch (error) {
+      showToast('歩行開始失敗: ' + error.message, 'error');
+      return;
+    } finally {
+      serverWalkStartingRef.current = false;
+    }
+
     const watchId = navigator.geolocation.watchPosition(
       (position) => {
         const { latitude, longitude, accuracy, speed } = position.coords;
         const timestamp = position.timestamp;
+
+        const walk = serverWalkRef.current;
+
+        if (walk &&
+            !serverWalkPausedRef.current &&
+            !walk.stopping &&
+            !walk.failed) {
+
+          syncWalkPosition(walk, position)
+            .then(result => {
+              if (!result ||
+                  serverWalkRef.current !== walk) return;
+
+              setPlayerStats(prev => ({
+                ...prev,
+                currentEnergy: result.currentEnergy,
+                maxEnergy: result.maxEnergy,
+                level: result.level,
+        totalDistanceKm: result.totalMeters / 1000,
+        todayMkw:
+          Number.isFinite(result.todayMKW) &&
+          result.todayMKW >= 0
+            ? result.todayMKW
+            : prev.todayMkw,
+        dailyLimitMKW:
+          Number.isFinite(result.dailyLimitMKW) &&
+          result.dailyLimitMKW >= 0
+            ? result.dailyLimitMKW
+            : prev.dailyLimitMKW,
+        mkwBalance:
+          Number.isFinite(result.mkwBalance) &&
+          result.mkwBalance >= 0
+            ? result.mkwBalance
+            : prev.mkwBalance,
+        serverShoeDurability:
+          Number.isInteger(result.durability) &&
+          result.durability >= 0 &&
+          result.durability <= 100
+            ? result.durability
+            : prev.serverShoeDurability,
+        exp: Number.isSafeInteger(result.exp)
+          && result.exp >= 0
+          ? result.exp : prev.exp,
+        streakDays: Number.isSafeInteger(result.streakDays)
+          && result.streakDays >= 0
+          ? result.streakDays
+          : prev.streakDays,
+        todayDistanceKm: Number.isFinite(result.todayMeters)
+          ? result.todayMeters / 1000
+          : prev.todayDistanceKm
+              }));
+
+              if (result.currentEnergy <= 0) {
+                serverWalkPausedRef.current = true;
+                setGpsSession(prev => ({
+                  ...prev,
+                  paused: true
+                }));
+                showToast('エナジーを使い切りました。');
+              }
+            })
+            .catch(error => {
+              serverWalkPausedRef.current = true;
+
+              setGpsSession(prev => ({
+                ...prev,
+                paused: true
+              }));
+
+              showToast(
+                'GPS通信失敗: ' + error.message,
+                'error'
+              );
+            });
+        }
+
 
         setGpsSession((prev) => {
           if (prev.paused) return prev;
@@ -1683,7 +2023,10 @@ export default function App() {
           }
 
           let addedMeters = 0;
-          let calcSpeedKmh = speed !== null && speed >= 0 ? speed * 3.6 : 0;
+          let calcSpeedKmh =
+  Number.isFinite(speed) && speed >= 0.35
+    ? speed * 3.6
+    : 0;
 
           if (prev.lastCoords) {
             const dtSeconds = Math.max(0.5, (timestamp - prev.lastCoords.timestamp) / 1000);
@@ -1695,7 +2038,14 @@ export default function App() {
             );
             const derivedKmh = (dist / dtSeconds) * 3.6;
             if (speed === null || speed < 0) {
-              calcSpeedKmh = derivedKmh;
+              calcSpeedKmh =
+  Number.isFinite(speed) && speed >= 0
+    ? (speed < 0.35 ? 0 : speed * 3.6)
+    : (
+        dist <= Math.max(3, accuracy * 0.5)
+          ? 0
+          : derivedKmh
+      );
             }
 
             // Anti-Cheat: Detect vehicle / teleportation jump (> 25 km/h)
@@ -1707,7 +2057,7 @@ export default function App() {
                 ...prev,
                 permissionState: 'granted',
                 accuracyMeters: Math.round(accuracy),
-                currentSpeedKmh: Number(derivedKmh.toFixed(1)),
+                currentSpeedKmh: 0,
                 antiCheatFlags: flags,
                 statusMessage: '異常速度（車両移動・位置ジャンプ）を検知したため該当区間の計測を除外しました',
               };
@@ -1734,6 +2084,27 @@ export default function App() {
         });
       },
       (err) => {
+        navigator.geolocation.clearWatch(watchId);
+        serverWalkPausedRef.current = true;
+
+        const walk = serverWalkRef.current;
+
+        if (walk && !walk.stopping) {
+          walk.stopping = true;
+
+          finishServerWalk(walk.auth, walk.sessionId)
+            .then(() => {
+              if (serverWalkRef.current === walk) {
+                serverWalkRef.current = null;
+              }
+            })
+            .catch(() => {
+              walk.stopping = false;
+              walk.failed = true;
+              showToast('歩行終了の通信に失敗しました。', 'error');
+            });
+        }
+
         setGpsSession((prev) => ({
           ...prev,
           active: false,
@@ -1766,7 +2137,79 @@ export default function App() {
     });
   };
 
-  const stopRealGpsWalk = () => {
+  const stopRealGpsWalk = async () => {
+    const walk = serverWalkRef.current;
+
+    if (walk?.stopping) return;
+
+    if (walk) walk.stopping = true;
+
+    serverWalkPausedRef.current = true;
+
+    if (walk) {
+      try {
+        for (let i = 0; walk.sending && i < 220; i++) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        if (walk.sending) {
+          throw new Error('GPS_SYNC_TIMEOUT');
+        }
+
+        const result = await finishServerWalk(
+          walk.auth, walk.sessionId
+        );
+
+        setPlayerStats(prev => ({
+          ...prev,
+          currentEnergy: result.currentEnergy,
+          maxEnergy: result.maxEnergy,
+          level: result.level,
+        totalDistanceKm: result.totalMeters / 1000,
+        todayMkw:
+          Number.isFinite(result.todayMKW) &&
+          result.todayMKW >= 0
+            ? result.todayMKW
+            : prev.todayMkw,
+        dailyLimitMKW:
+          Number.isFinite(result.dailyLimitMKW) &&
+          result.dailyLimitMKW >= 0
+            ? result.dailyLimitMKW
+            : prev.dailyLimitMKW,
+        mkwBalance:
+          Number.isFinite(result.mkwBalance) &&
+          result.mkwBalance >= 0
+            ? result.mkwBalance
+            : prev.mkwBalance,
+        serverShoeDurability:
+          Number.isInteger(result.durability) &&
+          result.durability >= 0 &&
+          result.durability <= 100
+            ? result.durability
+            : prev.serverShoeDurability,
+        exp: Number.isSafeInteger(result.exp)
+          && result.exp >= 0
+          ? result.exp : prev.exp,
+        streakDays: Number.isSafeInteger(result.streakDays)
+          && result.streakDays >= 0
+          ? result.streakDays
+          : prev.streakDays,
+        todayDistanceKm: Number.isFinite(result.todayMeters)
+          ? result.todayMeters / 1000
+          : prev.todayDistanceKm
+        }));
+
+        serverWalkRef.current = null;
+
+      } catch (error) {
+        walk.stopping = false;
+        showToast('歩行終了失敗: ' + error.message, 'error');
+        return;
+      }
+    }
+
+    serverWalkPausedRef.current = false;
+
     if (gpsSession.watchId !== null && navigator.geolocation) {
       navigator.geolocation.clearWatch(gpsSession.watchId);
     }
@@ -2015,18 +2458,18 @@ export default function App() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {/* Energy Card */}
               <div className="bg-white/90 backdrop-blur-md rounded-3xl p-3.5 border border-[#F5B8D0]/70 shadow-xs">
-                <div className="flex items-center justify-between text-xs text-[#49333F]/70 mb-1">
+                <div className="flex flex-col items-center gap-2 text-xs text-[#49333F]/70 mb-1">
                   <span className="flex items-center gap-1 font-semibold">
                     <Zap className="w-3.5 h-3.5 text-[#EC78A7]" /> {t.energy}
                   </span>
-                  <span className="font-bold text-[#49333F]">
-                    {playerStats.currentEnergy} / {playerStats.maxEnergy}
+                  <span className="font-bold text-lg text-center text-[#49333F]">
+                    {Number(playerStats.currentEnergy).toFixed(2)} / {Number(playerStats.maxEnergy).toFixed(2)}
     {walletState.connected && network === 'devnet' && (
         <button
             type="button"
             onClick={handleGameLogin}
             disabled={gameConnectionStatus === 'connecting'}
-            className="block mt-2 px-3 py-2 rounded-xl bg-pink-500 text-white text-xs font-bold disabled:opacity-50"
+            className="block w-full mt-2 px-2 py-2 rounded-xl bg-pink-500 text-white text-xs font-bold disabled:opacity-50"
         >
             {gameConnectionStatus === 'connecting'
                 ? '認証中...'
@@ -2061,7 +2504,7 @@ export default function App() {
                 <div className="flex items-center justify-between text-xs text-[#49333F]/70 mb-1">
                   <span className="font-semibold">{t.todayMkw}</span>
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FFF5F8] border border-[#F5B8D0]">
-                    上限 0 MKW
+                    上限 {playerStats.dailyLimitMKW ?? 0} MKW
                   </span>
                 </div>
                 <div className="flex items-baseline gap-1.5">
@@ -2070,6 +2513,30 @@ export default function App() {
                   </span>
                   <span className="text-xs font-bold text-[#EC78A7]">MKW</span>
                 </div>
+
+<div id="mkw-reward-gauge"
+  className="mt-2 space-y-1">
+
+  <div className="h-2.5 rounded-full bg-[#FCE7F3] overflow-hidden">
+    <div
+      className="h-full rounded-full bg-[#F5A3C7] transition-all duration-300"
+      style={{
+        width: `${playerStats.dailyLimitMKW > 0
+          ? Math.max(0, Math.min(100,
+            playerStats.todayMkw /
+            playerStats.dailyLimitMKW * 100))
+          : 0}%`
+      }}
+    />
+  </div>
+
+  <p className="text-[10px] text-[#C75B91]">
+    {playerStats.testRewardsEnabled
+      ? 'テスト報酬有効'
+      : 'テスト報酬停止中'}
+  </p>
+</div>
+
                 <p className="text-[10px] text-[#49333F]/60 mt-1">サーバー確定報酬のみ加算</p>
               </div>
 
@@ -2086,7 +2553,11 @@ export default function App() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">MKW:</span>
-                    <span>{spendingText('MKW')}</span>
+                    <span>{
+      Number.isFinite(playerStats.mkwBalance)
+        ? playerStats.mkwBalance.toFixed(2)
+        : '--'
+    }</span>
                   </div>
                 </div>
               </div>
@@ -2235,7 +2706,7 @@ export default function App() {
                   <div>
                     <h2 className="text-xl font-extrabold text-[#49333F]">{equippedSneaker.name}</h2>
                     <p className="text-xs text-[#49333F]/70">
-                      {equippedSneaker.type} • 耐久値 {equippedSneaker.durability}/100
+                      {equippedSneaker.type}
                     </p>
                   </div>
 
@@ -2250,7 +2721,63 @@ export default function App() {
             </section>
 
             {/* REAL GPS LIVE TELEMETRY PANEL (When GPS Walk is Active) */}
-            {gpsSession.active && (
+
+{gpsSession.active && createWalkPortal(
+  <WalkingScreen
+routePoints={gpsSession.routePoints}
+    sessionId={walkUiStartRef.current?.sessionId}
+    earnedMkw={
+      Number.isFinite(playerStats.mkwBalance) &&
+      Number.isFinite(walkUiStartRef.current?.balance)
+        ? Math.max(0, Math.round(
+            (playerStats.mkwBalance -
+              walkUiStartRef.current.balance) * 100
+          ) / 100)
+        : undefined
+    }
+    energyNow={playerStats.currentEnergy}
+    energyMax={playerStats.maxEnergy}
+    elapsedSeconds={gpsSession.elapsedSeconds}
+    speedKmh={gpsSession.currentSpeedKmh}
+    distanceKm={gpsSession.distanceMeters / 1000}
+    totalBalance={playerStats.mkwBalance}
+    todayMkw={playerStats.todayMkw}
+    todayLimit={playerStats.dailyLimitMKW}
+    durability={playerStats.serverShoeDurability}
+    shoe={equippedSneaker ? {
+      ...equippedSneaker,
+      imageUrl: [
+        equippedSneaker.imageUrl,
+        equippedSneaker.image,
+        equippedSneaker.imageUri,
+        equippedSneaker.imageURI
+      ].find(v => typeof v === 'string' && v.length > 0)
+    } : null}
+    paused={gpsSession.paused}
+    busy={walkUiFinishing}
+    targetKm={2}
+    statusMessage={gpsSession.statusMessage}
+    onPause={() => {
+  serverWalkPausedRef.current = !serverWalkPausedRef.current;
+  setGpsSession(p => ({
+    ...p,
+    paused: serverWalkPausedRef.current
+  }));
+}}
+    onFinish={async () => {
+      if (walkUiFinishing) return;
+      setWalkUiFinishing(true);
+      try {
+        await stopRealGpsWalk();
+      } finally {
+        setWalkUiFinishing(false);
+      }
+    }}
+  />,
+  document.body
+)}
+
+{gpsSession.active && (
               <section className="bg-white rounded-3xl p-5 border-2 border-[#EC78A7] shadow-lg space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -2290,7 +2817,13 @@ export default function App() {
 
                 <div className="flex items-center justify-center gap-3">
                   <button
-                    onClick={() => setGpsSession((p) => ({ ...p, paused: !p.paused }))}
+                    onClick={() => {
+  serverWalkPausedRef.current = !serverWalkPausedRef.current;
+  setGpsSession(p => ({
+    ...p,
+    paused: serverWalkPausedRef.current
+  }));
+}}
                     className="px-5 py-2.5 rounded-full bg-[#F9D5E5] font-bold text-xs flex items-center gap-1.5"
                   >
                     {gpsSession.paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
@@ -2318,7 +2851,7 @@ export default function App() {
               <div className="bg-white/90 rounded-3xl p-4 border border-[#F5B8D0]/60">
                 <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.exp}</p>
                 <p className="text-lg font-extrabold mt-0.5">
-                  {playerStats.todayExp} <span className="text-xs font-normal">EXP</span>
+                  {playerStats.exp ?? 0} <span className="text-xs font-normal">EXP</span>
                 </p>
               </div>
               <div className="bg-white/90 rounded-3xl p-4 border border-[#F5B8D0]/60">
@@ -2350,8 +2883,33 @@ export default function App() {
                 </p>
               </div>
 
-              <button
-                onClick={startRealGpsWalk}
+              <div className="w-full bg-white/90 rounded-3xl p-4 border border-[#F5B8D0] my-3 text-center">
+  <p className="text-xs text-[#49333F]/70">
+    累計歩行距離・レベル進捗
+  </p>
+  <p className="text-2xl font-black text-[#49333F]">
+    {playerStats.totalDistanceKm.toFixed(3)} km
+  </p>
+  <p className="text-lg font-bold text-[#EC78A7] mt-2">
+    プレイヤー Lv.{Math.floor(playerStats.totalDistanceKm / 2) + 1}
+  </p>
+  <p className="text-xs text-[#49333F]/70 mt-2">
+    次のレベルまで残り
+    {Math.max(0, Math.ceil(2000 - ((playerStats.totalDistanceKm * 1000) % 2000)))} m
+  </p>
+  <div className="w-full h-2 bg-pink-100 rounded-full mt-2 overflow-hidden">
+    <div className="h-full bg-pink-400 rounded-full"
+      style={{ width: `${((playerStats.totalDistanceKm % 2) / 2) * 100}%` }}
+    />
+  </div>
+</div>
+<button
+
+onClick={() => {
+  unlockWalkSound();
+  startRealGpsWalk();
+}}
+
                 disabled={!equippedSneaker || gpsSession.active}
                 className={`w-full sm:w-auto px-10 py-4 rounded-full font-black tracking-widest text-base transition flex flex-col items-center justify-center ${
                   equippedSneaker && !gpsSession.active
@@ -2413,14 +2971,92 @@ export default function App() {
     </h2>
 
     <p>{shoe.rarity} / Lv.{shoe.level}</p>
-    <p>Durability: {shoe.durability}/100</p>
 
-    <p className="text-green-600 font-bold">
+<div className="flex items-center gap-3">
+  <span className="text-sm font-semibold whitespace-nowrap">
+    耐久値: {playerStats.serverShoeDurability ?? '--'}/100
+  </span>
+  <div
+    className="flex-1 h-3 rounded-full bg-pink-100 overflow-hidden"
+    role="progressbar"
+    aria-label="シューズ耐久値"
+    aria-valuemin={0}
+    aria-valuemax={100}
+    aria-valuenow={playerStats.serverShoeDurability ?? undefined}
+  >
+    <div
+      className="h-full rounded-full transition-all duration-500"
+      style={{
+        width: `${Math.max(0, Math.min(100, playerStats.serverShoeDurability ?? 0))}%`,
+        backgroundColor:
+          playerStats.serverShoeDurability == null
+            ? '#D1D5DB'
+            : playerStats.serverShoeDurability > 50
+              ? '#F5A3C7'
+              : playerStats.serverShoeDurability > 25
+                ? '#F5A3C7'
+                : '#F5A3C7'
+      }}
+    />
+  </div>
+</div>
+
+
+    <p className="text-[#C75B91] bg-[#FCE7F3] rounded-lg px-3 py-2 text-center font-bold">
       NFT OWNERSHIP VERIFIED
     </p>
 
+<div className="bg-[#FFF5F8] rounded-2xl border border-[#F5B8D0] p-3 space-y-2">
+
+  <div className="flex justify-between text-xs">
+    <span>MKW残高</span>
+    <span className="font-bold">
+      {Number.isFinite(playerStats.mkwBalance)
+        ? playerStats.mkwBalance.toFixed(2)
+        : '--'} MKW
+    </span>
+  </div>
+
+  <div className="flex justify-between text-xs">
+    <span>修理費用</span>
+    <span className="font-bold text-[#C75B91]">
+      {Number.isInteger(playerStats.serverShoeDurability)
+        ? ((100 - playerStats.serverShoeDurability) * 0.5).toFixed(2)
+        : '--'} MKW
+    </span>
+  </div>
+
+  <button
+    type="button"
+    onClick={handleShoeRepair}
+    disabled={
+      repairBusy ||
+      !gameSession ||
+      !Number.isInteger(playerStats.serverShoeDurability) ||
+      playerStats.serverShoeDurability >= 100 ||
+      !Number.isFinite(playerStats.mkwBalance) ||
+      playerStats.mkwBalance <
+        (100 - playerStats.serverShoeDurability) * 0.5
+    }
+    className="w-full rounded-xl bg-[#F5A3C7] text-[#793C5A] font-bold py-3 disabled:opacity-50"
+  >
+    {repairBusy
+      ? '修理中...'
+      : playerStats.serverShoeDurability === 100
+        ? '修理不要'
+        : 'シューズを修理する'}
+  </button>
+
+  {repairMessage && (
+    <p className="text-xs text-center text-[#C75B91]">
+      {repairMessage}
+    </p>
+  )}
+</div>
+
+
     <button
-      onClick={() => setEquippedSneakerId(
+      onClick={() => saveEquippedSneaker(
         equippedSneakerId === shoe.nftId
           ? null : shoe.nftId
       )}
