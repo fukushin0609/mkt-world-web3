@@ -1829,7 +1829,7 @@ const [gpsSession, setGpsSession] = useState({
     setRepairMessage('');
 
     try {
-      const repaired = await repairServerShoe(auth);
+      const repaired = await repairServerShoe(auth, equippedSneaker?.nftId);
 
       if (
         gameSessionRef.current?.token !== auth.token
@@ -1892,7 +1892,7 @@ const startRealGpsWalk = async () => {
     serverWalkStartingRef.current = true;
 
     try {
-      const walk = await startServerWalk(auth);
+      const walk = await startServerWalk(auth, equippedSneaker?.nftId);
 
       walkUiStartRef.current = {
         sessionId: walk.sessionId,

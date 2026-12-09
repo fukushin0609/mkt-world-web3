@@ -6,13 +6,13 @@ function checkSession(session) {
   }
 }
 
-export async function startServerWalk(session) {
+export async function startServerWalk(session, shoeAssetId) {
   checkSession(session);
 
   return gameApi(
     session.url,
     '/walk/start',
-    {},
+    { shoeAssetId },
     session.token
   );
 }
@@ -44,13 +44,13 @@ export async function finishServerWalk(
 }
 
 
-export async function repairServerShoe(session) {
+export async function repairServerShoe(session, shoeAssetId) {
   checkSession(session);
 
   const result = await gameApi(
     session.url,
     '/shoe/repair',
-    {},
+    { shoeAssetId },
     session.token
   );
 
