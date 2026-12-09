@@ -1,3 +1,4 @@
+import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
 import { getJstDay } from './game-day.js';
@@ -2076,7 +2077,10 @@ const startRealGpsWalk = async () => {
             lastCoords: { latitude, longitude, timestamp },
             routePoints: [...prev.routePoints.slice(-120), { lat: latitude, lng: longitude }],
             distanceMeters: newDistMeters,
-            currentSpeedKmh: Number(calcSpeedKmh.toFixed(1)),
+            currentSpeedKmh: smoothDisplaySpeed(
+                  prev.currentSpeedKmh,
+                  calcSpeedKmh
+                ),
             accuracyMeters: Math.round(accuracy),
             antiCheatFlags: flags,
             statusMessage: 'GPS正常計測中（サーバー検証待機モード）',
