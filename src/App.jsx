@@ -2038,7 +2038,7 @@ const startRealGpsWalk = async () => {
               longitude
             );
             const derivedKmh = (dist / dtSeconds) * 3.6;
-            if (speed === null || speed < 0) {
+            if (!Number.isFinite(speed) || speed < 0) {
               calcSpeedKmh =
   Number.isFinite(speed) && speed >= 0
     ? (speed < 0.35 ? 0 : speed * 3.6)
@@ -2762,10 +2762,17 @@ routePoints={gpsSession.routePoints}
     targetKm={2}
     statusMessage={gpsSession.statusMessage}
     onPause={() => {
-  serverWalkPausedRef.current = !serverWalkPausedRef.current;
+  const walk = serverWalkRef.current;
+  if (!walk || walk.stopping || walk.failed) return;
+  const paused = !serverWalkPausedRef.current;
+  serverWalkPausedRef.current = paused;
+  // Do not count the distance travelled during a pause on resume.
+  walk.resetBaseline = true;
   setGpsSession(p => ({
     ...p,
-    paused: serverWalkPausedRef.current
+    paused,
+    lastCoords: null,
+    currentSpeedKmh: 0
   }));
 }}
     onFinish={async () => {
@@ -2822,10 +2829,17 @@ routePoints={gpsSession.routePoints}
                 <div className="flex items-center justify-center gap-3">
                   <button
                     onClick={() => {
-  serverWalkPausedRef.current = !serverWalkPausedRef.current;
+  const walk = serverWalkRef.current;
+  if (!walk || walk.stopping || walk.failed) return;
+  const paused = !serverWalkPausedRef.current;
+  serverWalkPausedRef.current = paused;
+  // Do not count the distance travelled during a pause on resume.
+  walk.resetBaseline = true;
   setGpsSession(p => ({
     ...p,
-    paused: serverWalkPausedRef.current
+    paused,
+    lastCoords: null,
+    currentSpeedKmh: 0
   }));
 }}
                     className="px-5 py-2.5 rounded-full bg-[#F9D5E5] font-bold text-xs flex items-center gap-1.5"

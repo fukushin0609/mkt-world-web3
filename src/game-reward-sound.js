@@ -29,13 +29,13 @@ export function prepareRewardSound(ctx) {
   return loading;
 }
 
-export async function playRewardSound(ctx) {
-  if (!ctx || ctx.state !== 'running') return;
+export async function playRewardSound(ctx, isEnabled = () => true) {
+  if (!ctx || ctx.state !== 'running' || !isEnabled()) return;
 
   try {
     const buffer = await prepareRewardSound(ctx);
 
-    if (ctx.state !== 'running') return;
+    if (ctx.state !== 'running' || !isEnabled()) return;
 
     const source = ctx.createBufferSource();
     const gain = ctx.createGain();
