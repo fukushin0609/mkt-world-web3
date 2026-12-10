@@ -239,7 +239,7 @@ coin?.animate?.([
 
         const t=Math.min(1,(now-start)/6000);
 
-        if(now-last>=220||t===1){
+        if(now-last>=3000||t===1){
           current.current=
             from+Math.floor((end-from)*t);
           setShown(current.current);
