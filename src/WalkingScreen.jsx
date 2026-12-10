@@ -1,3 +1,8 @@
+import {
+  prepareRewardSound,
+  playRewardSound
+} from './game-reward-sound.js';
+
 import WalkingMap from './WalkingMap.jsx';
 import { usePedometer } from './game-pedometer.js';
 import React, { useEffect, useRef, useState } from 'react';
@@ -14,67 +19,14 @@ export function unlockWalkSound() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     soundContext ||= new Audio();
+    prepareRewardSound(soundContext).catch(() => {});
+
     if (soundContext.state !== 'running') soundContext.resume().catch(() => {});
   } catch {}
 }
 
 function rewardSound() {
-  const ctx = soundContext;
-  if (!ctx || ctx.state !== 'running') return;
-
-  try {
-    const master = ctx.createGain();
-    master.gain.value = 0.6;
-    master.connect(ctx.destination);
-
-    const start = ctx.currentTime + 0.015;
-    const notes = [2093,2637,3951,5274];
-
-    notes.forEach((hz,j)=>{
-      [
-        [1,.12],
-        [1.5,.024],
-        [2,.034],
-        [2.76,.011]
-      ].forEach(([mult,amp],k)=>{
-        const freq = hz*mult;
-        if(freq>=ctx.sampleRate*.45)return;
-
-        const t = start+j*.05;
-        const d = 1.5*(1-k*.16);
-        const peak = amp*(j===0?1:.78);
-
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-
-        o.type='sine';
-        o.frequency.value=freq;
-
-        g.gain.setValueAtTime(.0001,t);
-        g.gain.exponentialRampToValueAtTime(
-          peak,t+.007);
-        g.gain.exponentialRampToValueAtTime(
-          peak*.35,t+.13);
-        g.gain.exponentialRampToValueAtTime(
-          peak*.10,t+d*.63);
-        g.gain.exponentialRampToValueAtTime(
-          .0001,t+d);
-
-        o.connect(g);
-        g.connect(master);
-
-        o.start(t);
-        o.stop(t+d+.02);
-
-        o.onended=()=>{
-          o.disconnect();
-          g.disconnect();
-        };
-      });
-    });
-
-    setTimeout(()=>master.disconnect(),1900);
-  } catch {}
+  void playRewardSound(soundContext);
 }
 
 const finite = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
@@ -127,7 +79,16 @@ function useHappyReward(
   },[sessionId]);
 
   useEffect(()=>{
+    const previousTarget=target.current;
     target.current=value;
+
+    if(
+      value>previousTarget &&
+      audio.current &&
+      soundEnabled
+    ){
+      rewardSound();
+    }
 
     if(value<current.current){
       clearTimeout(frame.current);
@@ -144,9 +105,7 @@ function useHappyReward(
 
     function next(){
       const from=current.current;
-      const end=Math.min(
-        target.current
-      );
+      const end=Math.min(target.current,from+5);
 
       if(end<=from){
         running.current=false;
@@ -156,9 +115,7 @@ function useHappyReward(
       current.current=end;
             setShown(end);
 
-      if(audio.current && end>from){
-        rewardSound();
-      }
+      
 
       const reduced=window.matchMedia?.(
         '(prefers-reduced-motion: reduce)'
@@ -238,7 +195,7 @@ coin?.animate?.([
             if(target.current>current.current){
                 next();
             }
-        },3000);
+        },500);
     }
 
     scheduleNext();
@@ -403,8 +360,29 @@ useWalkingViewport();
 const distanceRef=useRef(null);
 const shoeRef=useRef(null);
 
-const earnings=useHappyReward(
-  sessionId,earnedMkw,soundEnabled,
+const [rewardSoundEnabled,setRewardSoundEnabled] =
+    useState(()=>{
+      try {
+        return localStorage.getItem(
+          'mkt-reward-sound'
+        ) !== 'off';
+      } catch {
+        return true;
+      }
+    });
+
+  useEffect(()=>{
+    try {
+      localStorage.setItem(
+        'mkt-reward-sound',
+        rewardSoundEnabled ? 'on' : 'off'
+      );
+    } catch {}
+  },[rewardSoundEnabled]);
+
+  const earnings=useHappyReward(
+    sessionId,earnedMkw,
+    soundEnabled && rewardSoundEnabled,
   distanceRef,shoeRef
 );
 
@@ -448,9 +426,35 @@ const image=shoe?.imageUrl;
 
 <div className="mw-top mw-panel mw-v3-top">
   <div className="mw-energy">
-    <div className="mw-v3-energy-label">
-      エナジー
-    </div>
+    <div className="mw-v3-energy-label"
+  style={{
+    display:'flex',
+    alignItems:'center',
+    justifyContent:'space-between',
+    gap:6
+  }}>
+  <span>エナジー</span>
+  <button
+    type="button"
+    aria-label="効果音切り替え"
+    aria-pressed={rewardSoundEnabled}
+    onClick={()=>{
+      if(!rewardSoundEnabled) unlockWalkSound();
+      setRewardSoundEnabled(v=>!v);
+    }}
+    style={{
+      border:'1px solid #edc5d8',
+      background:'#fff0f6',
+      borderRadius:12,
+      padding:'5px 8px',
+      color:'#bf638d',
+      fontSize:12,
+      cursor:'pointer'
+    }}
+  >
+    {rewardSoundEnabled ? '🔊 ON' : '🔇 OFF'}
+  </button>
+</div>
     <div className="mw-energy-line">
       <Icon name="energy" size={22}/>
       <strong className="mw-serif">
