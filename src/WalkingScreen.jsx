@@ -117,7 +117,7 @@ function useHappyReward(
     running.current=false;
 
     return ()=>{
-      cancelAnimationFrame(frame.current);
+      clearTimeout(frame.current);
       running.current=false;
       distanceRef.current?.getAnimations?.()
         .forEach(a=>a.cancel());
@@ -130,7 +130,7 @@ function useHappyReward(
     target.current=value;
 
     if(value<current.current){
-      cancelAnimationFrame(frame.current);
+      clearTimeout(frame.current);
       running.current=false;
       current.current=value;
       setShown(value);
@@ -140,11 +140,12 @@ function useHappyReward(
     }
 
     if(running.current)return;
+    if(target.current<=current.current)return;
 
     function next(){
       const from=current.current;
       const end=Math.min(
-        from+100,target.current
+        target.current
       );
 
       if(end<=from){
@@ -152,9 +153,10 @@ function useHappyReward(
         return;
       }
 
-      running.current=true;
+      current.current=end;
+            setShown(end);
 
-      if(audio.current && end-from===100){
+      if(audio.current && end>from){
         rewardSound();
       }
 
@@ -175,8 +177,8 @@ coin?.animate?.([
   {transform:'rotateY(0deg)'},
   {transform:'rotateY(360deg)'}
 ],{
-  duration:1000,
-  iterations:6,
+  duration:350,
+  iterations:1,
   easing:'linear'
 });
 
@@ -209,8 +211,8 @@ coin?.animate?.([
             offset:1
           }
         ],{
-          duration:1000,
-          iterations:6,
+          duration:350,
+          iterations:1,
           easing:'ease-in-out'
         });
 
@@ -224,42 +226,22 @@ coin?.animate?.([
         });
       }
 
-      const start=performance.now();
-      let last=start;
-
-      function tick(now){
-        if(target.current<end){
-          current.current=target.current;
-          setShown(current.current);
-          running.current=false;
-          distanceRef.current?.getAnimations?.()
-            .forEach(a=>a.cancel());
-          return;
-        }
-
-        const t=Math.min(1,(now-start)/6000);
-
-        if(now-last>=3000||t===1){
-          current.current=
-            from+Math.floor((end-from)*t);
-          setShown(current.current);
-          last=now;
-        }
-
-        if(t<1){
-          frame.current=
-            requestAnimationFrame(tick);
-        }else{
-          current.current=end;
-          setShown(end);
-          next();
-        }
-      }
-
-      frame.current=requestAnimationFrame(tick);
+      scheduleNext();
     }
 
-    next();
+    function scheduleNext(){
+        if(running.current)return;
+        clearTimeout(frame.current);
+        running.current=true;
+        frame.current=setTimeout(()=>{
+            running.current=false;
+            if(target.current>current.current){
+                next();
+            }
+        },3000);
+    }
+
+    scheduleNext();
   },[sessionId,value,soundEnabled]);
 
   return finite(earnedMkw)
