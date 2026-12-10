@@ -48,21 +48,21 @@ function Bar({value,max,gold=false,label}) {
 function useHappyReward(sessionId, earnedMkw, soundEnabled, paused, distanceRef, shoeRef, shoe) {
   const value=finite(earnedMkw)?Math.max(0,Math.round(earnedMkw*100)):0;
   const [shown,setShown]=useState(value);
-  const current=useRef(value), latest=useRef(value), enabled=useRef(soundEnabled), active=useRef(false), lastSound=useRef(-Infinity), pending=useRef(null), anim=useRef(null), stepRef=useRef(4);
+  const current=useRef(value), latest=useRef(value), enabled=useRef(soundEnabled), active=useRef(false), batchSoundPlayed=useRef(false), pending=useRef(null), anim=useRef(null), stepRef=useRef(4);
   latest.current=value;enabled.current=soundEnabled;
   const base={COMMON:4,UNCOMMON:6,RARE:8,SUPERRARE:12,LEGENDARY:16}[String(shoe?.rarity||'COMMON').replace(/[^a-z]/gi,'').toUpperCase()]||4;
   stepRef.current=Math.max(1,Math.min(100,Math.round(base*Math.sqrt(Math.max(1,shoe?.stats?.efficiency||5.5)/5.5)*(shoe?.hp??100)/100)));
-  useEffect(()=>{current.current=latest.current;setShown(current.current);pending.current=null;lastSound.current=-Infinity;},[sessionId]);
+  useEffect(()=>{current.current=latest.current;setShown(current.current);pending.current=null;batchSoundPlayed.current=false;},[sessionId]);
   useEffect(()=>{
     active.current=!paused;
-    if(paused){current.current=latest.current;setShown(current.current);pending.current=null;return;}
+    if(paused){current.current=latest.current;setShown(current.current);pending.current=null;batchSoundPlayed.current=false;return;}
     const timer=setInterval(()=>{
       const now=performance.now(), available=latest.current-current.current;
-      if(available<=0){if(available<0){current.current=latest.current;setShown(current.current);}pending.current=null;return;}
+      if(available<=0){if(available<0){current.current=latest.current;setShown(current.current);}pending.current=null;batchSoundPlayed.current=false;return;}
       pending.current??=now;
       if(available<stepRef.current && now-pending.current<2000)return;
       current.current+=Math.min(available,stepRef.current);setShown(current.current);pending.current=null;
-      if(enabled.current&&now-lastSound.current>=5000){lastSound.current=now;void playRewardSound(soundContext,()=>active.current&&enabled.current);}
+      if(!batchSoundPlayed.current){batchSoundPlayed.current=true;if(enabled.current)void playRewardSound(soundContext,()=>active.current&&enabled.current);}
       if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){anim.current?.cancel();anim.current=distanceRef.current?.animate?.([{transform:'translateY(0) scale(1)',offset:0},{transform:'translateY(-4px) scale(1.09)',offset:.35},{transform:'translateY(1px) scale(.98)',offset:.75},{transform:'translateY(0) scale(1)',offset:1}],{duration:240,easing:'ease-out'});}
     },500);
     return ()=>{active.current=false;clearInterval(timer);anim.current?.cancel();};
