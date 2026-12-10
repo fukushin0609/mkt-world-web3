@@ -44,88 +44,30 @@ function Bar({value,max,gold=false,label}) {
 }
 
 
-// Presentation only: never mint or estimate unconfirmed rewards.
-// Gather small server updates; display confirmed cents in 0.05 steps.
-function useHappyReward(sessionId, earnedMkw, soundEnabled, paused, distanceRef, shoeRef) {
-  const value = finite(earnedMkw) ? Math.round(earnedMkw * 100) : 0;
-  const [shown, setShown] = useState(value);
-  const current = useRef(value);
-  const target = useRef(value);
-  const batchEnd = useRef(value);
-  const firstPending = useRef(null);
-  const timer = useRef(null);
-  const audio = useRef(soundEnabled);
-  const active = useRef(false);
-  audio.current = soundEnabled;
-
-  useEffect(() => {
-    current.current = target.current = batchEnd.current = value;
-    firstPending.current = null;
-    setShown(value);
-    active.current = true;
-    return () => {
-      active.current = false;
-      clearTimeout(timer.current);
-      timer.current = null;
-    };
-  }, [sessionId]);
-
-  useEffect(() => {
-    target.current = value;
-    if (value < current.current || paused) {
-      clearTimeout(timer.current);
-      timer.current = null;
-      current.current = batchEnd.current = value;
-      firstPending.current = null;
-      setShown(value);
-      return;
-    }
-    if (batchEnd.current > value) batchEnd.current = value;
-    if (value > current.current && firstPending.current === null)
-      firstPending.current = performance.now();
-    if (timer.current !== null || value <= current.current) return;
-
-    function animateBatch() {
-      if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-      const coin = distanceRef.current?.closest('.mw-v3-reward')?.querySelector('.mw-coin');
-      coin?.getAnimations?.().forEach(a => a.cancel());
-      coin?.animate?.([{transform:'rotateY(0deg)'},{transform:'rotateY(360deg)'}],
-        {duration:350, easing:'linear'});
-      distanceRef.current?.animate?.([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],
-        {duration:350, easing:'ease-in-out'});
-      shoeRef.current?.animate?.([{transform:'translateY(0)'},{transform:'translateY(-4px)'},{transform:'translateY(0)'}],
-        {duration:350, easing:'ease-out'});
-    }
-
-    function tick() {
-      timer.current = null;
-      if (!active.current) return;
-      const available = target.current - current.current;
-      if (available <= 0) { firstPending.current = null; return; }
-      if (batchEnd.current <= current.current) {
-        const age = performance.now() - (firstPending.current ?? performance.now());
-        // Aim for 0.50 MKW per presentation batch. Flush smaller amounts
-        // after 10 seconds so slow walks still show earned rewards.
-        if (available < 50 && age < 10000) {
-          timer.current = setTimeout(tick, Math.min(500, 10000 - age));
-          return;
-        }
-        batchEnd.current = Math.min(target.current, current.current + 50);
-        firstPending.current = null;
-        if (audio.current) void playRewardSound(soundContext, () => active.current && audio.current);
-        animateBatch();
-      }
-      current.current = Math.min(batchEnd.current, target.current, current.current + 5);
-      setShown(current.current);
-      if (target.current > current.current) {
-        if (firstPending.current === null) firstPending.current = performance.now();
-        timer.current = setTimeout(tick, 500);
-      } else firstPending.current = null;
-    }
-    timer.current = setTimeout(tick, 0);
-  }, [sessionId, value, paused]);
-
-  return finite(earnedMkw) ? '+' + (Math.min(shown, value) / 100).toFixed(2) : '—';
+// Display confirmed cents only, with a constant 500ms animation cadence.
+function useHappyReward(sessionId, earnedMkw, soundEnabled, paused, distanceRef, shoeRef, shoe) {
+  const value=finite(earnedMkw)?Math.max(0,Math.round(earnedMkw*100)):0;
+  const [shown,setShown]=useState(value);
+  const current=useRef(value), latest=useRef(value), enabled=useRef(soundEnabled), active=useRef(false), lastSound=useRef(-Infinity), pending=useRef(null), anim=useRef(null), stepRef=useRef(4);
+  latest.current=value;enabled.current=soundEnabled;
+  const base={COMMON:4,UNCOMMON:6,RARE:8,SUPERRARE:12,LEGENDARY:16}[String(shoe?.rarity||'COMMON').replace(/[^a-z]/gi,'').toUpperCase()]||4;
+  stepRef.current=Math.max(1,Math.min(100,Math.round(base*Math.sqrt(Math.max(1,shoe?.stats?.efficiency||5.5)/5.5)*(shoe?.hp??100)/100)));
+  useEffect(()=>{current.current=latest.current;setShown(current.current);pending.current=null;lastSound.current=-Infinity;},[sessionId]);
+  useEffect(()=>{
+    active.current=!paused;
+    if(paused){current.current=latest.current;setShown(current.current);pending.current=null;return;}
+    const timer=setInterval(()=>{
+      const now=performance.now(), available=latest.current-current.current;
+      if(available<=0){if(available<0){current.current=latest.current;setShown(current.current);}pending.current=null;return;}
+      pending.current??=now;
+      if(available<stepRef.current && now-pending.current<2000)return;
+      current.current+=Math.min(available,stepRef.current);setShown(current.current);pending.current=null;
+      if(enabled.current&&now-lastSound.current>=5000){lastSound.current=now;void playRewardSound(soundContext,()=>active.current&&enabled.current);}
+      if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){anim.current?.cancel();anim.current=distanceRef.current?.animate?.([{transform:'translateY(0) scale(1)',offset:0},{transform:'translateY(-4px) scale(1.09)',offset:.35},{transform:'translateY(1px) scale(.98)',offset:.75},{transform:'translateY(0) scale(1)',offset:1}],{duration:240,easing:'ease-out'});}
+    },500);
+    return ()=>{active.current=false;clearInterval(timer);anim.current?.cancel();};
+  },[sessionId,paused]);
+  return finite(earnedMkw)?'+'+(Math.min(shown,value)/100).toFixed(2):'—';
 }
 
 
@@ -306,7 +248,7 @@ const [rewardSoundEnabled,setRewardSoundEnabled] =
   const earnings=useHappyReward(
     sessionId,earnedMkw,
     soundEnabled && rewardSoundEnabled,
-  paused || busy, distanceRef,shoeRef
+  paused || busy, distanceRef,shoeRef,shoe
 );
 
 const image=shoe?.imageUrl;

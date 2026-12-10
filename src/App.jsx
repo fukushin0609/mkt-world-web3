@@ -1,3 +1,4 @@
+import ShoeGrowth from './ShoeGrowth.jsx';
 import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
@@ -1606,6 +1607,7 @@ const [gpsSession, setGpsSession] = useState({
 
             setPlayerStats(prev => ({
                 ...prev,
+                shoeProfiles: result.state.shoes,
                 currentEnergy: result.state.currentEnergy,
                 sneakerCount: result.state.sneakerCount,
                 maxEnergy: result.state.maxEnergy,
@@ -1698,8 +1700,8 @@ const [gpsSession, setGpsSession] = useState({
   // D. REAL GPS WALKING SESSION (navigator.geolocation.watchPosition)
   // --------------------------------------------------------------------------
   const equippedSneaker = useMemo(
-    () => ownedSneakers.find((s) => s.nftId === equippedSneakerId) || null,
-    [ownedSneakers, equippedSneakerId]
+    () => { const s=ownedSneakers.find(s=>s.nftId===equippedSneakerId); return s ? {...s,...(playerStats.shoeProfiles||[]).find(p=>p.assetId===s.nftId)} : null; },
+    [ownedSneakers, equippedSneakerId,playerStats.shoeProfiles]
   );
 
   // Elapsed timer while GPS session is active and not paused
@@ -1787,6 +1789,19 @@ const [gpsSession, setGpsSession] = useState({
     };
   }, []);
 
+  const [profileBusy,setProfileBusy]=useState(false);
+  const changeShoeProfile=async (shoeAssetId,action,attribute)=>{
+    const auth=gameSessionRef.current;
+    if(!auth||profileBusy||serverWalkRef.current)return;
+    setProfileBusy(true);
+    try {
+      await gameApi(auth.url,'/shoe/profile',{shoeAssetId,action,attribute,points:1},auth.token);
+      const state=await gameApi(auth.url,'/game/state',{},auth.token);
+      if(gameSessionRef.current!==auth)return;
+      setPlayerStats(prev=>({...prev,shoeProfiles:state.shoes,mkwBalance:state.mkwBalance,currentEnergy:state.currentEnergy,maxEnergy:state.maxEnergy}));
+    }catch(e){showToast('育成処理を完了できませんでした','error');}
+    finally{setProfileBusy(false);}
+  };
   const handleShoeRepair = async () => {
     if (repairBusyRef.current) return;
 
@@ -1947,6 +1962,7 @@ const startRealGpsWalk = async () => {
 
               setPlayerStats(prev => ({
                 ...prev,
+                shoeProfiles: result.shoeProfile ? (prev.shoeProfiles||[]).map(s=>s.assetId===result.shoeAssetId?{...s,...result.shoeProfile,durability:result.durability}:s) : prev.shoeProfiles,
                 currentEnergy: result.currentEnergy,
                 maxEnergy: result.maxEnergy,
                 level: result.level,
@@ -2690,7 +2706,7 @@ const startRealGpsWalk = async () => {
                       {equippedSneaker.rarity}
                     </span>
                     <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#FFF5F8] border border-[#F5B8D0]">
-                      Lv.{equippedSneaker.level} / 100
+                      Lv.{equippedSneaker.level} / 30
                     </span>
                     <span className="text-xs font-mono text-[#49333F]/70">
                       {equippedSneaker.formattedId}
@@ -2988,7 +3004,9 @@ onClick={() => {
       {shoe.name}
     </h2>
 
-    <p>{shoe.rarity} / Lv.{shoe.level}</p>
+    <p>{(playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId)?.rarity || shoe.rarity} / Lv.{(playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId)?.level ?? shoe.level}</p>
+    <ShoeGrowth profile={(playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId)} busy={profileBusy} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)}/>
+
 
 <div className="flex items-center gap-3">
   <span className="text-sm font-semibold whitespace-nowrap">
