@@ -25,6 +25,7 @@ export async function gameApi(url, path, body = {}, token) {
   '/walk/start',
   '/walk/sample',
   '/walk/finish',
+  '/walk/recovery',
   '/shoe/repair',
   '/shoe/profile',
     '/game/state'
