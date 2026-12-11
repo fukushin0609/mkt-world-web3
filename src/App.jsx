@@ -3,6 +3,7 @@ import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
 import { syncWalkPosition } from './game-walk-sync.js';
+import NetworkNotice from './NetworkNotice.jsx';
 import {
   toggleWalkPause,
   resolveRecoveryPause,
@@ -2075,6 +2076,10 @@ const startRealGpsWalk = async () => {
                 setGpsSession(prev => ({
                   ...prev,
                   paused:recoveredPaused,
+                  recoveryNotice:
+                    state.canResume
+                      ? 'synced'
+                      : 'stopped',
                   confirmedMeters:
                     state.confirmedMeters,
                   lastCoords:null,
@@ -2086,9 +2091,7 @@ const startRealGpsWalk = async () => {
                     : '再開できません。歩行を終了してください'
                 }));
 
-                showToast(state.canResume
-                  ? '通信復帰・歩行データ同期完了'
-                  : '歩行セッションを確認してください');
+
               })
               .catch(() => {
                 if (walk.stopping ||
@@ -2198,16 +2201,20 @@ const startRealGpsWalk = async () => {
                 paused:true,
                 lastCoords:null,
                 currentSpeedKmh:0,
+                recoveryNotice:walk.recovering
+                  ? 'offline'
+                  : 'stopped',
                 statusMessage:walk.recovering
                   ? '通信の回復を待っています…'
                   : 'GPS通信エラー。歩行を終了してください'
               }));
 
-              showToast(walk.recovering
-                ? '通信切断・自動復帰待機中'
-                : 'GPS通信エラー',
-                'error'
-              );
+              if (!walk.recovering) {
+                showToast(
+                  'GPS通信エラー',
+                  'error'
+                );
+              }
             });
         }
 
@@ -2919,6 +2926,16 @@ onClick={() => {
 {walkResult && !gpsSession.active && createWalkPortal(
   <WalkResult result={walkResult} onClose={()=>setWalkResult(null)}/>,document.body
 )}
+<NetworkNotice
+  active={gpsSession.active}
+  recovering={Boolean(
+    serverWalkRef.current?.recovering
+  )}
+  recoveryStatus={
+    gpsSession.recoveryNotice || null
+  }
+/>
+
 {gpsSession.active && createWalkPortal(
   <WalkingScreen
 routePoints={gpsSession.routePoints}
@@ -3136,7 +3153,7 @@ routePoints={gpsSession.routePoints}
   </p>
 </div>
 
-                
+
               </div>
 
               {/* MKT & MKW Mobile Balances */}
