@@ -4,6 +4,10 @@ export function isRetryableWalkError(error) {
   const status = error?.status;
 
   return (
+    (
+      status === 409 &&
+      error?.code === 'WALK_SEQUENCE_CONFLICT'
+    ) ||
     status === 408 ||
     status === 429 ||
     (Number.isInteger(status) && status >= 500) ||
@@ -63,6 +67,22 @@ export async function recoverWalk(
       state.resetBaseline !== true
     ) {
       throw new Error('INVALID_RECOVERY_STATE');
+    }
+
+    if (
+      state.canResume &&
+      walk.lastRecoverySequence === state.lastSequence
+    ) {
+      walk.recoveryRepeatCount =
+        (walk.recoveryRepeatCount || 0) + 1;
+    } else {
+      walk.recoveryRepeatCount = 0;
+    }
+
+    walk.lastRecoverySequence = state.lastSequence;
+
+    if (walk.recoveryRepeatCount >= 3) {
+      throw new Error('RECOVERY_REPEAT_LIMIT');
     }
 
     walk.sequence = state.lastSequence;

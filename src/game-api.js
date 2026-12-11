@@ -68,6 +68,13 @@ export async function gameApi(url, path, body = {}, token) {
       ' / ' + String(reason)
     );
     error.status = response.status;
+
+    if (
+      typeof detail?.code === 'string' &&
+      detail.code.length <= 64
+    ) {
+      error.code = detail.code;
+    }
     throw error;
   }
 
