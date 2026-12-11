@@ -3,6 +3,10 @@ import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
 import { syncWalkPosition } from './game-walk-sync.js';
+import {
+  recoverWalk,
+  isRetryableWalkError
+} from './game-walk-recovery.js';
 import { startServerWalk, sendServerWalkSample, finishServerWalk, repairServerShoe } from './game-walk-api.js';
 import { connectGame } from './game-connect.js';
 import { readGameSession, saveGameSession, forgetGameSession } from './game-session-cache.js';
@@ -1948,6 +1952,58 @@ const startRealGpsWalk = async () => {
 
         const walk = serverWalkRef.current;
 
+        if (walk?.recovering) {
+          if (!walk.stopping) {
+            recoverWalk(walk)
+              .then(state => {
+                if (!state ||
+                    walk.stopping ||
+                    serverWalkRef.current !== walk)
+                  return;
+
+                serverWalkPausedRef.current =
+                  !state.canResume;
+
+                setPlayerStats(prev => ({
+                  ...prev,
+                  currentEnergy:state.currentEnergy,
+                  maxEnergy:state.maxEnergy
+                }));
+
+                setGpsSession(prev => ({
+                  ...prev,
+                  paused:!state.canResume,
+                  confirmedMeters:
+                    state.confirmedMeters,
+                  lastCoords:null,
+                  currentSpeedKmh:0,
+                  statusMessage:state.canResume
+                    ? '通信が復帰しました'
+                    : '再開できません。歩行を終了してください'
+                }));
+
+                showToast(state.canResume
+                  ? '通信復帰・歩行データ同期完了'
+                  : '歩行セッションを確認してください');
+              })
+              .catch(() => {
+                if (walk.stopping ||
+                    serverWalkRef.current !== walk)
+                  return;
+
+                setGpsSession(prev => ({
+                  ...prev,
+                  paused:true,
+                  statusMessage:walk.recovering
+                    ? '通信の回復を待っています…'
+                    : '自動復帰できません。歩行を終了してください'
+                }));
+              });
+          }
+
+          return;
+        }
+
         if (walk &&
             !serverWalkPausedRef.current &&
             !walk.stopping &&
@@ -2015,15 +2071,31 @@ const startRealGpsWalk = async () => {
               }
             })
             .catch(error => {
+              if (serverWalkRef.current !== walk ||
+                  walk.stopping) return;
+
               serverWalkPausedRef.current = true;
+
+              walk.failed = true;
+              walk.recovering =
+                isRetryableWalkError(error);
+
+              walk.resetBaseline = true;
+              walk.nextRecoveryAt = Date.now() + 5000;
 
               setGpsSession(prev => ({
                 ...prev,
-                paused: true
+                paused:true,
+                lastCoords:null,
+                currentSpeedKmh:0,
+                statusMessage:walk.recovering
+                  ? '通信の回復を待っています…'
+                  : 'GPS通信エラー。歩行を終了してください'
               }));
 
-              showToast(
-                'GPS通信失敗: ' + error.message,
+              showToast(walk.recovering
+                ? '通信切断・自動復帰待機中'
+                : 'GPS通信エラー',
                 'error'
               );
             });
