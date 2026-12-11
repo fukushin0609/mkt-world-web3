@@ -3,6 +3,7 @@ import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
 import { syncWalkPosition } from './game-walk-sync.js';
+import { resolveConfirmedMeters } from './game-confirmed-distance.js';
 import {
   saveWalkCheckpoint,
   readWalkCheckpoint,
@@ -2108,7 +2109,10 @@ const startRealGpsWalk = async () => {
                   serverWalkRef.current !== walk) return;
 
               if (Number.isFinite(result.addedMeters) && result.addedMeters >= 0) {
-                walk.confirmedMeters = (walk.confirmedMeters || 0) + result.addedMeters;
+                walk.confirmedMeters = resolveConfirmedMeters(
+                  walk.confirmedMeters || 0,
+                  result
+                );
                 const confirmedMeters = walk.confirmedMeters;
                 setGpsSession(prev => serverWalkRef.current === walk
                   ? {...prev, confirmedMeters} : prev);

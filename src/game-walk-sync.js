@@ -1,4 +1,5 @@
 import { sendServerWalkSample } from './game-walk-api.js';
+import { validateWalkResponse } from './game-confirmed-distance.js';
 
 export async function syncWalkPosition(walk, position) {
   if (!walk || walk.sending || walk.stopping || walk.failed) {
@@ -37,6 +38,8 @@ export async function syncWalkPosition(walk, position) {
         sequence
       }
     );
+
+    validateWalkResponse(sequence,result);
 
     walk.sequence = sequence;
 
