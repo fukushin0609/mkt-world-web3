@@ -1927,6 +1927,7 @@ const startRealGpsWalk = async () => {
         sessionId: walk.sessionId,
         auth,
         sequence: 0,
+        confirmedMeters: 0,
         sending: false
       };
 
@@ -1959,6 +1960,13 @@ const startRealGpsWalk = async () => {
             .then(result => {
               if (!result ||
                   serverWalkRef.current !== walk) return;
+
+              if (Number.isFinite(result.addedMeters) && result.addedMeters >= 0) {
+                walk.confirmedMeters = (walk.confirmedMeters || 0) + result.addedMeters;
+                const confirmedMeters = walk.confirmedMeters;
+                setGpsSession(prev => serverWalkRef.current === walk
+                  ? {...prev, confirmedMeters} : prev);
+              }
 
               setPlayerStats(prev => ({
                 ...prev,
@@ -2145,6 +2153,7 @@ const startRealGpsWalk = async () => {
       paused: false,
       permissionState: 'granted',
       watchId,
+      confirmedMeters: 0,
       lastCoords: null,
       routePoints: [],
       distanceMeters: 0,
@@ -2759,7 +2768,7 @@ routePoints={gpsSession.routePoints}
     energyMax={playerStats.maxEnergy}
     elapsedSeconds={gpsSession.elapsedSeconds}
     speedKmh={gpsSession.currentSpeedKmh}
-    distanceKm={gpsSession.distanceMeters / 1000}
+    distanceKm={(gpsSession.confirmedMeters ?? 0) / 1000}
     totalBalance={playerStats.mkwBalance}
     todayMkw={playerStats.todayMkw}
     todayLimit={playerStats.dailyLimitMKW}

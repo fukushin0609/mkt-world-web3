@@ -48,20 +48,18 @@ function Bar({value,max,gold=false,label}) {
 function useHappyReward(sessionId, earnedMkw, soundEnabled, paused, distanceRef, shoeRef, shoe) {
   const value=finite(earnedMkw)?Math.max(0,Math.round(earnedMkw*100)):0;
   const [shown,setShown]=useState(value);
-  const current=useRef(value), latest=useRef(value), enabled=useRef(soundEnabled), active=useRef(false), batchSoundPlayed=useRef(false), pending=useRef(null), anim=useRef(null), stepRef=useRef(4);
+  const current=useRef(value), latest=useRef(value), enabled=useRef(soundEnabled), active=useRef(false), batchSoundPlayed=useRef(false), anim=useRef(null), stepRef=useRef(4);
   latest.current=value;enabled.current=soundEnabled;
   const base={COMMON:4,UNCOMMON:6,RARE:8,SUPERRARE:12,LEGENDARY:16}[String(shoe?.rarity||'COMMON').replace(/[^a-z]/gi,'').toUpperCase()]||4;
   stepRef.current=Math.max(1,Math.min(100,Math.round(base*Math.sqrt(Math.max(1,shoe?.stats?.efficiency||5.5)/5.5)*(shoe?.hp??100)/100)));
-  useEffect(()=>{current.current=latest.current;setShown(current.current);pending.current=null;batchSoundPlayed.current=false;},[sessionId]);
+  useEffect(()=>{current.current=latest.current;setShown(current.current);batchSoundPlayed.current=false;},[sessionId]);
   useEffect(()=>{
     active.current=!paused;
-    if(paused){current.current=latest.current;setShown(current.current);pending.current=null;batchSoundPlayed.current=false;return;}
+    if(paused){current.current=latest.current;setShown(current.current);batchSoundPlayed.current=false;return;}
     const timer=setInterval(()=>{
-      const now=performance.now(), available=latest.current-current.current;
-      if(available<=0){if(available<0){current.current=latest.current;setShown(current.current);}pending.current=null;batchSoundPlayed.current=false;return;}
-      pending.current??=now;
-      if(available<stepRef.current && now-pending.current<2000)return;
-      current.current+=Math.min(available,stepRef.current);setShown(current.current);pending.current=null;
+      const available=latest.current-current.current;
+      if(available<=0){if(available<0){current.current=latest.current;setShown(current.current);}batchSoundPlayed.current=false;return;}
+      current.current+=Math.min(available,stepRef.current);setShown(current.current);
       if(!batchSoundPlayed.current){batchSoundPlayed.current=true;if(enabled.current)void playRewardSound(soundContext,()=>active.current&&enabled.current);}
       if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){anim.current?.cancel();anim.current=distanceRef.current?.animate?.([{transform:'translateY(0) scale(1)',offset:0},{transform:'translateY(-4px) scale(1.09)',offset:.35},{transform:'translateY(1px) scale(.98)',offset:.75},{transform:'translateY(0) scale(1)',offset:1}],{duration:240,easing:'ease-out'});}
     },500);
@@ -288,6 +286,18 @@ const image=shoe?.imageUrl;
     aria-label="終了して戻る">
     <Icon name="back"/>
   </button>
+  <button
+    type="button"
+    aria-label="効果音切り替え"
+    aria-pressed={rewardSoundEnabled}
+    onClick={()=>{
+      if(!rewardSoundEnabled) unlockWalkSound();
+      setRewardSoundEnabled(v=>!v);
+    }}
+    className="mw-theme-toggle mw-sound-toggle"
+  >
+    {rewardSoundEnabled ? '🔊 ON' : '🔇 OFF'}
+  </button>
   <button type="button" className="mw-theme-toggle" aria-expanded={themeOpen} aria-controls="mw-theme-options" onClick={()=>setThemeOpen(v=>!v)}>◉ 配色変更</button>
   {themeOpen && <><button type="button" className="mw-theme-dismiss" aria-label="配色選択を閉じる" onClick={()=>setThemeOpen(false)}/><div id="mw-theme-options" className="mw-theme-options" role="group" aria-label="カラーテーマ">
     {WALK_THEMES.map(t=><button key={t[0]} type="button" aria-pressed={walkTheme===t[0]} onClick={()=>chooseTheme(t[0])}><span className="mw-theme-dot" style={{background:t[4],borderColor:t[5]}}>{walkTheme===t[0]?'✓':''}</span><span>{t[1]}</span></button>)}
@@ -304,26 +314,7 @@ const image=shoe?.imageUrl;
     gap:6
   }}>
   <span>エナジー</span>
-  <button
-    type="button"
-    aria-label="効果音切り替え"
-    aria-pressed={rewardSoundEnabled}
-    onClick={()=>{
-      if(!rewardSoundEnabled) unlockWalkSound();
-      setRewardSoundEnabled(v=>!v);
-    }}
-    style={{
-      border:'1px solid #edc5d8',
-      background:'#fff0f6',
-      borderRadius:12,
-      padding:'5px 8px',
-      color:'#bf638d',
-      fontSize:12,
-      cursor:'pointer'
-    }}
-  >
-    {rewardSoundEnabled ? '🔊 ON' : '🔇 OFF'}
-  </button>
+
 </div>
     <div className="mw-energy-line">
       <Icon name="energy" size={22}/>
@@ -918,7 +909,9 @@ const WALK_THEMES=[
  ['night','ミッドナイトブラック','#272833','#383945','#898bb2','#e8e5f3']
 ];
 const WALK_THEME_CSS=`
-.mw-walking .mw-v3-head{display:flex;justify-content:flex-end;padding:0 3%;z-index:30;position:relative}
+.mw-walking .mw-v3-head{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:0 3%;z-index:30;position:relative}
+.mw-walking .mw-sound-toggle{padding:7px 8px;white-space:nowrap}
+.mw-walking .mw-v3-energy-label{justify-content:center!important}
 .mw-walking .mw-theme-toggle{border:1px solid var(--wt-accent);background:var(--wt-panel);color:var(--wt-ink);border-radius:20px;padding:7px 12px;font-size:12px;min-height:34px}
 .mw-theme-dismiss{position:fixed;inset:0;border:0;background:transparent;z-index:31;cursor:default!important}
 .mw-theme-options{position:absolute;right:0;top:100%;width:min(330px,100%);z-index:32;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:10px;background:var(--wt-panel);border:1px solid var(--wt-accent);border-radius:18px;box-shadow:0 8px 20px #0003}
