@@ -20,6 +20,7 @@ export function toggleWalkPause(
 
   return {
     requestedPaused,
+    displayPaused:requestedPaused,
     paused:requestedPaused || waiting,
     statusMessage:requestedPaused
       ? '一時停止中'
@@ -35,5 +36,18 @@ export function resolveRecoveryPause(
   return (
     !state.canResume ||
     walk.userPaused===true
+  );
+}
+
+
+export function getDisplayPaused(walk,paused) {
+  if(!walk || walk.stopping)
+    return Boolean(paused);
+
+  if(walk.failed && !walk.recovering)
+    return true;
+
+  return Boolean(
+    walk.userPaused ?? paused
   );
 }

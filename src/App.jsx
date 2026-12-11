@@ -5,7 +5,8 @@ import { createPortal as createWalkPortal } from 'react-dom';
 import { syncWalkPosition } from './game-walk-sync.js';
 import {
   toggleWalkPause,
-  resolveRecoveryPause
+  resolveRecoveryPause,
+  getDisplayPaused
 } from './game-walk-pause.js';
 import { resolveConfirmedMeters } from './game-confirmed-distance.js';
 import {
@@ -2951,7 +2952,10 @@ routePoints={gpsSession.routePoints}
         equippedSneaker.imageURI
       ].find(v => typeof v === 'string' && v.length > 0)
     } : null}
-    paused={gpsSession.paused}
+    paused={getDisplayPaused(
+      serverWalkRef.current,
+      gpsSession.paused
+    )}
     busy={walkUiFinishing}
     targetKm={2}
     statusMessage={gpsSession.statusMessage}
@@ -3074,8 +3078,14 @@ routePoints={gpsSession.routePoints}
 }}
                     className="px-5 py-2.5 rounded-full bg-[#F9D5E5] font-bold text-xs flex items-center gap-1.5"
                   >
-                    {gpsSession.paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-                    <span>{gpsSession.paused ? '再開' : '一時停止'}</span>
+                    {getDisplayPaused(
+                      serverWalkRef.current,
+                      gpsSession.paused
+                    ) ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                    <span>{getDisplayPaused(
+                      serverWalkRef.current,
+                      gpsSession.paused
+                    ) ? '再開' : '一時停止'}</span>
                   </button>
                   <button
                     onClick={stopRealGpsWalk}
