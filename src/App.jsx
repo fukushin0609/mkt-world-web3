@@ -3174,7 +3174,7 @@ routePoints={gpsSession.routePoints}
                 <div>
                   <h2 className="text-lg font-extrabold text-[#49333F]">MKT WORLD NFTマーケットプレイス</h2>
                   <p className="text-xs text-[#49333F]/70">
-                    Solanaオンチェーンエスクロー決済 • 二重販売防止 • 手数料自動分配 (94% / 2% / 4%)
+                    開発中・Genesis展示専用（売買・エスクロー決済は未開放）
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
