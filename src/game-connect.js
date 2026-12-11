@@ -2,11 +2,13 @@ import { gameApi } from './game-api.js';
 import { gameLogin } from './game-login.js';
 import { signGameMessage } from './game-wallet.js';
 
-export async function connectGame(url, wallet, target) {
-  const session = await gameLogin(
-    url,
-    wallet,
-    message => signGameMessage(target, wallet, message)
+export async function connectGame(url, wallet, target, existingSession = null) {
+  let proof = null;
+  const session = existingSession || await gameLogin(
+    url, wallet, async message => {
+      proof = await signGameMessage(target, wallet, message);
+      return proof;
+    }
   );
 
   try {
@@ -23,7 +25,8 @@ export async function connectGame(url, wallet, target) {
       !Number.isFinite(state.maxEnergy) ||
       state.currentEnergy < 0 ||
       state.maxEnergy < state.currentEnergy ||
-      state.maxEnergy !== state.sneakerCount * 2 ||
+      state.maxEnergy > 20 ||
+      (state.sneakerCount === 0 && state.maxEnergy !== 0) ||
       state.nftVerified !== (state.sneakerCount > 0) ||
       !Number.isFinite(state.todayMeters) ||
       state.todayMeters < 0 ||
@@ -58,9 +61,9 @@ state.rewardsEnabled !== false
       throw Error('Invalid game state');
     }
 
-    return {session, state};
+    return {session, state, proof};
   } catch (error) {
-    await gameApi(
+    if (!existingSession) await gameApi(
       url, '/auth/logout', {}, session.token
     ).catch(() => {});
 

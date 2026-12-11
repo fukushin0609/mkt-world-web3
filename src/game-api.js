@@ -26,6 +26,7 @@ export async function gameApi(url, path, body = {}, token) {
   '/walk/sample',
   '/walk/finish',
   '/shoe/repair',
+  '/shoe/profile',
     '/game/state'
   ];
 
@@ -60,11 +61,13 @@ export async function gameApi(url, path, body = {}, token) {
     const detail = await response.json().catch(() => null);
     const reason = detail?.error || detail?.message || "UNKNOWN_ERROR";
 
-    throw Error(
+    const error = Error(
       'Game API [' + path + '] ' +
     '[' + (response.headers.get('content-type') || 'unknown') + '] error: ' + response.status +
       ' / ' + String(reason)
     );
+    error.status = response.status;
+    throw error;
   }
 
   return response.json();

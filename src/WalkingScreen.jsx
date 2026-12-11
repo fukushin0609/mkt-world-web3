@@ -51,7 +51,7 @@ function useHappyReward(sessionId, earnedMkw, soundEnabled, paused, distanceRef,
   const current=useRef(value), latest=useRef(value), enabled=useRef(soundEnabled), active=useRef(false), batchSoundPlayed=useRef(false), anim=useRef(null), stepRef=useRef(4);
   latest.current=value;enabled.current=soundEnabled;
   const base={COMMON:4,UNCOMMON:6,RARE:8,SUPERRARE:12,LEGENDARY:16}[String(shoe?.rarity||'COMMON').replace(/[^a-z]/gi,'').toUpperCase()]||4;
-  stepRef.current=Math.max(1,Math.min(100,Math.round(base*Math.sqrt(Math.max(1,shoe?.stats?.efficiency||5.5)/5.5)*(shoe?.hp??100)/100)));
+  stepRef.current=Math.max(1,Math.min(100,Math.round(base*Math.sqrt(Math.max(1,shoe?.stats?.efficiency||5.5)/5.5))));
   useEffect(()=>{current.current=latest.current;setShown(current.current);batchSoundPlayed.current=false;},[sessionId]);
   useEffect(()=>{
     active.current=!paused;
@@ -232,7 +232,6 @@ useEffect(()=>{const id=setInterval(()=>setClockNow(Date.now()),1000);return ()=
 const fresh=finite(gpsSignalAt)&&clockNow-gpsSignalAt<15000&&finite(gpsAccuracy);
 const gpsColor=!fresh||gpsAccuracy>30?'#d45b67':gpsAccuracy>15?'#d0a13f':'#45ac82';
 const gpsLabel=!fresh?'測位待機':gpsAccuracy>30?'弱い':gpsAccuracy>15?'普通':'良好';
-const hp=finite(shoe?.hp)&&shoe.hp<=100?shoe.hp:undefined;
 const [themeOpen,setThemeOpen]=useState(false);
 const [walkTheme,setWalkTheme]=useState(()=>{try {const id=localStorage.getItem('mkt-walk-theme');return WALK_THEMES.some(t=>t[0]===id)?id:'pink';}catch{return 'pink';}});
 const palette=WALK_THEMES.find(t=>t[0]===walkTheme)||WALK_THEMES[0];
@@ -446,7 +445,6 @@ const image=shoe?.imageUrl;
 
 <div className="mw-summary mw-panel"><Icon name="crown" size={25}/><div><div className="mw-summary-line"><span>本日の獲得</span><strong>{number(todayMkw)} / {number(todayLimit,0)} MKW</strong><span>{finite(todayMkw)&&finite(todayLimit)?percent(todayMkw,todayLimit)+'%':'—'}</span></div><Bar value={todayMkw} max={todayLimit} label="本日の獲得"/></div></div>
       <div className="mw-summary mw-panel mw-dura"><Icon name="shoe" size={25}/><span>シューズ耐久値</span><Bar value={durability} max={100} gold label="シューズ耐久値"/><strong>{number(durability,0)}/100</strong></div>
-      <div className="mw-summary mw-panel mw-dura mw-hp"><span aria-hidden="true">♥</span><span>シューズHP</span><Bar value={hp} max={100} label="シューズHP"/><strong>{finite(hp)?hp.toFixed(1)+'/100':'—'}</strong></div>
       <div className="mw-controls"><button type="button" className="mw-round" onClick={()=>setMapOpen(true)} disabled={busy}><svg width="27" height="27"
       viewBox="0 0 32 32"
       fill="none" stroke="currentColor"

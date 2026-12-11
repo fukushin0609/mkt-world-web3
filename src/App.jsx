@@ -7,6 +7,8 @@ import { fetchDailyState } from './game-daily-sync.js';
 import { syncWalkPosition } from './game-walk-sync.js';
 import { startServerWalk, sendServerWalkSample, finishServerWalk, repairServerShoe } from './game-walk-api.js';
 import { connectGame } from './game-connect.js';
+import { readGameSession, saveGameSession, forgetGameSession } from './game-session-cache.js';
+import { signGameMessage } from './game-wallet.js';
 import { gameApi } from './game-api.js';
 import {ComputeBudgetProgram as MktAppComputeBudget} from '@solana/web3.js';
 import { Buffer } from 'buffer';
@@ -1259,6 +1261,8 @@ export default function App() {
     const [gameConnectionStatus, setGameConnectionStatus] = useState('disconnected');
     const gameSessionRef = useRef(null);
     const gameLoginAttempt = useRef(0);
+    const walletConnectingRef = useRef(false);
+    const autoRestoreAttempt = useRef(false);
     const gameServerUrl = 'https://mkt-world-spending-server.onrender.com';
 
 
@@ -1508,6 +1512,7 @@ const [gpsSession, setGpsSession] = useState({
                 Date.now() >= gameSession.expires
             ) {
                 gameLoginAttempt.current++;
+                forgetGameSession(gameSessionRef.current?.token);
                 gameSessionRef.current = null;
                 setGameSession(null);
                 setGameConnectionStatus('disconnected');
@@ -1527,12 +1532,13 @@ const [gpsSession, setGpsSession] = useState({
     const clearWallet = () => {
         gameLoginAttempt.current++;
 
-        const previousSession = gameSessionRef.current;
+        const previousSession = gameSessionRef.current || readGameSession();
+        forgetGameSession();
         gameSessionRef.current = null;
 
-        if (previousSession?.token && previousSession?.url) {
+        if (previousSession?.token) {
             gameApi(
-                previousSession.url,
+                previousSession.url || gameServerUrl,
                 '/auth/logout',
                 {},
                 previousSession.token
@@ -1553,47 +1559,32 @@ const [gpsSession, setGpsSession] = useState({
     setWalletState(prev => ({ ...prev, connected: false, providerName: null, publicKey: null, verifiedSignature: null }));
     setVaultBalances({ sol: 0, usdc: 0, mkt: 0, mkw: 0, lastFetched: null, fetchError: null });
   };
-  const handleGameLogin = async () => {
-        const target = connectedProvider.current;
-        const wallet = walletState.publicKey;
-
-        if (!target || !wallet || network !== 'devnet') return;
+  const handleGameLogin = async (target=connectedProvider.current, wallet=walletState.publicKey, resumeOnly=false) => {
+        if (!target || !wallet || network !== 'devnet') return null;
+        if (serverWalkRef.current || serverWalkStartingRef.current) return null;
 
         const attempt = ++gameLoginAttempt.current;
         const previous = gameSessionRef.current;
 
-        gameSessionRef.current = null;
-        setGameSession(null);
         setGameConnectionStatus('connecting');
-        setPlayerStats(prev => ({
-            ...prev,
-            currentEnergy: 0,
-            maxEnergy: 0
-        }));
-
+        const saved = previous?.wallet===wallet && previous.expires>Date.now() ? previous : readGameSession();
+        const cached = saved?.wallet===wallet ? saved : null;
+        if (resumeOnly && !cached) {setGameConnectionStatus('disconnected');return null;}
         try {
-            if (previous?.token) {
-                await gameApi(
-                    previous.url,
-                    '/auth/logout',
-                    {},
-                    previous.token
-                ).catch(() => {});
+            let result;
+            try { result=await connectGame(gameServerUrl,wallet,target,cached); }
+            catch(e) {
+                if(!cached || e.status!==401) throw e;
+                forgetGameSession(cached.token);
+                if(gameSessionRef.current?.token===cached.token){gameSessionRef.current=null;setGameSession(null);setPlayerStats(p=>({...p,currentEnergy:0,maxEnergy:0}));}
+                if(resumeOnly || attempt!==gameLoginAttempt.current || connectedProvider.current!==target) throw e;
+                result=await connectGame(gameServerUrl,wallet,target);
             }
-
-            const result = await connectGame(
-                gameServerUrl, wallet, target
-            );
 
             if (attempt !== gameLoginAttempt.current ||
                 connectedProvider.current !== target) {
-                await gameApi(
-                    gameServerUrl,
-                    '/auth/logout',
-                    {},
-                    result.session.token
-                ).catch(() => {});
-                return;
+                if(result.proof) await gameApi(gameServerUrl,'/auth/logout',{},result.session.token).catch(()=>{});
+                return null;
             }
 
             gameSessionRef.current = {
@@ -1602,10 +1593,9 @@ const [gpsSession, setGpsSession] = useState({
                 wallet
             };
 
-            setGameSession({
-                wallet,
-                expires: result.session.expires
-            });
+            saveGameSession(wallet,result.session);
+            setGameSession({wallet,expires:result.session.expires});
+            if(result.proof)setWalletState(prev=>prev.publicKey===wallet?{...prev,verifiedSignature:result.proof}:prev);
 
             setPlayerStats(prev => ({
                 ...prev,
@@ -1630,20 +1620,24 @@ const [gpsSession, setGpsSession] = useState({
             }));
 
             setGameConnectionStatus('connected');
-            showToast('ゲームサーバー認証成功', 'success');
+            if(!resumeOnly) showToast('ゲームサーバー認証成功', 'success');
+            return result;
 
         } catch (error) {
             if (attempt === gameLoginAttempt.current) {
                 setGameConnectionStatus('error');
-                showToast('ゲーム認証失敗: ' + (error?.message || 'Unknown error'), 'error');
+                if(!resumeOnly) showToast('ゲーム認証失敗: ' + (error?.message || 'Unknown error'), 'error');
             }
+            return null;
         }
     };
 
-    const handleConnectSolanaWallet = async (selectedProviderObj) => {
+    const handleConnectSolanaWallet = async (selectedProviderObj, silent=false) => {
+    if(walletConnectingRef.current)return;
+    walletConnectingRef.current=true;
     setWalletError(null);
     setIsConnecting(true);
-    clearWallet();
+    if(!silent)clearWallet();
     try {
       const target = selectedProviderObj || detectSolanaProviders()[0];
       if (!target) throw new Error('Solana対応ウォレットが検出されません。対応ウォレット内ブラウザまたはPC拡張機能で開いてください。');
@@ -1651,17 +1645,19 @@ const [gpsSession, setGpsSession] = useState({
       const chain = network === 'devnet' ? 'solana:devnet' : 'solana:mainnet';
       let account, pubkey;
       if (target.standard) {
-        const result = await provider.features['standard:connect'].connect();
+        const result = silent ? {accounts:provider.accounts||[]} : await provider.features['standard:connect'].connect();
         account = result.accounts.find(a => a.chains.includes(chain)) || result.accounts.find(a => a.chains.some(c => c.startsWith('solana:')));
         pubkey = account?.address;
       } else {
-        const result = await provider.connect();
+        const result = await provider.connect(silent?{onlyIfTrusted:true}:undefined);
         pubkey = result?.publicKey?.toString() || provider.publicKey?.toString();
       }
       if (!pubkey || bs58.decode(pubkey).length !== 32) throw new Error('有効なSolana公開鍵を取得できませんでした。');
+      if(silent && readGameSession()?.wallet!==pubkey)throw Error('Saved wallet differs');
+      let sig;
+      if(network!=='devnet') {
       const nonce = crypto.randomUUID();
       const encodedMsg = new TextEncoder().encode(`MKT WORLD wallet ownership check\nOrigin: ${location.origin}\nWallet: ${pubkey}\nNetwork: ${network}\nNonce: ${nonce}\nNo transaction or payment authorized.`);
-      let sig;
       if (target.standard) {
         const [output] = await provider.features['solana:signMessage'].signMessage({ account, message: encodedMsg });
         sig = output?.signature;
@@ -1671,6 +1667,7 @@ const [gpsSession, setGpsSession] = useState({
         sig = output?.signature || output;
       }
       if (!sig || !nacl.sign.detached.verify(encodedMsg, new Uint8Array(sig), bs58.decode(pubkey))) throw new Error('署名の検証に失敗しました。');
+      }
       connectedProvider.current = target;
       if (target.standard && provider.features['standard:events']) {
         providerCleanup.current = provider.features['standard:events'].on('change', change => {
@@ -1681,12 +1678,35 @@ const [gpsSession, setGpsSession] = useState({
         provider.on('accountChanged', changed); provider.on('disconnect', changed);
         providerCleanup.current = () => { provider.removeListener?.('accountChanged', changed); provider.removeListener?.('disconnect', changed); };
       }
-      setWalletState(prev => ({...prev, connected: true, providerName: target.name, publicKey: pubkey, verifiedSignature: bs58.encode(new Uint8Array(sig))}));
-      showToast('ウォレット署名を端末内で検証しました（サーバー認証ではありません）', 'success');
+      if(network==='devnet') {
+        const result=await handleGameLogin(target,pubkey,silent);
+        if(!result || connectedProvider.current!==target)throw Error('ゲーム認証が完了しませんでした。');
+        setWalletState(prev=>({...prev,connected:true,providerName:target.name,publicKey:pubkey,verifiedSignature:result.proof||null}));
+      } else {
+        setWalletState(prev=>({...prev,connected:true,providerName:target.name,publicKey:pubkey,verifiedSignature:bs58.encode(new Uint8Array(sig))}));
+        showToast('ウォレット署名を端末内で検証しました', 'success');
+      }
     } catch (err) {
-      clearWallet();
-      setWalletError(err?.message || 'ウォレット接続または署名に失敗しました。');
-    } finally { setIsConnecting(false); }
+      if(silent){providerCleanup.current?.();providerCleanup.current=null;connectedProvider.current=null;setGameConnectionStatus('disconnected');}
+      else {clearWallet();setWalletError(err?.message || 'ウォレット接続または署名に失敗しました。');}
+    } finally { walletConnectingRef.current=false;setIsConnecting(false); }
+  };
+  useEffect(()=>{
+    if(network!=='devnet'||walletState.connected||autoRestoreAttempt.current||walletConnectingRef.current)return;
+    const saved=readGameSession();if(!saved)return;
+    const phantom=window.phantom?.solana||(window.solana?.isPhantom?window.solana:null);
+    const target=phantom&&typeof phantom.connect==='function'?{id:'phantom',name:'Phantom',provider:phantom}:walletState.detectedProviders.find(t=>t.standard&&t.provider.accounts?.some(a=>a.address===saved.wallet));
+    if(!target)return;
+    autoRestoreAttempt.current=true;
+    void handleConnectSolanaWallet(target,true);
+  },[network,walletState.connected,walletState.detectedProviders]);
+  const verifyAssetWallet=async()=>{
+    const target=connectedProvider.current,wallet=walletState.publicKey;
+    if(!target||!wallet)return;
+    try{
+      const proof=await signGameMessage(target,wallet,new TextEncoder().encode(`MKT WORLD asset wallet ownership check\nWallet: ${wallet}\nNonce: ${crypto.randomUUID()}\nNo transaction authorized.`));
+      if(connectedProvider.current===target)setWalletState(prev=>prev.publicKey===wallet?{...prev,verifiedSignature:proof}:prev);
+    }catch(e){showToast('資産操作の認証に失敗しました','error');}
   };
   const handleDisconnectWallet = async () => {
     const target = connectedProvider.current;
@@ -2511,14 +2531,14 @@ const startRealGpsWalk = async () => {
     {walletState.connected && network === 'devnet' && (
         <button
             type="button"
-            onClick={handleGameLogin}
+            onClick={()=>handleGameLogin()}
             disabled={gameConnectionStatus === 'connecting'}
             className="block w-full mt-2 px-2 py-2 rounded-xl bg-pink-500 text-white text-xs font-bold disabled:opacity-50"
         >
             {gameConnectionStatus === 'connecting'
                 ? '認証中...'
                 : gameConnectionStatus === 'connected'
-                ? 'ゲームデータ更新・再認証'
+                ? 'ゲームデータ更新（承認不要）'
                 : gameConnectionStatus === 'error'
                 ? 'ゲーム認証を再試行'
                 : 'ゲームサーバー認証'}
@@ -3738,7 +3758,8 @@ onClick={() => {
 
               {walletState.connected && (
                 <div className="p-3 rounded-xl bg-[#D5F5E3]/70 border border-[#88D8B0] text-xs text-[#23533A] space-y-1">
-                  <p className="font-bold">✓ 端末内署名検証完了 ({walletState.providerName})</p>
+                  <p className="font-bold">✓ {walletState.verifiedSignature?'ウォレット署名検証完了':'ゲーム認証済み'} ({walletState.providerName})</p>
+                  {!walletState.verifiedSignature&&<button type="button" className="rounded-xl border px-3 py-2" onClick={verifyAssetWallet}>資産操作の本人確認</button>}
                   <p className="font-mono text-[11px] break-all">{walletState.publicKey}</p>
                 </div>
               )}
