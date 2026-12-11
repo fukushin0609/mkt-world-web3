@@ -2882,18 +2882,18 @@ routePoints={gpsSession.routePoints}
               </div>
 
               {/* MKT & MKW Mobile Balances */}
-              <div className="min-w-0 pl-3 border-l border-[#F5B8D0]/70">
-                <div className="flex items-center justify-between text-xs text-[#49333F]/70 mb-1">
+              <div className="min-w-0 pl-2 border-l border-[#F5B8D0]/70 flex flex-col items-center justify-center gap-2">
+                <div className="flex items-center justify-center gap-1.5 text-xs text-[#49333F]/70">
                   <span className="font-semibold">アプリ内残高</span>
                   <Crown className="w-3.5 h-3.5 text-[#D4AF37]" />
                 </div>
-                <div className="text-xs font-bold space-y-0.5">
-                  <div className="flex justify-between">
-                    <span className="text-[#B8860B]">MKT:</span>
+                <div className="w-full max-w-[112px] text-sm font-bold space-y-2 tabular-nums">
+                  <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 text-base [&>span:last-child]:text-right [&>span:last-child]:break-all">
+                    <span className="text-[#B8860B]">MKT</span>
                     <span>{spendingText('MKT')}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">MKW:</span>
+                  <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 text-base [&>span:last-child]:text-right [&>span:last-child]:break-all">
+                    <span className="text-slate-500">MKW</span>
                     <span>{
       Number.isFinite(playerStats.mkwBalance)
         ? playerStats.mkwBalance.toFixed(2)
