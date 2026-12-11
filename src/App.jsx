@@ -2492,128 +2492,8 @@ const startRealGpsWalk = async () => {
             ------------------------------------------------------------------ */}
         {activeTab === 'home' && (
           <div className="space-y-5">
-            {/* Top Status Strip: Energy Gauge + Today's MKW + Network Telemetry */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {/* Energy Card */}
-              <div className="bg-white/90 backdrop-blur-md rounded-3xl p-3.5 border border-[#F5B8D0]/70 shadow-xs">
-                <div className="flex flex-col items-center gap-2 text-xs text-[#49333F]/70 mb-1">
-                  <span className="flex items-center gap-1 font-semibold">
-                    <Zap className="w-3.5 h-3.5 text-[#EC78A7]" /> {t.energy}
-                  </span>
-                  <span className="font-bold text-lg text-center text-[#49333F]">
-                    {Number(playerStats.currentEnergy).toFixed(2)} / {Number(playerStats.maxEnergy).toFixed(2)}
-                  </span>
-                </div>
-                <div className="w-full h-2.5 rounded-full bg-[#FFF5F8] border border-[#F5B8D0]/50 overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#F5B8D0] to-[#EC78A7] transition-all"
-                    style={{
-                      width: `${
-                        playerStats.maxEnergy > 0
-                          ? (playerStats.currentEnergy / playerStats.maxEnergy) * 100
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-                <p className="text-[10px] text-[#49333F]/60 mt-1.5">
-                  シューズ所有数{playerStats.sneakerCount ?? 0}足のため上限 {Number(playerStats.maxEnergy ?? 0).toFixed(1)}
-                </p>
-                {walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && (
-                  <button type="button" onClick={()=>setShowSettingsModal(true)} className="mt-1 text-[10px] text-rose-600 underline">同期を確認</button>
-                )}
-              </div>
-
-              {/* Today's MKW Card */}
-              <div className="bg-white/90 backdrop-blur-md rounded-3xl p-3.5 border border-[#F5B8D0]/70 shadow-xs">
-                <div className="flex items-center justify-between text-xs text-[#49333F]/70 mb-1">
-                  <span className="font-semibold">{t.todayMkw}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FFF5F8] border border-[#F5B8D0]">
-                    上限 {playerStats.dailyLimitMKW ?? 0} MKW
-                  </span>
-                </div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-xl font-extrabold text-[#49333F]">
-                    {playerStats.todayMkw.toFixed(2)}
-                  </span>
-                  <span className="text-xs font-bold text-[#EC78A7]">MKW</span>
-                </div>
-
-<div id="mkw-reward-gauge"
-  className="mt-2 space-y-1">
-
-  <div className="h-2.5 rounded-full bg-[#FCE7F3] overflow-hidden">
-    <div
-      className="h-full rounded-full bg-[#F5A3C7] transition-all duration-300"
-      style={{
-        width: `${playerStats.dailyLimitMKW > 0
-          ? Math.max(0, Math.min(100,
-            playerStats.todayMkw /
-            playerStats.dailyLimitMKW * 100))
-          : 0}%`
-      }}
-    />
-  </div>
-
-  <p className="text-[10px] text-[#C75B91]">
-    {playerStats.testRewardsEnabled
-      ? 'テスト報酬有効'
-      : 'テスト報酬停止中'}
-  </p>
-</div>
-
-                <p className="text-[10px] text-[#49333F]/60 mt-1">サーバー確定報酬のみ加算</p>
-              </div>
-
-              {/* MKT & MKW Mobile Balances */}
-              <div className="bg-white/90 backdrop-blur-md rounded-3xl p-3.5 border border-[#D4AF37]/50 shadow-xs">
-                <div className="flex items-center justify-between text-xs text-[#49333F]/70 mb-1">
-                  <span className="font-semibold">MKT / MKW アプリ内残高</span>
-                  <Crown className="w-3.5 h-3.5 text-[#D4AF37]" />
-                </div>
-                <div className="text-xs font-bold space-y-0.5">
-                  <div className="flex justify-between">
-                    <span className="text-[#B8860B]">MKT:</span>
-                    <span>{spendingText('MKT')}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">MKW:</span>
-                    <span>{
-      Number.isFinite(playerStats.mkwBalance)
-        ? playerStats.mkwBalance.toFixed(2)
-        : '--'
-    }</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Live Solana RPC & GPS Readiness */}
-              <div className="bg-white/90 backdrop-blur-md rounded-3xl p-3.5 border border-[#F5B8D0]/70 shadow-xs">
-                <div className="flex items-center justify-between text-xs text-[#49333F]/70 mb-1">
-                  <span className="font-semibold">Solana RPC</span>
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      rpcHealth.status === 'online'
-                        ? 'bg-emerald-500'
-                        : rpcHealth.status === 'checking'
-                        ? 'bg-amber-400 animate-pulse'
-                        : 'bg-rose-500'
-                    }`}
-                  />
-                </div>
-                <p className="text-xs font-bold text-[#49333F] truncate">
-                  {SOLANA_NETWORKS[network].label}
-                </p>
-                <p className="text-[10px] text-[#49333F]/60 mt-1">
-                  {rpcHealth.status === 'online'
-                    ? `Slot #${rpcHealth.slot?.toLocaleString()} (${rpcHealth.latencyMs}ms)`
-                    : 'RPC接続確認中'}
-                </p>
-              </div>
-            </div>
-
             {/* CENTER STAGE: EQUIPPED SNEAKER OR MANDATORY MARKETPLACE GATE */}
-            <section className="bg-white/95 backdrop-blur-xl rounded-[32px] p-6 sm:p-8 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] relative overflow-hidden">
+            <section className="bg-white/95 backdrop-blur-xl rounded-[32px] p-4 sm:p-6 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] relative overflow-hidden">
               {/* Subtle Pearl Shimmer Corner */}
               <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-gradient-to-br from-[#F9D5E5]/60 to-[#E6D9FF]/40 blur-2xl pointer-events-none" />
 
@@ -2701,7 +2581,7 @@ const startRealGpsWalk = async () => {
                 </div>
               ) : (
                 /* EQUIPPED SNEAKER VIEW (When real on-chain NFT is verified) */
-                <div className="flex flex-col items-center text-center space-y-4">
+                <div className="flex flex-col items-center text-center space-y-2">
                   <div className="flex items-center gap-2">
                     <span
                       className={`text-xs font-extrabold px-3 py-1 rounded-full border ${
@@ -2722,10 +2602,10 @@ const startRealGpsWalk = async () => {
   <img
     src={equippedSneaker.image}
     alt={equippedSneaker.name}
-    className="w-full max-w-[260px] mx-auto rounded-3xl object-contain"
+    className="w-full max-w-[200px] mx-auto rounded-3xl object-contain"
   />
 ) : (
-  <SneakerSVG spec={equippedSneaker} size={260} />
+  <SneakerSVG spec={equippedSneaker} size={200} />
 )}
 
                   <div>
@@ -2743,6 +2623,80 @@ const startRealGpsWalk = async () => {
                   </button>
                 </div>
               )}
+<div className="relative z-10 mt-3 space-y-3"><div className="grid grid-cols-2 gap-3">              {/* Energy Card */}
+              <div className="min-w-0 text-center p-1">
+                <div className="flex flex-col items-center gap-1 text-xs text-[#49333F]/70 mb-1">
+                  <span className="flex items-center gap-1 font-semibold">
+                    <Zap className="w-3.5 h-3.5 text-[#EC78A7]" /> {t.energy}
+                  </span>
+                  <span className="font-bold text-lg text-center text-[#49333F]">
+                    {Number(playerStats.currentEnergy).toFixed(2)} / {Number(playerStats.maxEnergy).toFixed(2)}
+                  </span>
+                </div>
+                <div className="w-full h-2.5 rounded-full bg-[#FFF5F8] border border-[#F5B8D0]/50 overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#F5B8D0] to-[#EC78A7] transition-all"
+                    style={{
+                      width: `${
+                        playerStats.maxEnergy > 0
+                          ? (playerStats.currentEnergy / playerStats.maxEnergy) * 100
+                          : 0
+                      }%`,
+                    }}
+                  />
+                </div>
+                {walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && (
+                  <button type="button" onClick={()=>setShowSettingsModal(true)} className="mt-1 text-[10px] text-rose-600 underline">同期を確認</button>
+                )}
+              </div>
+
+
+<div className="min-w-0 p-1 text-center">
+  <p className="text-xs font-semibold text-[#49333F]/70">
+    耐久値
+  </p>
+  <p className="font-bold text-lg mt-1">
+    {equippedSneaker?.durability ??
+     (equippedSneaker && playerStats.sneakerCount === 1
+       ? playerStats.serverShoeDurability
+       : null) ?? '--'} / 100
+  </p>
+  <div className="w-full h-2.5 rounded-full bg-[#FFF5F8] border border-[#F5B8D0]/50 overflow-hidden">
+    <div
+      className="h-full bg-[#EC78A7] rounded-full"
+      style={{
+        width: `${Math.max(0,Math.min(100,
+          equippedSneaker?.durability ??
+          (equippedSneaker && playerStats.sneakerCount === 1
+            ? playerStats.serverShoeDurability
+            : null) ?? 0
+        ))}%`
+      }}
+    />
+  </div>
+</div>
+</div><button
+
+onClick={() => {
+  unlockWalkSound();
+  startRealGpsWalk();
+}}
+
+                disabled={!equippedSneaker || gpsSession.active}
+                className={`w-full px-6 py-3 rounded-full font-black tracking-widest text-base transition flex flex-col items-center justify-center ${
+                  equippedSneaker && !gpsSession.active
+                    ? 'bg-gradient-to-r from-[#EC78A7] via-[#F08AB4] to-[#D4AF37] text-white shadow-[0_10px_28px_rgba(236,120,167,0.45)] hover:scale-[1.02]'
+                    : 'bg-[#F9D5E5]/60 text-[#49333F]/45 border border-[#F5B8D0] cursor-not-allowed'
+                }`}
+              >
+                <span>{t.startWalk}</span>
+                {!equippedSneaker && (
+                  <span className="text-[10px] font-semibold tracking-normal mt-0.5">
+                    {t.noSneakerLocked}
+                  </span>
+                )}
+              </button>
+</div>
             </section>
 
             {/* REAL GPS LIVE TELEMETRY PANEL (When GPS Walk is Active) */}
@@ -2886,27 +2840,91 @@ routePoints={gpsSession.routePoints}
               </section>
             )}
 
+<section className="grid grid-cols-2 gap-2 bg-white/90 rounded-3xl p-3 border border-[#F5B8D0]/70">              {/* Today's MKW Card */}
+              <div className="min-w-0 pr-2">
+                <div className="flex flex-wrap items-center gap-1 text-xs text-[#49333F]/70 mb-1">
+                  <span className="font-semibold">{t.todayMkw}</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FFF5F8] border border-[#F5B8D0]">
+                    上限 {playerStats.dailyLimitMKW ?? 0} MKW
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-xl font-extrabold text-[#49333F]">
+                    {playerStats.todayMkw.toFixed(2)}
+                  </span>
+                  <span className="text-xs font-bold text-[#EC78A7]">MKW</span>
+                </div>
+
+<div id="mkw-reward-gauge"
+  className="mt-2 space-y-1">
+
+  <div className="h-2.5 rounded-full bg-[#FCE7F3] overflow-hidden">
+    <div
+      className="h-full rounded-full bg-[#F5A3C7] transition-all duration-300"
+      style={{
+        width: `${playerStats.dailyLimitMKW > 0
+          ? Math.max(0, Math.min(100,
+            playerStats.todayMkw /
+            playerStats.dailyLimitMKW * 100))
+          : 0}%`
+      }}
+    />
+  </div>
+
+  <p className="text-[10px] text-[#C75B91]">
+    {playerStats.testRewardsEnabled
+      ? 'テスト報酬有効'
+      : 'テスト報酬停止中'}
+  </p>
+</div>
+
+                
+              </div>
+
+              {/* MKT & MKW Mobile Balances */}
+              <div className="min-w-0 pl-3 border-l border-[#F5B8D0]/70">
+                <div className="flex items-center justify-between text-xs text-[#49333F]/70 mb-1">
+                  <span className="font-semibold">アプリ内残高</span>
+                  <Crown className="w-3.5 h-3.5 text-[#D4AF37]" />
+                </div>
+                <div className="text-xs font-bold space-y-0.5">
+                  <div className="flex justify-between">
+                    <span className="text-[#B8860B]">MKT:</span>
+                    <span>{spendingText('MKT')}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">MKW:</span>
+                    <span>{
+      Number.isFinite(playerStats.mkwBalance)
+        ? playerStats.mkwBalance.toFixed(2)
+        : '--'
+    }</span>
+                  </div>
+                </div>
+              </div>
+
+</section>
             {/* BOTTOM METRICS GRID & LARGE START BUTTON */}
-            <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-white/90 rounded-3xl p-4 border border-[#F5B8D0]/60">
+            <section className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 bg-white/90 rounded-3xl p-3 border border-[#F5B8D0]/70">
+              <div className="min-w-0 px-1">
                 <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.distance}</p>
                 <p className="text-lg font-extrabold mt-0.5">
                   {playerStats.todayDistanceKm.toFixed(2)} <span className="text-xs font-normal">km</span>
                 </p>
               </div>
-              <div className="bg-white/90 rounded-3xl p-4 border border-[#F5B8D0]/60">
+              <div className="min-w-0 px-1">
                 <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.exp}</p>
                 <p className="text-lg font-extrabold mt-0.5">
                   {playerStats.exp ?? 0} <span className="text-xs font-normal">EXP</span>
                 </p>
               </div>
-              <div className="bg-white/90 rounded-3xl p-4 border border-[#F5B8D0]/60">
+              <div className="min-w-0 px-1">
                 <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.calories}</p>
                 <p className="text-lg font-extrabold mt-0.5">
                   {Math.round(playerStats.todayDistanceKm * 58)} <span className="text-xs font-normal">kcal</span>
                 </p>
               </div>
-              <div className="bg-white/90 rounded-3xl p-4 border border-[#F5B8D0]/60">
+              <div className="min-w-0 px-1">
                 <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.streak}</p>
                 <p className="text-lg font-extrabold mt-0.5">
                   {playerStats.streakDays} <span className="text-xs font-normal">日</span>
@@ -2914,22 +2932,7 @@ routePoints={gpsSession.routePoints}
               </div>
             </section>
 
-            {/* Daily Missions & Large START CTA */}
-            <section className="bg-white/90 rounded-3xl p-5 border border-[#F5B8D0]/70 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="space-y-1 text-center sm:text-left">
-                <div className="flex items-center justify-center sm:justify-start gap-2">
-                  <Award className="w-4 h-4 text-[#EC78A7]" />
-                  <h3 className="font-bold text-sm">{t.dailyMission}</h3>
-                </div>
-                <p className="text-xs text-[#49333F]/75">
-                  • オンチェーンNFTシューズを1足装備する（進捗: {ownedSneakers.length}/1）
-                </p>
-                <p className="text-xs text-[#49333F]/75">
-                  • 屋外GPS計測で 1.00 km 歩行する（進捗: {playerStats.todayDistanceKm.toFixed(2)}/1.00 km）
-                </p>
-              </div>
-
-              <div className="w-full bg-white/90 rounded-3xl p-4 border border-[#F5B8D0] my-3 text-center">
+              <div className="w-full bg-white/90 rounded-3xl p-3 border border-[#F5B8D0] text-center">
   <p className="text-xs text-[#49333F]/70">
     累計歩行距離・レベル進捗
   </p>
@@ -2949,28 +2952,20 @@ routePoints={gpsSession.routePoints}
     />
   </div>
 </div>
-<button
+<section className="bg-white/90 rounded-3xl p-3 border border-[#F5B8D0]/70">              <div className="space-y-1 text-left">
+                <div className="flex items-center justify-start gap-2">
+                  <Award className="w-4 h-4 text-[#EC78A7]" />
+                  <h3 className="font-bold text-sm">{t.dailyMission}</h3>
+                </div>
+                <p className="text-xs text-[#49333F]/75">
+                  • オンチェーンNFTシューズを1足装備する（進捗: {ownedSneakers.length}/1）
+                </p>
+                <p className="text-xs text-[#49333F]/75">
+                  • 屋外GPS計測で 1.00 km 歩行する（進捗: {playerStats.todayDistanceKm.toFixed(2)}/1.00 km）
+                </p>
+              </div>
 
-onClick={() => {
-  unlockWalkSound();
-  startRealGpsWalk();
-}}
-
-                disabled={!equippedSneaker || gpsSession.active}
-                className={`w-full sm:w-auto px-10 py-4 rounded-full font-black tracking-widest text-base transition flex flex-col items-center justify-center ${
-                  equippedSneaker && !gpsSession.active
-                    ? 'bg-gradient-to-r from-[#EC78A7] via-[#F08AB4] to-[#D4AF37] text-white shadow-[0_10px_28px_rgba(236,120,167,0.45)] hover:scale-[1.02]'
-                    : 'bg-[#F9D5E5]/60 text-[#49333F]/45 border border-[#F5B8D0] cursor-not-allowed'
-                }`}
-              >
-                <span>{t.startWalk}</span>
-                {!equippedSneaker && (
-                  <span className="text-[10px] font-semibold tracking-normal mt-0.5">
-                    {t.noSneakerLocked}
-                  </span>
-                )}
-              </button>
-            </section>
+</section>
           </div>
         )}
 
