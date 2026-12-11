@@ -2,8 +2,6 @@ import ShoeGrowth from './ShoeGrowth.jsx';
 import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
-import { getJstDay } from './game-day.js';
-import { fetchDailyState } from './game-daily-sync.js';
 import { syncWalkPosition } from './game-walk-sync.js';
 import { startServerWalk, sendServerWalkSample, finishServerWalk, repairServerShoe } from './game-walk-api.js';
 import { connectGame } from './game-connect.js';
@@ -1739,82 +1737,56 @@ const [gpsSession, setGpsSession] = useState({
   const serverWalkPausedRef = useRef(false);
   const serverWalkStartingRef = useRef(false);
 
-  useEffect(() => {
-    let syncedDay = getJstDay();
-    let syncedAuth = null;
-    let syncing = false;
-    let disposed = false;
-
-    const syncDaily = async () => {
-      const auth = gameSessionRef.current;
-      const day = getJstDay();
-
-      if (!auth || syncing || disposed) return;
-
-      if (syncedDay === day && syncedAuth === auth) return;
-
-      if (serverWalkRef.current ||
-          serverWalkStartingRef.current) return;
-
-      syncing = true;
-
-      try {
-        const data = await fetchDailyState(auth);
-
-        if (disposed ||
-            gameSessionRef.current !== auth ||
-            serverWalkRef.current ||
-            serverWalkStartingRef.current ||
-            getJstDay() !== day) return;
-
-        setPlayerStats(prev => ({
-          ...prev,
-          todayDistanceKm: data.todayDistanceKm,
-            todayMkw: data.todayMkw,
-            dailyLimitMKW: data.dailyLimitMKW,
-            mkwBalance: repairBusyRef.current
-              ? prev.mkwBalance
-              : data.mkwBalance,
-            testRewardsEnabled: data.testRewardsEnabled,
-
-        streakDays: data.streakDays,
-        exp: data.exp,
-          totalDistanceKm: Math.max(
-            prev.totalDistanceKm,
-            data.totalDistanceKm
-          )
-        }));
-
-        syncedDay = day;
-        syncedAuth = auth;
-      } catch {
-        console.warn('DAILY SYNC RETRY');
-      } finally {
-        syncing = false;
-      }
-    };
-
-    const timer = setInterval(syncDaily, 10000);
-
-    window.addEventListener('focus', syncDaily);
-    document.addEventListener(
-      'visibilitychange', syncDaily
-    );
-
-    return () => {
-      disposed = true;
-      clearInterval(timer);
-      window.removeEventListener('focus', syncDaily);
-      document.removeEventListener(
-        'visibilitychange', syncDaily
-      );
-    };
-  }, []);
-
   const [profileBusy,setProfileBusy]=useState(false);
+  const [syncStatus,setSyncStatus]=useState('idle');
+  const syncNowRef=useRef(null);
+  const syncRevision=useRef(0);
+  const syncInFlight=useRef(false);
+  const profileBusyRef=useRef(false);
+
+  useEffect(()=>{
+    if (!gameSession || !walletState.connected || network !== 'devnet') return;
+    let disposed=false;
+    const sync=async()=>{
+      const auth=gameSessionRef.current;
+      if(disposed || document.hidden || !auth?.token || syncInFlight.current ||
+         serverWalkRef.current || serverWalkStartingRef.current || repairBusyRef.current || profileBusyRef.current) return;
+      const revision=syncRevision.current;
+      const attempt=gameLoginAttempt.current;
+      const valid=()=>!disposed && gameSessionRef.current===auth && revision===syncRevision.current && attempt===gameLoginAttempt.current && !serverWalkRef.current && !serverWalkStartingRef.current && !repairBusyRef.current && !profileBusyRef.current;
+      syncInFlight.current=true;
+      setSyncStatus('syncing');
+      try {
+        const state=await gameApi(auth.url,'/game/state',{},auth.token);
+        if(!valid())return;
+        setPlayerStats(prev=>({...prev,
+          shoeProfiles:state.shoes,
+          currentEnergy:state.currentEnergy,maxEnergy:state.maxEnergy,sneakerCount:state.sneakerCount,
+          totalDistanceKm:state.totalMeters/1000,todayDistanceKm:state.todayMeters/1000,
+          streakDays:state.streakDays,level:state.level,exp:state.exp,
+          serverShoeDurability:state.shoes.length===1?state.shoes[0].durability:null,
+          mkwBalance:state.mkwBalance,todayMkw:state.todayMKW,dailyLimitMKW:state.dailyLimitMKW,
+          testRewardsEnabled:state.testRewardsEnabled
+        }));
+        setSyncStatus('ok');
+      }catch(e){
+        if(valid())setSyncStatus(e.status===401?'auth':'error');
+      }finally{syncInFlight.current=false;}
+    };
+    syncNowRef.current=sync;
+    void sync();
+    const timer=setInterval(sync,30000);
+    window.addEventListener('focus',sync);
+    window.addEventListener('online',sync);
+    document.addEventListener('visibilitychange',sync);
+    return()=>{disposed=true;syncNowRef.current=null;clearInterval(timer);window.removeEventListener('focus',sync);window.removeEventListener('online',sync);document.removeEventListener('visibilitychange',sync);};
+  },[gameSession,walletState.connected,network,activeTab,repairBusy,profileBusy,gpsSession.active]);
+
   const changeShoeProfile=async (shoeAssetId,action,attribute)=>{
     const auth=gameSessionRef.current;
     if(!auth||profileBusy||serverWalkRef.current)return;
+    syncRevision.current++;
+    profileBusyRef.current=true;
     setProfileBusy(true);
     try {
       await gameApi(auth.url,'/shoe/profile',{shoeAssetId,action,attribute,points:1},auth.token);
@@ -1822,7 +1794,7 @@ const [gpsSession, setGpsSession] = useState({
       if(gameSessionRef.current!==auth)return;
       setPlayerStats(prev=>({...prev,shoeProfiles:state.shoes,mkwBalance:state.mkwBalance,currentEnergy:state.currentEnergy,maxEnergy:state.maxEnergy}));
     }catch(e){showToast('育成処理を完了できませんでした','error');}
-    finally{setProfileBusy(false);}
+    finally{profileBusyRef.current=false;setProfileBusy(false);}
   };
   const handleShoeRepair = async () => {
     if (repairBusyRef.current) return;
@@ -1862,6 +1834,7 @@ const [gpsSession, setGpsSession] = useState({
       cost.toFixed(2) + ' MKWで修理しますか？'
     )) return;
 
+    syncRevision.current++;
     repairBusyRef.current = true;
     setRepairBusy(true);
     setRepairMessage('');
@@ -1927,6 +1900,7 @@ const startRealGpsWalk = async () => {
       return;
     }
 
+    syncRevision.current++;
     serverWalkStartingRef.current = true;
 
     try {
@@ -2528,22 +2502,6 @@ const startRealGpsWalk = async () => {
                   </span>
                   <span className="font-bold text-lg text-center text-[#49333F]">
                     {Number(playerStats.currentEnergy).toFixed(2)} / {Number(playerStats.maxEnergy).toFixed(2)}
-    {walletState.connected && network === 'devnet' && (
-        <button
-            type="button"
-            onClick={()=>handleGameLogin()}
-            disabled={gameConnectionStatus === 'connecting'}
-            className="block w-full mt-2 px-2 py-2 rounded-xl bg-pink-500 text-white text-xs font-bold disabled:opacity-50"
-        >
-            {gameConnectionStatus === 'connecting'
-                ? '認証中...'
-                : gameConnectionStatus === 'connected'
-                ? 'ゲームデータ更新（承認不要）'
-                : gameConnectionStatus === 'error'
-                ? 'ゲーム認証を再試行'
-                : 'ゲームサーバー認証'}
-        </button>
-    )}
                   </span>
                 </div>
                 <div className="w-full h-2.5 rounded-full bg-[#FFF5F8] border border-[#F5B8D0]/50 overflow-hidden">
@@ -2561,6 +2519,9 @@ const startRealGpsWalk = async () => {
                 <p className="text-[10px] text-[#49333F]/60 mt-1.5">
                   シューズ所有数{playerStats.sneakerCount ?? 0}足のため上限 {Number(playerStats.maxEnergy ?? 0).toFixed(1)}
                 </p>
+                {walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && (
+                  <button type="button" onClick={()=>setShowSettingsModal(true)} className="mt-1 text-[10px] text-rose-600 underline">同期を確認</button>
+                )}
               </div>
 
               {/* Today's MKW Card */}
@@ -4062,6 +4023,18 @@ onClick={() => {
                 ✕
               </button>
             </div>
+
+            {walletState.connected && network === 'devnet' && (
+              <div className="space-y-2 p-3 rounded-2xl bg-[#FFF5F8] border border-[#F5B8D0]">
+                <p className="text-xs font-extrabold">ゲームデータ同期</p>
+                <p className="text-xs text-[#49333F]/70">通常は自動で更新されます。</p>
+                <button type="button" disabled={gpsSession.active || repairBusy || profileBusy || gameConnectionStatus==='connecting'}
+                  onClick={()=>{if(syncStatus==='auth'||!gameSession) void handleGameLogin();else void syncNowRef.current?.();}}
+                  className="w-full py-2 rounded-xl bg-[#EC78A7] text-white text-xs font-bold disabled:opacity-50">
+                  {syncStatus==='auth'||!gameSession?'ゲーム再認証':syncStatus==='syncing'?'同期中…':'ゲームデータ更新'}
+                </button>
+              </div>
+            )}
 
             {/* Language Selector */}
             <div className="space-y-1.5">
