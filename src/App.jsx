@@ -3,6 +3,10 @@ import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
 import { syncWalkPosition } from './game-walk-sync.js';
+import {
+  toggleWalkPause,
+  resolveRecoveryPause
+} from './game-walk-pause.js';
 import { resolveConfirmedMeters } from './game-confirmed-distance.js';
 import {
   saveWalkCheckpoint,
@@ -2055,8 +2059,11 @@ const startRealGpsWalk = async () => {
                     serverWalkRef.current !== walk)
                   return;
 
+                const recoveredPaused =
+                  resolveRecoveryPause(walk,state);
+
                 serverWalkPausedRef.current =
-                  !state.canResume;
+                  recoveredPaused;
 
                 setPlayerStats(prev => ({
                   ...prev,
@@ -2066,13 +2073,15 @@ const startRealGpsWalk = async () => {
 
                 setGpsSession(prev => ({
                   ...prev,
-                  paused:!state.canResume,
+                  paused:recoveredPaused,
                   confirmedMeters:
                     state.confirmedMeters,
                   lastCoords:null,
                   currentSpeedKmh:0,
                   statusMessage:state.canResume
-                    ? '通信が復帰しました'
+                    ? recoveredPaused
+                      ? '通信復帰・一時停止中'
+                      : '通信が復帰しました'
                     : '再開できません。歩行を終了してください'
                 }));
 
@@ -2172,6 +2181,9 @@ const startRealGpsWalk = async () => {
                   walk.stopping) return;
 
               serverWalkPausedRef.current = true;
+
+              walk.userPaused =
+                walk.userPaused ?? false;
 
               walk.failed = true;
               walk.recovering =
@@ -2945,16 +2957,33 @@ routePoints={gpsSession.routePoints}
     statusMessage={gpsSession.statusMessage}
     onPause={() => {
   const walk = serverWalkRef.current;
-  if (!walk || walk.stopping || walk.failed) return;
-  const paused = !serverWalkPausedRef.current;
-  serverWalkPausedRef.current = paused;
-  // Do not count the distance travelled during a pause on resume.
-  walk.resetBaseline = true;
+
+  const control = toggleWalkPause(
+    walk,
+    serverWalkPausedRef.current,
+    navigator.onLine === false
+  );
+
+  if (!control) return;
+
+  if (
+    navigator.onLine === false &&
+    !control.requestedPaused &&
+    !walk.recovering
+  ) {
+    walk.recovering = true;
+    walk.failed = true;
+    walk.nextRecoveryAt = 0;
+  }
+
+  serverWalkPausedRef.current = control.paused;
+
   setGpsSession(p => ({
     ...p,
-    paused,
+    paused: control.paused,
     lastCoords: null,
-    currentSpeedKmh: 0
+    currentSpeedKmh: 0,
+    statusMessage: control.statusMessage
   }));
 }}
     onFinish={async (measuredSteps) => {
@@ -3014,16 +3043,33 @@ routePoints={gpsSession.routePoints}
                   <button
                     onClick={() => {
   const walk = serverWalkRef.current;
-  if (!walk || walk.stopping || walk.failed) return;
-  const paused = !serverWalkPausedRef.current;
-  serverWalkPausedRef.current = paused;
-  // Do not count the distance travelled during a pause on resume.
-  walk.resetBaseline = true;
+
+  const control = toggleWalkPause(
+    walk,
+    serverWalkPausedRef.current,
+    navigator.onLine === false
+  );
+
+  if (!control) return;
+
+  if (
+    navigator.onLine === false &&
+    !control.requestedPaused &&
+    !walk.recovering
+  ) {
+    walk.recovering = true;
+    walk.failed = true;
+    walk.nextRecoveryAt = 0;
+  }
+
+  serverWalkPausedRef.current = control.paused;
+
   setGpsSession(p => ({
     ...p,
-    paused,
+    paused: control.paused,
     lastCoords: null,
-    currentSpeedKmh: 0
+    currentSpeedKmh: 0,
+    statusMessage: control.statusMessage
   }));
 }}
                     className="px-5 py-2.5 rounded-full bg-[#F9D5E5] font-bold text-xs flex items-center gap-1.5"
