@@ -80,12 +80,28 @@ export async function restoreWalkCheckpoint(
 
   if (!saved) return null;
 
-  const state = await request(
-    auth.url,
-    '/walk/recovery',
-    {sessionId:saved.sessionId},
-    auth.token
-  );
+  let state;
+
+  try {
+    state = await request(
+      auth.url,
+      '/walk/recovery',
+      {sessionId:saved.sessionId},
+      auth.token
+    );
+  } catch(error) {
+    if (
+      error?.status === 404 &&
+      error?.code === 'WALK_SESSION_NOT_FOUND'
+    ) {
+      return {
+        sessionId:saved.sessionId,
+        status:'missing'
+      };
+    }
+
+    throw error;
+  }
 
   const valid = n =>
     Number.isFinite(n) && n >= 0;

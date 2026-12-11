@@ -1782,6 +1782,23 @@ const [gpsSession, setGpsSession] = useState({
         !state
       ) return false;
 
+      if (state.status === 'missing') {
+        if (state.sessionId !== saved.sessionId)
+          return false;
+
+        const cleared = clearWalkCheckpoint(
+          auth.wallet,saved.sessionId
+        );
+
+        if (!cleared) return false;
+
+        showToast(
+          '古い歩行情報を整理しました。再度STARTを押してください。'
+        );
+
+        return false;
+      }
+
       if (state.status === 'active') {
         showToast(
           '前回の歩行記録を確認しました。セッション終了後に再度お試しください。'
