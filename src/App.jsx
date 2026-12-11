@@ -2109,6 +2109,32 @@ const startRealGpsWalk = async () => {
         });
       },
       (err) => {
+        // MKT_GPS_RECOVERY_BEGIN
+        if (err.code === 2 || err.code === 3) {
+          const walk = serverWalkRef.current;
+
+          if (walk && !walk.stopping) {
+            walk.resetBaseline = true;
+
+            setGpsSession(prev => {
+              if (!prev.active) return prev;
+
+              return {
+                ...prev,
+                lastCoords: null,
+                currentSpeedKmh: 0,
+                signalAt: null,
+                signalAccuracy: null,
+                statusMessage:
+                  'GPS信号の回復を待っています…'
+              };
+            });
+          }
+
+          return;
+        }
+        // MKT_GPS_RECOVERY_END
+
         navigator.geolocation.clearWatch(watchId);
         serverWalkPausedRef.current = true;
 
