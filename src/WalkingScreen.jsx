@@ -221,6 +221,10 @@ const pedometer = usePedometer(
 );
 
 const [mapOpen,setMapOpen] = useState(false);
+const [themeOpen,setThemeOpen]=useState(false);
+const [walkTheme,setWalkTheme]=useState(()=>{try {const id=localStorage.getItem('mkt-walk-theme');return WALK_THEMES.some(t=>t[0]===id)?id:'pink';}catch{return 'pink';}});
+const palette=WALK_THEMES.find(t=>t[0]===walkTheme)||WALK_THEMES[0];
+const chooseTheme=id=>{setWalkTheme(id);setThemeOpen(false);try{localStorage.setItem('mkt-walk-theme',id);}catch{}};
 useWalkingViewport();
 const distanceRef=useRef(null);
 const shoeRef=useRef(null);
@@ -253,11 +257,12 @@ const [rewardSoundEnabled,setRewardSoundEnabled] =
 
 const image=shoe?.imageUrl;
   const finish=()=>{if(!busy && typeof onFinish==='function' && window.confirm('ウォーキングを終了しますか？')) onFinish();};
-  return <section className="mw-walking" aria-label="ウォーキング画面">
+  return <section className="mw-walking" data-walk-theme={walkTheme} aria-label="ウォーキング画面" style={{'--wt-bg':palette[2],'--wt-panel':palette[3],'--wt-accent':palette[4],'--wt-ink':palette[5],'--wt-flower':`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="220"><defs><g id="f" fill="${palette[4]}">${[0,72,144,216,288].map(a=>`<ellipse cy="-9" rx="5.5" ry="9" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="${palette[3]}"/></g></defs><g opacity=".13"><use href="#f" transform="translate(25 35) scale(1.5)"/><use href="#f" transform="translate(162 95) scale(1.8)"/><use href="#f" transform="translate(62 183)"/></g></svg>`)}")`}}>
     <style>{CSS}</style>
 <style>{SAKURA_CSS}</style>
 <style>{ROYAL_FINAL_CSS}</style>
 <style>{PHANTOM_FIT_CSS}</style>
+<style>{WALK_THEME_CSS}</style>
     <style>{`
       .mw-controls .mw-round {
         display:flex;
@@ -283,10 +288,10 @@ const image=shoe?.imageUrl;
     aria-label="終了して戻る">
     <Icon name="back"/>
   </button>
-  <div className="mw-v3-brand">
-    <strong>MKT WORLD</strong>
-    <span>MOVE TO EARN</span>
-  </div>
+  <button type="button" className="mw-theme-toggle" aria-expanded={themeOpen} aria-controls="mw-theme-options" onClick={()=>setThemeOpen(v=>!v)}>◉ 配色変更</button>
+  {themeOpen && <><button type="button" className="mw-theme-dismiss" aria-label="配色選択を閉じる" onClick={()=>setThemeOpen(false)}/><div id="mw-theme-options" className="mw-theme-options" role="group" aria-label="カラーテーマ">
+    {WALK_THEMES.map(t=><button key={t[0]} type="button" aria-pressed={walkTheme===t[0]} onClick={()=>chooseTheme(t[0])}><span className="mw-theme-dot" style={{background:t[4],borderColor:t[5]}}>{walkTheme===t[0]?'✓':''}</span><span>{t[1]}</span></button>)}
+  </div></>}
 </header>
 
 <div className="mw-top mw-panel mw-v3-top">
@@ -330,6 +335,11 @@ const image=shoe?.imageUrl;
       max={energyMax} label="エナジー"/>
   </div>
 
+  <div className="mw-walk-distance">
+    <span>歩行距離</span>
+    <strong className="mw-serif">{number(distanceKm,3)}</strong>
+    <small>km</small>
+  </div>
   <div className="mw-shoe">
     <div className="mw-shoe-image"
       ref={shoeRef}>
@@ -346,34 +356,18 @@ const image=shoe?.imageUrl;
 </div>
 
 <div className="mw-v3-reward">
-  <svg className="mw-coin"
-      viewBox="0 0 100 100"
-      role="img" aria-label="MKW">
-      <defs>
-        <linearGradient id="silver-crown"
-          x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#777D85"/>
-          <stop offset=".23" stopColor="#FFFFFF"/>
-          <stop offset=".45" stopColor="#ACB0B7"/>
-          <stop offset=".72" stopColor="#F5F6F8"/>
-          <stop offset="1" stopColor="#747981"/>
-        </linearGradient>
-      </defs>
-      <circle cx="50" cy="50" r="47"
-        fill="url(#silver-crown)"
-        stroke="#989DA4" strokeWidth="2"/>
-      <circle cx="50" cy="50" r="40"
-        fill="none" stroke="#FFFFFF"
-        strokeWidth="2"/>
-      <g fill="none" stroke="#C66D94"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-        strokeLinejoin="round">
-        <path d="M28 35 L39 44 L50 29
-          L61 44 L72 35 L65 61 H35 Z"/>
-        <path d="M35 70 H65"/>
-      </g>
-    </svg>
+  <svg className="mw-coin" viewBox="0 0 114 114" role="img" aria-label="MKW ナチュラルシルバー">
+    <defs>
+      <linearGradient id="mkw-natural-face" x1="0" y1="0" x2=".85" y2="1"><stop stopColor="#a7aab3"/><stop offset=".19" stopColor="#fff"/><stop offset=".38" stopColor="#e5e7ec"/><stop offset=".53" stopColor="#a7aab3"/><stop offset=".76" stopColor="#fafbff"/><stop offset="1" stopColor="#9297a1"/></linearGradient>
+      <linearGradient id="mkw-natural-edge" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f4f5f8"/><stop offset=".32" stopColor="#9297a1"/><stop offset=".55" stopColor="#545964"/><stop offset=".8" stopColor="#bdc1c9"/><stop offset="1" stopColor="#666b76"/></linearGradient>
+    </defs>
+    <circle cx="57.5" cy="59" r="51" fill="url(#mkw-natural-edge)" stroke="#858995" strokeWidth="1.5"/>
+    {Array.from({length:60},(_,j)=><path key={j} d="M57.5 8 v2.1" transform={`rotate(${j*6} 57.5 59)`} stroke="#e6e8ee" strokeWidth="1.1" opacity=".65"/>)}
+    <circle cx="56" cy="56" r="51" fill="url(#mkw-natural-face)" stroke="#a1a5ae" strokeWidth="3"/>
+    <circle cx="56" cy="56" r="45" fill="none" stroke="#fff" strokeWidth="2.5"/>
+    <circle cx="56" cy="56" r="41" fill="none" stroke="#969ba5" opacity=".8"/>
+    <g transform="translate(-17 -11)" fill="none" strokeLinejoin="round" strokeLinecap="round"><path d="M46 48 L59 60 L73 44 L87 60 L100 48 L94 81 H52 Z M53 91 H93" stroke="#83546d" strokeWidth="6" transform="translate(0 1.5)"/><path d="M46 48 L59 60 L73 44 L87 60 L100 48 L94 81 H52 Z M53 91 H93" stroke="#c7789e" strokeWidth="5.5"/><path d="M30 47 A47 47 0 0 1 96 26" stroke="#fff" strokeWidth="3" opacity=".9"/></g>
+  </svg>
   <div>
 
     <div className="mw-v3-amount mw-serif">
@@ -909,4 +903,52 @@ const PHANTOM_FIT_CSS = `
   .mw-summary{padding:5px 8px}
   .mw-v3-balance{padding:5px 10px}
 }
+`;
+
+const WALK_THEMES=[
+ ['pink','サクラピンク','#fbe9f1','#fff7fa','#d77da4','#88445d'],
+ ['blue','スカイブルー','#e4f2ff','#f5faff','#70afe1','#235d99'],
+ ['lavender','ラベンダー','#efe5fc','#faf5ff','#ae85d4','#70418f'],
+ ['mint','ミントグリーン','#e0f7ef','#f4fffa','#67b99e','#286b55'],
+ ['peach','ピーチオレンジ','#ffebdf','#fff8f2','#e99a78','#a14f32'],
+ ['gold','シャンパンゴールド','#fbefdc','#fffbf1','#cfab65','#90642e'],
+ ['lemon','レモンイエロー','#fff9dc','#fffdf1','#dec45e','#786018'],
+ ['rose','ローズレッド','#fce3e9','#fff5f7','#d46b85','#94384e'],
+ ['ice','アイスホワイト','#f2f5f9','#fff','#a4afbe','#53647a'],
+ ['night','ミッドナイトブラック','#272833','#383945','#898bb2','#e8e5f3']
+];
+const WALK_THEME_CSS=`
+.mw-walking .mw-v3-head{display:flex;justify-content:flex-end;padding:0 3%;z-index:30;position:relative}
+.mw-walking .mw-theme-toggle{border:1px solid var(--wt-accent);background:var(--wt-panel);color:var(--wt-ink);border-radius:20px;padding:7px 12px;font-size:12px;min-height:34px}
+.mw-theme-dismiss{position:fixed;inset:0;border:0;background:transparent;z-index:31;cursor:default!important}
+.mw-theme-options{position:absolute;right:0;top:100%;width:min(330px,100%);z-index:32;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:10px;background:var(--wt-panel);border:1px solid var(--wt-accent);border-radius:18px;box-shadow:0 8px 20px #0003}
+.mw-theme-options button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0;background:none;border:0;min-width:0;font-size:10px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.mw-theme-dot{display:grid;place-items:center;width:32px;height:32px;border:1px solid;border-radius:50%;color:#fff;font-weight:bold;text-shadow:0 1px 2px #0009}
+.mw-walking .mw-v3-top{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.05fr);min-height:112px;padding:12px 8px;gap:5px}
+.mw-walking .mw-v3-top .mw-energy{padding:0 5px 0 0;border-left:0;border-right:1px solid var(--wt-accent)}
+.mw-walking .mw-v3-top .mw-energy-line{font-size:clamp(12px,4vw,23px);gap:2px}
+.mw-walking .mw-v3-top .mw-energy-line svg{width:clamp(12px,3.5vw,20px)}
+.mw-walking .mw-v3-energy-label{flex-wrap:wrap;justify-content:center!important;gap:2px!important}
+.mw-walking .mw-v3-energy-label button{padding:2px 5px!important;font-size:10px!important;min-height:24px}
+.mw-walk-distance{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--wt-accent);padding:0 3px;gap:5px;align-self:stretch;text-align:center}
+.mw-walk-distance span{font-size:11px}.mw-walk-distance strong{font-size:clamp(17px,5vw,29px);line-height:1.15;overflow-wrap:anywhere}.mw-walk-distance small{font-size:11px}
+.mw-walking .mw-v3-top .mw-shoe-image{height:clamp(48px,9cqh,76px)}
+.mw-walking .mw-v3-top .mw-shoe-caption{font-size:clamp(9px,2.5vw,12px)}
+.mw-walking .mw-v3-top .mw-shoe-caption span{padding:3px 2px}
+.mw-walking .mw-coin{border-radius:0;box-shadow:none;filter:drop-shadow(0 3px 3px #62616b44)}
+.mw-walking:not([data-walk-theme="pink"]){color:var(--wt-ink);background-image:var(--wt-flower),radial-gradient(ellipse at center,var(--wt-panel),var(--wt-bg));background-size:200px 220px,cover}
+.mw-walking:not([data-walk-theme="pink"]) :is(.mw-panel,.mw-v3-dial,.mw-round:not(.mw-pause),.mw-back){background:linear-gradient(125deg,var(--wt-panel),var(--wt-bg));border-color:var(--wt-accent);box-shadow:0 4px 9px #0000000d}
+.mw-walking:not([data-walk-theme="pink"]) :is(.mw-v3-amount,.mw-v3-label,.mw-v3-range,.mw-status,.mw-v3-balance small,.mw-dura>svg){color:var(--wt-ink)!important}
+.mw-walking:not([data-walk-theme="pink"]) :is(.mw-v3-range,.mw-track:not(.mw-gold)){background:var(--wt-bg);border-color:var(--wt-accent)}
+.mw-walking:not([data-walk-theme="pink"]) .mw-track:not(.mw-gold)>div,.mw-walking:not([data-walk-theme="pink"]) .mw-shoe-caption span:first-child{background:linear-gradient(var(--wt-accent),var(--wt-ink))}
+.mw-walking:not([data-walk-theme="pink"]) .mw-pause{background:radial-gradient(ellipse at 48% 14%,var(--wt-accent),var(--wt-ink));color:#fff!important}
+.mw-walking:not([data-walk-theme="pink"]) .mw-controls{background:linear-gradient(transparent,var(--wt-bg) 25%)}
+.mw-walking:not([data-walk-theme="pink"]) :is(.mw-shoe-caption,.mw-v3-stats>div+div){border-color:var(--wt-accent)}
+.mw-walking:not([data-walk-theme="pink"]) .mw-v3-energy-label button{background:var(--wt-panel)!important;color:var(--wt-ink)!important;border-color:var(--wt-accent)!important}
+.mw-walking:not([data-walk-theme="pink"]) .mw-v3-dial-svg path:first-child{stroke:var(--wt-accent);opacity:.3}
+.mw-walking:not([data-walk-theme="pink"]) .mw-v3-dial-svg path:nth-child(2){stroke:var(--wt-accent)}
+.mw-walking:not([data-walk-theme="pink"]) .mw-v3-dial-svg line{stroke:var(--wt-ink)}
+.mw-walking:not([data-walk-theme="pink"]) .mw-v3-dial-svg circle{fill:var(--wt-accent)}
+.mw-walking[data-walk-theme="night"] .mw-pause{background:radial-gradient(ellipse at 48% 14%,#898bb2,#484966)}
+@container(max-height:620px){.mw-walking .mw-v3-top{min-height:96px;padding:8px 6px}.mw-walking .mw-v3-top .mw-shoe-image{height:46px}}
 `;
