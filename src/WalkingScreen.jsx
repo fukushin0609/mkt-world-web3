@@ -110,7 +110,9 @@ function SakuraMeter({speed,shoe,paused}){
 
   const needle=point(v,53);
 
-  return <div className="mw-v3-dial">
+  const outsideRange = !paused && finite(speed) && range !== null && (speed < range[0] || speed > range[1]);
+
+  return <div className="mw-v3-dial" style={outsideRange ? {borderColor:'#ed3545', boxShadow:'inset 0 0 0 1px #ed3545'} : undefined}>
     <svg viewBox="0 0 190 118"
       className="mw-v3-dial-svg"
       role="img"
@@ -219,9 +221,12 @@ const pedometer = usePedometer(
 );
 
 const [mapOpen,setMapOpen] = useState(false);
-const [locked,setLocked]=useState(false);
-const shellRef=useRef(null);
-useEffect(()=>{const el=shellRef.current;if(el)el.inert=locked;return()=>{if(el)el.inert=false;};},[locked]);
+const [holdProgress,setHoldProgress]=useState(0);
+const [holdFinishing,setHoldFinishing]=useState(false);
+const endButtonRef=useRef(null),holdRef=useRef(null),frameRef=useRef(0),finishingRef=useRef(false),finishRef=useRef(null);
+const cancelHold=()=>{holdRef.current=null;cancelAnimationFrame(frameRef.current);frameRef.current=0;setHoldProgress(0);};
+useEffect(()=>{const cancel=()=>cancelHold();const visibility=()=>{if(document.hidden)cancel();};window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',visibility);return()=>{window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',visibility);holdRef.current=null;cancelAnimationFrame(frameRef.current);};},[]);
+useEffect(()=>{if(busy||!onFinish||mapOpen)cancelHold();},[busy,onFinish==null,mapOpen]);
 const [clockNow,setClockNow]=useState(Date.now);
 useEffect(()=>{const id=setInterval(()=>setClockNow(Date.now()),1000);return ()=>clearInterval(id);},[]);
 const fresh=finite(gpsSignalAt)&&clockNow-gpsSignalAt<15000&&finite(gpsAccuracy);
@@ -263,7 +268,22 @@ const [rewardSoundEnabled,setRewardSoundEnabled] =
 );
 
 const image=shoe?.imageUrl;
-  const finish=()=>{if(!busy && typeof onFinish==='function' && window.confirm('ウォーキングを終了しますか？')) onFinish(pedometer.supported?pedometer.steps:finite(steps)?Math.floor(steps):null);};
+  finishRef.current=async()=>{
+    if(busy||finishingRef.current||typeof onFinish!=='function')return;
+    finishingRef.current=true;setHoldFinishing(true);
+    try{await onFinish(pedometer.supported?pedometer.steps:finite(steps)?Math.floor(steps):null);}
+    finally{finishingRef.current=false;setHoldFinishing(false);setHoldProgress(0);}
+  };
+  const startHold=(kind,id)=>{
+    if(busy||!onFinish||finishingRef.current||holdRef.current)return;
+    const hold={kind,id,start:performance.now()};holdRef.current=hold;setHoldProgress(0);
+    const tick=now=>{if(holdRef.current!==hold)return;const progress=Math.min(1,Math.max(0,(now-hold.start)/1800));setHoldProgress(progress);
+      if(progress>=1){holdRef.current=null;frameRef.current=0;void finishRef.current?.();}
+      else frameRef.current=requestAnimationFrame(tick);
+    };frameRef.current=requestAnimationFrame(tick);
+  };
+  const pointerEnd=e=>{if(holdRef.current?.kind==='pointer'&&holdRef.current.id===e.pointerId)cancelHold();};
+  const pointerMove=e=>{if(holdRef.current?.kind!=='pointer'||holdRef.current.id!==e.pointerId)return;const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)cancelHold();};
   return <section className="mw-walking" data-walk-theme={walkTheme} aria-label="ウォーキング画面" style={{'--wt-bg':palette[2],'--wt-panel':palette[3],'--wt-accent':palette[4],'--wt-ink':palette[5],'--wt-flower':`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="220"><defs><g id="f" fill="${palette[4]}">${[0,72,144,216,288].map(a=>`<ellipse cy="-9" rx="5.5" ry="9" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="${palette[3]}"/></g></defs><g opacity=".13"><use href="#f" transform="translate(25 35) scale(1.5)"/><use href="#f" transform="translate(162 95) scale(1.8)"/><use href="#f" transform="translate(62 183)"/></g></svg>`)}")`}}>
     <style>{CSS}</style>
 <style>{SAKURA_CSS}</style>
@@ -271,6 +291,7 @@ const image=shoe?.imageUrl;
 <style>{PHANTOM_FIT_CSS}</style>
 <style>{WALK_THEME_CSS}</style>
 <style>{EXTRA_CSS}</style>
+<style>{` .mw-walking .mw-v3-head{gap:5px;padding:0 2%;justify-content:flex-start}.mw-walking .mw-v3-head .mw-back{position:static;flex:0 0 auto}.mw-walking .mw-v3-head .mw-sound-toggle{margin-left:auto;flex-shrink:0}.mw-walking .mw-v3-head .mw-theme-toggle{flex-shrink:0}.mw-walking .mw-v3-head .mw-theme-toggle{padding:6px 8px;white-space:nowrap}.mw-gps-inline{display:inline-flex;align-items:center;gap:4px;font-size:clamp(9px,2.7vw,12px);white-space:nowrap;min-width:0;color:var(--wt-ink)}.mw-gps-inline i{width:7px;height:7px;flex:0 0 7px;border-radius:50%}.mw-controls .mw-hold-end{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mw-controls .mw-hold-end .mw-hold-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;margin:0}.mw-hold-end span{font-size:9px;white-space:nowrap}.mw-hold-end:focus-visible{outline:2px solid var(--wt-accent);outline-offset:3px}@media(max-width:350px){.mw-walking .mw-v3-head{gap:3px;padding:0}.mw-walking .mw-v3-head .mw-theme-toggle{padding:5px;font-size:10px}.mw-gps-inline{font-size:9px}} `}</style>
     <style>{`
       .mw-controls .mw-round {
         display:flex;
@@ -286,16 +307,17 @@ const image=shoe?.imageUrl;
         overflow:visible;
       }
     `}</style>
-    <div className="mw-shell" ref={shellRef}>
+    <div className="mw-shell" >
 
 <header className="mw-head mw-v3-head">
   <button type="button"
     className="mw-back"
     disabled={busy||!onFinish}
-    onClick={finish}
-    aria-label="終了して戻る">
+    onClick={()=>{endButtonRef.current?.focus();endButtonRef.current?.scrollIntoView({block:"nearest"});}}
+    aria-label="終了ボタンへ移動">
     <Icon name="back"/>
   </button>
+  <span className="mw-gps-inline" role="status" aria-label={`GPS ${gpsLabel}${fresh?` 誤差${Math.round(gpsAccuracy)}m`:''}`}><i style={{background:gpsColor}}/><span>GPS {gpsLabel}{fresh?` ±${Math.round(gpsAccuracy)}m`:''}</span></span>
   <button
     type="button"
     aria-label="効果音切り替え"
@@ -313,10 +335,6 @@ const image=shoe?.imageUrl;
     {WALK_THEMES.map(t=><button key={t[0]} type="button" aria-pressed={walkTheme===t[0]} onClick={()=>chooseTheme(t[0])}><span className="mw-theme-dot" style={{background:t[4],borderColor:t[5]}}>{walkTheme===t[0]?'✓':''}</span><span>{t[1]}</span></button>)}
   </div></>}
 </header>
-<div className="mw-extra-bar">
-  <span role="status"><i style={{background:gpsColor}}/> GPS {gpsLabel}{fresh?` ±${Math.round(gpsAccuracy)}m`:''}</span>
-  <button type="button" className="mw-theme-toggle" disabled={busy} onClick={()=>{setThemeOpen(false);setMapOpen(false);setLocked(true);}}>🔒 画面ロック</button>
-</div>
 <div className="mw-top mw-panel mw-v3-top">
   <div className="mw-energy">
     <div className="mw-v3-energy-label"
@@ -447,11 +465,10 @@ const image=shoe?.imageUrl;
         C16 21 23 15 23 10 Z"
         fill="#F8E3EB"/>
       <circle cx="16" cy="10" r="2.5"/>
-    </svg><span>MAP</span></button><button type="button" className="mw-round mw-pause" disabled={busy||!onPause} onClick={()=>{unlockWalkSound();onPause?.();}}><Icon name={paused?'play':'pause'} size={40}/><span>{paused?'再開':'一時停止'}</span></button><button type="button" className="mw-round" disabled={busy||!onFinish} onClick={finish}><Icon name="stop" size={27}/><span>終了</span></button></div>
+    </svg><span>MAP</span></button><button type="button" className="mw-round mw-pause" disabled={busy||!onPause} onClick={()=>{unlockWalkSound();onPause?.();}}><Icon name={paused?'play':'pause'} size={40}/><span>{paused?'再開':'一時停止'}</span></button><button type="button" ref={endButtonRef} className="mw-round mw-hold-end" disabled={busy||holdFinishing||!onFinish} aria-label="終了するには1.8秒長押し" onPointerDown={e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}startHold('pointer',e.pointerId);}} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd} onKeyDown={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)startHold('key',e.key);}}} onKeyUp={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(holdRef.current?.kind==='key')cancelHold();}}} onBlur={cancelHold} onContextMenu={e=>e.preventDefault()} onClick={e=>e.preventDefault()}><svg className="mw-hold-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeOpacity=".14" strokeWidth="5"/><circle cx="50" cy="50" r="46" fill="none" stroke="var(--wt-accent)" strokeWidth="6" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset={100*(1-holdProgress)} transform="rotate(-90 50 50)"/></svg><Icon name="stop" size={27}/><span>{holdFinishing?'終了中':holdProgress>0?`${Math.floor(holdProgress*100)}%`:'長押し終了'}</span></button></div>
       {(busy||statusMessage)&&<p className="mw-status" role="status">{statusMessage||'処理中…'}</p>}
     </div>
 
-    {locked && <div className="mw-lock-cover" role="dialog" aria-modal="true" aria-label="画面ロック"><div className="mw-lock-card"><strong>🔒 画面ロック中</strong><p>歩行計測は継続します</p><p>解除するにはボタンを押してください</p><button type="button" autoFocus onClick={()=>setLocked(false)}>ロック解除</button></div></div>}
     {mapOpen && (
       <WalkingMap
         routePoints={routePoints}
@@ -962,7 +979,8 @@ const WALK_THEME_CSS=`
 `;
 
 const EXTRA_CSS=`
-.mw-extra-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;padding:0 4px;flex-shrink:0}.mw-extra-bar i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.mw-extra-bar .mw-theme-toggle{min-height:26px;padding:3px 9px;font-size:11px}.mw-hp{flex-shrink:0}.mw-hp>span:first-child{color:#d86f8e;font-size:21px;line-height:1}.mw-hp .mw-track>div{background:linear-gradient(#f2b0c0,#cf627e)!important}.mw-lock-cover{position:fixed;inset:0;z-index:200;background:#171822d9;display:grid;place-items:center;padding:24px;touch-action:none}.mw-lock-card{text-align:center;color:var(--wt-ink);background:var(--wt-panel);border:1px solid var(--wt-accent);border-radius:26px;padding:24px;max-width:320px}.mw-lock-card strong{font-size:22px}.mw-lock-card button,.mw-result button{border:1px solid var(--wt-accent);border-radius:22px;background:var(--wt-panel);color:var(--wt-ink);padding:12px 18px;min-height:44px}.mw-result{position:fixed;inset:0;z-index:1100;overflow:auto;background:var(--wt-bg);color:var(--wt-ink);font:14px system-ui,sans-serif;padding:16px}.mw-result-inner{max-width:500px;margin:auto;display:grid;gap:12px;padding-bottom:24px}.mw-result h2,.mw-result p{margin:0;text-align:center}.mw-result-card{border:1px solid var(--wt-accent);border-radius:22px;background:var(--wt-panel);padding:14px;text-align:center}.mw-result-card strong{display:block;font:italic bold 27px Georgia,serif;margin-top:5px}.mw-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mw-result-actions{display:flex;gap:8px;flex-wrap:wrap}.mw-result-actions button{flex:1}.mw-result-history{display:grid;gap:8px}.mw-result-history article{border-bottom:1px solid var(--wt-accent);padding:8px;text-align:left}.mw-result .mw-map-overlay{z-index:1200}
+.mw-result button{border:1px solid var(--wt-accent);border-radius:22px;background:var(--wt-panel);color:var(--wt-ink);padding:12px 18px;min-height:44px}
+.mw-hp{flex-shrink:0}.mw-hp>span:first-child{color:#d86f8e;font-size:21px;line-height:1}.mw-hp .mw-track>div{background:linear-gradient(#f2b0c0,#cf627e)!important}.mw-result{position:fixed;inset:0;z-index:1100;overflow:auto;background:var(--wt-bg);color:var(--wt-ink);font:14px system-ui,sans-serif;padding:16px}.mw-result-inner{max-width:500px;margin:auto;display:grid;gap:12px;padding-bottom:24px}.mw-result h2,.mw-result p{margin:0;text-align:center}.mw-result-card{border:1px solid var(--wt-accent);border-radius:22px;background:var(--wt-panel);padding:14px;text-align:center}.mw-result-card strong{display:block;font:italic bold 27px Georgia,serif;margin-top:5px}.mw-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mw-result-actions{display:flex;gap:8px;flex-wrap:wrap}.mw-result-actions button{flex:1}.mw-result-history{display:grid;gap:8px}.mw-result-history article{border-bottom:1px solid var(--wt-accent);padding:8px;text-align:left}.mw-result .mw-map-overlay{z-index:1200}
 `;
 export function WalkResult({result,onClose}){
  const [map,setMap]=useState(false),[historyOpen,setHistoryOpen]=useState(false),[msg,setMsg]=useState('');
