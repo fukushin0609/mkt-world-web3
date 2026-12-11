@@ -1,6 +1,6 @@
 import ShoeGrowth from './ShoeGrowth.jsx';
 import { smoothDisplaySpeed } from './game-speed-smoothing.js';
-import WalkingScreen, { unlockWalkSound } from './WalkingScreen.jsx';
+import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
 import { getJstDay } from './game-day.js';
 import { fetchDailyState } from './game-daily-sync.js';
@@ -1279,6 +1279,8 @@ export default function App() {
 
 const walkUiStartRef = useRef(null);
 const [walkUiFinishing, setWalkUiFinishing] = useState(false);
+const [walkResult,setWalkResult]=useState(null);
+const walkResultBusy=useRef(false);
 
 const [gpsSession, setGpsSession] = useState({
     active: false,
@@ -1948,6 +1950,7 @@ const startRealGpsWalk = async () => {
       (position) => {
         const { latitude, longitude, accuracy, speed } = position.coords;
         const timestamp = position.timestamp;
+        setGpsSession(prev=>({...prev, signalAt:timestamp, signalAccuracy:accuracy}));
 
         const walk = serverWalkRef.current;
 
@@ -2166,7 +2169,7 @@ const startRealGpsWalk = async () => {
     });
   };
 
-  const stopRealGpsWalk = async () => {
+  const stopRealGpsWalk = async (uiSteps=null) => {
     const walk = serverWalkRef.current;
 
     if (walk?.stopping) return;
@@ -2228,6 +2231,18 @@ const startRealGpsWalk = async () => {
           : prev.todayDistanceKm
         }));
 
+        const start=walkUiStartRef.current;
+        const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+        const meters=valid(result.distanceMeters)?result.distanceMeters:null;
+        const seconds=valid(result.validSeconds)?result.validSeconds:null;
+        const summary={id:walk.sessionId,at:Date.now(),owner:walk.auth.wallet||null,
+          reward:valid(result.mkwBalance)&&valid(start?.balance)?Math.max(0,Math.round((result.mkwBalance-start.balance)*100)/100):null,
+          km:meters===null?null:meters/1000,elapsed:gpsSession.elapsedSeconds,
+          speed:meters!==null&&seconds>0?meters/seconds*3.6:null,
+          energy:valid(result.consumedEnergy)?result.consumedEnergy:null,
+          steps:valid(uiSteps)?uiSteps:null,
+          route:gpsSession.routePoints||[]};
+        setWalkResult(summary);
         serverWalkRef.current = null;
 
       } catch (error) {
@@ -2751,6 +2766,9 @@ const startRealGpsWalk = async () => {
 
             {/* REAL GPS LIVE TELEMETRY PANEL (When GPS Walk is Active) */}
 
+{walkResult && !gpsSession.active && createWalkPortal(
+  <WalkResult result={walkResult} onClose={()=>setWalkResult(null)}/>,document.body
+)}
 {gpsSession.active && createWalkPortal(
   <WalkingScreen
 routePoints={gpsSession.routePoints}
@@ -2767,6 +2785,8 @@ routePoints={gpsSession.routePoints}
     energyNow={playerStats.currentEnergy}
     energyMax={playerStats.maxEnergy}
     elapsedSeconds={gpsSession.elapsedSeconds}
+    gpsAccuracy={gpsSession.signalAccuracy}
+    gpsSignalAt={gpsSession.signalAt}
     speedKmh={gpsSession.currentSpeedKmh}
     distanceKm={(gpsSession.confirmedMeters ?? 0) / 1000}
     totalBalance={playerStats.mkwBalance}
@@ -2800,12 +2820,14 @@ routePoints={gpsSession.routePoints}
     currentSpeedKmh: 0
   }));
 }}
-    onFinish={async () => {
-      if (walkUiFinishing) return;
+    onFinish={async (measuredSteps) => {
+      if (walkResultBusy.current) return;
+      walkResultBusy.current=true;
       setWalkUiFinishing(true);
       try {
-        await stopRealGpsWalk();
+        await stopRealGpsWalk(measuredSteps);
       } finally {
+        walkResultBusy.current=false;
         setWalkUiFinishing(false);
       }
     }}

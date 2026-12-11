@@ -210,7 +210,7 @@ export default function WalkingScreen({ routePoints = [],
   sessionId, earnedMkw, energyNow, energyMax, elapsedSeconds, speedKmh,
   steps, distanceKm, totalBalance, todayMkw, todayLimit, durability,
   shoe, paused=false, busy=false, soundEnabled=true, targetKm=2,
-  targetSpeedLabel, onPause, onFinish, onMap, statusMessage
+  targetSpeedLabel, onPause, onFinish, onMap, statusMessage, gpsAccuracy, gpsSignalAt
 }) {
 
 const pedometer = usePedometer(
@@ -219,6 +219,15 @@ const pedometer = usePedometer(
 );
 
 const [mapOpen,setMapOpen] = useState(false);
+const [locked,setLocked]=useState(false);
+const shellRef=useRef(null);
+useEffect(()=>{const el=shellRef.current;if(el)el.inert=locked;return()=>{if(el)el.inert=false;};},[locked]);
+const [clockNow,setClockNow]=useState(Date.now);
+useEffect(()=>{const id=setInterval(()=>setClockNow(Date.now()),1000);return ()=>clearInterval(id);},[]);
+const fresh=finite(gpsSignalAt)&&clockNow-gpsSignalAt<15000&&finite(gpsAccuracy);
+const gpsColor=!fresh||gpsAccuracy>30?'#d45b67':gpsAccuracy>15?'#d0a13f':'#45ac82';
+const gpsLabel=!fresh?'測位待機':gpsAccuracy>30?'弱い':gpsAccuracy>15?'普通':'良好';
+const hp=finite(shoe?.hp)&&shoe.hp<=100?shoe.hp:undefined;
 const [themeOpen,setThemeOpen]=useState(false);
 const [walkTheme,setWalkTheme]=useState(()=>{try {const id=localStorage.getItem('mkt-walk-theme');return WALK_THEMES.some(t=>t[0]===id)?id:'pink';}catch{return 'pink';}});
 const palette=WALK_THEMES.find(t=>t[0]===walkTheme)||WALK_THEMES[0];
@@ -254,13 +263,14 @@ const [rewardSoundEnabled,setRewardSoundEnabled] =
 );
 
 const image=shoe?.imageUrl;
-  const finish=()=>{if(!busy && typeof onFinish==='function' && window.confirm('ウォーキングを終了しますか？')) onFinish();};
+  const finish=()=>{if(!busy && typeof onFinish==='function' && window.confirm('ウォーキングを終了しますか？')) onFinish(pedometer.supported?pedometer.steps:finite(steps)?Math.floor(steps):null);};
   return <section className="mw-walking" data-walk-theme={walkTheme} aria-label="ウォーキング画面" style={{'--wt-bg':palette[2],'--wt-panel':palette[3],'--wt-accent':palette[4],'--wt-ink':palette[5],'--wt-flower':`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="220"><defs><g id="f" fill="${palette[4]}">${[0,72,144,216,288].map(a=>`<ellipse cy="-9" rx="5.5" ry="9" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="${palette[3]}"/></g></defs><g opacity=".13"><use href="#f" transform="translate(25 35) scale(1.5)"/><use href="#f" transform="translate(162 95) scale(1.8)"/><use href="#f" transform="translate(62 183)"/></g></svg>`)}")`}}>
     <style>{CSS}</style>
 <style>{SAKURA_CSS}</style>
 <style>{ROYAL_FINAL_CSS}</style>
 <style>{PHANTOM_FIT_CSS}</style>
 <style>{WALK_THEME_CSS}</style>
+<style>{EXTRA_CSS}</style>
     <style>{`
       .mw-controls .mw-round {
         display:flex;
@@ -276,7 +286,7 @@ const image=shoe?.imageUrl;
         overflow:visible;
       }
     `}</style>
-    <div className="mw-shell">
+    <div className="mw-shell" ref={shellRef}>
 
 <header className="mw-head mw-v3-head">
   <button type="button"
@@ -303,7 +313,10 @@ const image=shoe?.imageUrl;
     {WALK_THEMES.map(t=><button key={t[0]} type="button" aria-pressed={walkTheme===t[0]} onClick={()=>chooseTheme(t[0])}><span className="mw-theme-dot" style={{background:t[4],borderColor:t[5]}}>{walkTheme===t[0]?'✓':''}</span><span>{t[1]}</span></button>)}
   </div></>}
 </header>
-
+<div className="mw-extra-bar">
+  <span role="status"><i style={{background:gpsColor}}/> GPS {gpsLabel}{fresh?` ±${Math.round(gpsAccuracy)}m`:''}</span>
+  <button type="button" className="mw-theme-toggle" disabled={busy} onClick={()=>{setThemeOpen(false);setMapOpen(false);setLocked(true);}}>🔒 画面ロック</button>
+</div>
 <div className="mw-top mw-panel mw-v3-top">
   <div className="mw-energy">
     <div className="mw-v3-energy-label"
@@ -415,6 +428,7 @@ const image=shoe?.imageUrl;
 
 <div className="mw-summary mw-panel"><Icon name="crown" size={25}/><div><div className="mw-summary-line"><span>本日の獲得</span><strong>{number(todayMkw)} / {number(todayLimit,0)} MKW</strong><span>{finite(todayMkw)&&finite(todayLimit)?percent(todayMkw,todayLimit)+'%':'—'}</span></div><Bar value={todayMkw} max={todayLimit} label="本日の獲得"/></div></div>
       <div className="mw-summary mw-panel mw-dura"><Icon name="shoe" size={25}/><span>シューズ耐久値</span><Bar value={durability} max={100} gold label="シューズ耐久値"/><strong>{number(durability,0)}/100</strong></div>
+      <div className="mw-summary mw-panel mw-dura mw-hp"><span aria-hidden="true">♥</span><span>シューズHP</span><Bar value={hp} max={100} label="シューズHP"/><strong>{finite(hp)?hp.toFixed(1)+'/100':'—'}</strong></div>
       <div className="mw-controls"><button type="button" className="mw-round" onClick={()=>setMapOpen(true)} disabled={busy}><svg width="27" height="27"
       viewBox="0 0 32 32"
       fill="none" stroke="currentColor"
@@ -437,6 +451,7 @@ const image=shoe?.imageUrl;
       {(busy||statusMessage)&&<p className="mw-status" role="status">{statusMessage||'処理中…'}</p>}
     </div>
 
+    {locked && <div className="mw-lock-cover" role="dialog" aria-modal="true" aria-label="画面ロック"><div className="mw-lock-card"><strong>🔒 画面ロック中</strong><p>歩行計測は継続します</p><p>解除するにはボタンを押してください</p><button type="button" autoFocus onClick={()=>setLocked(false)}>ロック解除</button></div></div>}
     {mapOpen && (
       <WalkingMap
         routePoints={routePoints}
@@ -945,3 +960,26 @@ const WALK_THEME_CSS=`
 .mw-walking[data-walk-theme="night"] .mw-pause{background:radial-gradient(ellipse at 48% 14%,#898bb2,#484966)}
 @container(max-height:620px){.mw-walking .mw-v3-top{min-height:96px;padding:8px 6px}.mw-walking .mw-v3-top .mw-shoe-image{height:46px}}
 `;
+
+const EXTRA_CSS=`
+.mw-extra-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;padding:0 4px;flex-shrink:0}.mw-extra-bar i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.mw-extra-bar .mw-theme-toggle{min-height:26px;padding:3px 9px;font-size:11px}.mw-hp{flex-shrink:0}.mw-hp>span:first-child{color:#d86f8e;font-size:21px;line-height:1}.mw-hp .mw-track>div{background:linear-gradient(#f2b0c0,#cf627e)!important}.mw-lock-cover{position:fixed;inset:0;z-index:200;background:#171822d9;display:grid;place-items:center;padding:24px;touch-action:none}.mw-lock-card{text-align:center;color:var(--wt-ink);background:var(--wt-panel);border:1px solid var(--wt-accent);border-radius:26px;padding:24px;max-width:320px}.mw-lock-card strong{font-size:22px}.mw-lock-card button,.mw-result button{border:1px solid var(--wt-accent);border-radius:22px;background:var(--wt-panel);color:var(--wt-ink);padding:12px 18px;min-height:44px}.mw-result{position:fixed;inset:0;z-index:1100;overflow:auto;background:var(--wt-bg);color:var(--wt-ink);font:14px system-ui,sans-serif;padding:16px}.mw-result-inner{max-width:500px;margin:auto;display:grid;gap:12px;padding-bottom:24px}.mw-result h2,.mw-result p{margin:0;text-align:center}.mw-result-card{border:1px solid var(--wt-accent);border-radius:22px;background:var(--wt-panel);padding:14px;text-align:center}.mw-result-card strong{display:block;font:italic bold 27px Georgia,serif;margin-top:5px}.mw-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mw-result-actions{display:flex;gap:8px;flex-wrap:wrap}.mw-result-actions button{flex:1}.mw-result-history{display:grid;gap:8px}.mw-result-history article{border-bottom:1px solid var(--wt-accent);padding:8px;text-align:left}.mw-result .mw-map-overlay{z-index:1200}
+`;
+export function WalkResult({result,onClose}){
+ const [map,setMap]=useState(false),[historyOpen,setHistoryOpen]=useState(false),[msg,setMsg]=useState('');
+ const key=result.owner?'mkt-walk-history-v1:'+result.owner:null;
+ const [history,setHistory]=useState([]);
+ const palette=(()=>{try{return WALK_THEMES.find(t=>t[0]===localStorage.getItem('mkt-walk-theme'))||WALK_THEMES[0];}catch{return WALK_THEMES[0];}})();
+ useEffect(()=>{if(!key)return;try{const raw=JSON.parse(localStorage.getItem(key)||'[]');const old=Array.isArray(raw)?raw:[];const {route,owner,...record}=result;const next=[record,...old.filter(r=>r&&r.id!==record.id)].slice(0,50);localStorage.setItem(key,JSON.stringify(next));setHistory(next);}catch{setMsg('端末への履歴保存ができませんでした。');}},[key,result]);
+ const fields=[['歩行距離',number(result.km,3)+' km'],['経過時間',timeLabel(result.elapsed)],['歩数',finite(result.steps)?Math.floor(result.steps).toLocaleString('ja-JP'):'計測なし'],['平均速度（有効区間）',number(result.speed,1)+' km/h'],['消費エナジー',number(result.energy,2)+' E']];
+ const shareText=['MKT WORLD | WALK COMPLETE','今回の獲得: '+number(result.reward,2)+' MKW',...fields.map(([a,b])=>a+': '+b)].join('\n');
+ async function share(){try{if(navigator.share){await navigator.share({title:'MKT WORLD',text:shareText});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareText);setMsg('結果をコピーしました。');}else{setMsg('共有非対応です。下の結果テキストをコピーしてください。');}}catch(e){if(e?.name!=='AbortError')setMsg('共有できませんでした。結果テキストをコピーしてください。');}}
+ return <section className="mw-result" style={{'--wt-bg':palette[2],'--wt-panel':palette[3],'--wt-accent':palette[4],'--wt-ink':palette[5]}}><style>{EXTRA_CSS}</style><div className="mw-result-inner">
+ <h2>🏆 WALK COMPLETE</h2><p>お疲れさまでした！</p><div className="mw-result-card">今回の獲得報酬（残高増加分）<strong>{finite(result.reward)?'+'+number(result.reward,2):'—'} MKW</strong></div>
+ <div className="mw-result-grid">{fields.map(([label,value])=><div key={label} className="mw-result-card">{label}<strong>{value}</strong></div>)}</div>
+ <button type="button" disabled={!result.route.length} onClick={()=>setMap(true)}>MAP：直近のGPSルート（最大121点）</button>
+ <button type="button" onClick={()=>setHistoryOpen(v=>!v)} aria-expanded={historyOpen}>歩行履歴（この端末・最大50件）</button>
+ {historyOpen&&<div className="mw-result-card mw-result-history">{history.length?history.map(r=><article key={r.id}>{new Date(r.at).toLocaleString('ja-JP')}<br/>{number(r.km,3)} km ・ {number(r.reward,2)} MKW</article>):'履歴なし'}</div>}
+ <div className="mw-result-actions"><button type="button" onClick={share}>結果を共有</button><button type="button" onClick={onClose}>完了</button></div>
+ {msg&&<><p role="status">{msg}</p><textarea readOnly value={shareText} aria-label="共有用テキスト" rows={7}/></>}
+ </div>{map&&<WalkingMap routePoints={result.route} onClose={()=>setMap(false)}/>}</section>;
+}
