@@ -4,6 +4,13 @@ import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx'
 import { createPortal as createWalkPortal } from 'react-dom';
 import { syncWalkPosition } from './game-walk-sync.js';
 import {
+  saveWalkCheckpoint,
+  readWalkCheckpoint,
+  clearWalkCheckpoint,
+  restoreWalkCheckpoint,
+  restoredWalkSummary
+} from './game-walk-checkpoint.js';
+import {
   recoverWalk,
   isRetryableWalkError
 } from './game-walk-recovery.js';
@@ -1741,6 +1748,77 @@ const [gpsSession, setGpsSession] = useState({
   const serverWalkPausedRef = useRef(false);
   const serverWalkStartingRef = useRef(false);
 
+  const restartRecoveryRef = useRef(false);
+
+  const checkInterruptedWalk = async () => {
+    const auth = gameSessionRef.current;
+
+    if (
+      !auth?.wallet ||
+      serverWalkRef.current ||
+      serverWalkStartingRef.current ||
+      restartRecoveryRef.current
+    ) return false;
+
+    restartRecoveryRef.current = true;
+
+    try {
+      const saved = readWalkCheckpoint(auth.wallet);
+
+      if (!saved) return true;
+
+      const state = await restoreWalkCheckpoint(auth);
+
+      if (
+        gameSessionRef.current !== auth ||
+        serverWalkRef.current ||
+        !state
+      ) return false;
+
+      if (state.status === 'active') {
+        showToast(
+          '前回の歩行記録を確認しました。セッション終了後に再度お試しください。'
+        );
+        return false;
+      }
+
+      const summary = restoredWalkSummary(
+        auth.wallet,state
+      );
+
+      const cleared = clearWalkCheckpoint(
+        auth.wallet,state.sessionId
+      );
+
+      if (!cleared) return false;
+
+      setWalkResult(summary);
+
+      showToast('前回の歩行記録を復元しました。');
+
+      return false;
+
+    } catch(error) {
+      showToast(
+        '前回の記録を確認できません。通信状態を確認してください。',
+        'error'
+      );
+      return false;
+
+    } finally {
+      restartRecoveryRef.current = false;
+    }
+  };
+
+  useEffect(() => {
+    if (!gameSession || network !== 'devnet') return;
+    if (gameSessionRef.current?.wallet !== gameSession.wallet)
+      return;
+
+    void checkInterruptedWalk();
+  },[gameSession,network]);
+
+
   const [profileBusy,setProfileBusy]=useState(false);
   const [syncStatus,setSyncStatus]=useState('idle');
   const syncNowRef=useRef(null);
@@ -1874,6 +1952,9 @@ const [gpsSession, setGpsSession] = useState({
 
 const startRealGpsWalk = async () => {
     if (repairBusyRef.current) return;
+
+    if (!(await checkInterruptedWalk())) return;
+
     // Strict Gate 1: Must own & equip a verified NFT sneaker
     if (!equippedSneaker) {
       showToast('マーケットでシューズを購入して装備するまで開始できません。', 'error');
@@ -1930,6 +2011,18 @@ const startRealGpsWalk = async () => {
         confirmedMeters: 0,
         sending: false
       };
+
+      try {
+        saveWalkCheckpoint(
+          auth.wallet,walk.sessionId
+        );
+      } catch {
+        showToast(
+          '端末への歩行復元情報の保存ができません。',
+          'error'
+        );
+      }
+
 
       setPlayerStats(prev => ({
         ...prev,
@@ -2335,6 +2428,13 @@ const startRealGpsWalk = async () => {
           steps:valid(uiSteps)?uiSteps:null,
           route:gpsSession.routePoints||[]};
         setWalkResult(summary);
+
+        try {
+          clearWalkCheckpoint(
+            walk.auth.wallet,walk.sessionId
+          );
+        } catch {}
+
         serverWalkRef.current = null;
 
       } catch (error) {
