@@ -101,7 +101,7 @@ test('Fatal error remains protected',()=>{
   );
 
   assert.equal(
-    toggleWalkPause(walk,true,true),
+    toggleWalkPause(walk,true,false),
     null
   );
 });

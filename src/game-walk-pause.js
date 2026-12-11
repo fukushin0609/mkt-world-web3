@@ -4,7 +4,7 @@ export function toggleWalkPause(
   if(!walk || walk.stopping)
     return null;
 
-  if(walk.failed && !walk.recovering)
+  if(walk.failed && !walk.recovering && !offline)
     return null;
 
   const requestedPaused=!(
