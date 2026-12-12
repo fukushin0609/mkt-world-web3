@@ -3,3 +3,16 @@
 @tailwind utilities;
 html { background:#fff5f8; }
 body { margin:0; min-width:320px; }
+
+/* MKT seven-tab navigation */
+.mkt-seven-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:8px 2px calc(8px + env(safe-area-inset-bottom,0px));align-items:end;overflow:visible}
+.mkt-nav-item{min-width:0;min-height:48px;padding:4px 0!important;gap:4px!important;position:relative}
+.mkt-nav-label{font-size:clamp(8px,2.45vw,11px);white-space:nowrap;line-height:1.2}
+.mkt-nav-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:12px;background:#fff2f8;color:#aa7891}
+.mkt-nav-icon svg{width:22px;height:22px;stroke-width:1.7}
+.mkt-nav-gift .mkt-nav-icon{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#fff8fc,#f4c7df);border:2px solid white;box-shadow:0 3px 12px #ad648b44}
+.mkt-nav-gift .mkt-nav-icon svg{width:29px;height:29px;stroke:#ac678a;fill:#f8dfed}
+.mkt-nav-gift .mkt-nav-label{margin-top:auto}
+.mkt-nav-item:active .mkt-nav-icon{scale:.92}
+.mkt-missions{padding:16px;color:#49333f}.mkt-missions h2{font-size:24px;font-weight:800;color:#a9547e}.mkt-missions article{background:white;border:1px solid #f1c7dc;border-radius:20px;margin:12px 0;padding:16px}.mkt-missions progress{width:100%;accent-color:#d979a5}.mkt-missions small{color:#896b7b}
+@media(max-width:350px){.mkt-nav-label{font-size:8px}.mkt-nav-gift .mkt-nav-icon{width:42px;height:42px}}

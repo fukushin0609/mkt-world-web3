@@ -38,7 +38,7 @@ import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
-  Home, Footprints, Store, Trophy, Wallet, Bell, Settings, User,
+  Home, Footprints, Store, Trophy, Wallet, Bell, Settings, User, Gift, ClipboardCheck,
   ShieldCheck, AlertTriangle, Lock, Sparkles, Compass, Navigation,
   Zap, Award, ArrowUpRight, ArrowDownLeft, RefreshCw, CreditCard,
   CheckCircle2, XCircle, ChevronRight, ChevronLeft, Search, Filter,
@@ -3495,6 +3495,15 @@ routePoints={gpsSession.routePoints}
         {/* ------------------------------------------------------------------
             TAB 3: NFT MARKETPLACE (REAL ESCROW TRANSPARENCY & FEE SPLIT)
             ------------------------------------------------------------------ */}
+        {activeTab === 'mission' && (
+          <section className="mkt-missions" aria-label="ミッション">
+            <h2>✦ ミッション ✦</h2><p>毎日の一歩を、特別な達成に。</p>
+            {[["今日のウォーキング",playerStats.todayDistanceKm,3],["累計ウォーキング",playerStats.totalDistanceKm,100],["連続歩行記録",playerStats.streakDays,7]].map(([label,value,target],i)=>{
+              const valid=!!gameSession && Number.isFinite(value);
+              return <article key={label}><strong>{label}</strong><p>{valid?`${Number(value).toFixed(i===2?0:2)} / ${target} ${i===2?'日':'km'}`:'ゲーム認証後に表示'}</p><progress max={target} value={valid?Math.min(target,Math.max(0,value)):0}/><small>{valid&&value>=target?'目標達成！':'進捗確認用・報酬未開放'}</small></article>;
+            })}
+          </section>
+        )}
         {activeTab === 'market' && (
           <div className="space-y-5">
             {/* Marketplace Header & Smart Contract Transparency Banner */}
@@ -3914,10 +3923,12 @@ routePoints={gpsSession.routePoints}
         aria-label="Main Navigation"
         className="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-xl border-t border-[#F5B8D0]/80 shadow-[0_-8px_30px_rgba(236,120,167,0.12)]"
       >
-        <div className="max-w-4xl mx-auto px-2 py-2 grid grid-cols-5 gap-1">
+        <div className="max-w-4xl mx-auto mkt-seven-nav">
           {[
             { id: 'home', label: t.navHome, icon: Home },
             { id: 'sneakers', label: t.navSneakers, icon: Footprints },
+            { id: 'mission', label: 'ミッション', icon: ClipboardCheck },
+            { id: 'gacha', label: 'ガチャ', icon: Gift },
             { id: 'market', label: t.navMarket, icon: Store },
             { id: 'ranking', label: t.navRanking, icon: Trophy },
             { id: 'wallet', label: t.navWallet, icon: Wallet },
@@ -3927,15 +3938,17 @@ routePoints={gpsSession.routePoints}
             return (
               <button
                 key={nav.id}
-                onClick={() => setActiveTab(nav.id)}
-                className={`py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 transition ${
+                onClick={() => nav.id==='gacha' ? window.dispatchEvent(new Event('mkt:open-gacha')) : setActiveTab(nav.id)}
+                aria-current={active?'page':undefined}
+                data-mkt-nav={nav.id}
+                className={`mkt-nav-item ${nav.id==='gacha'?'mkt-nav-gift':''} py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 transition ${
                   active
                     ? 'bg-gradient-to-b from-[#F9D5E5] to-[#F5B8D0]/80 text-[#49333F] font-extrabold shadow-xs'
                     : 'text-[#49333F]/60 hover:text-[#49333F] hover:bg-[#FFF5F8]'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${active ? 'text-[#EC78A7]' : ''}`} />
-                <span className="text-[11px] leading-none">{nav.label}</span>
+                <span className="mkt-nav-icon"><Icon className={`w-5 h-5 ${active ? 'text-[#EC78A7]' : ''}`} /></span>
+                <span className="mkt-nav-label">{nav.label}</span>
               </button>
             );
           })}
