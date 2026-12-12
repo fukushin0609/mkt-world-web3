@@ -267,11 +267,6 @@ export default function PremiumGacha({
           aria-label="閉じる">×</button>
       </header>
 
-      <div className="mktpg-heading">
-        <small>✦ EXCLUSIVE COLLECTION ✦</small>
-        <h1>PREMIUM {tab==='shoe'?'SHOE':'PART'} GACHA</h1>
-        <p>特別な輝きとの出会い</p>
-      </div>
 
       <nav className="mktpg-tabs">
         <button disabled={busy}
@@ -287,6 +282,11 @@ export default function PremiumGacha({
       </nav>
 
       <div className="mktpg-feature">
+      <div className="mktpg-heading">
+        <small>MKT WORLD</small>
+        <h1>PREMIUM {tab==='shoe'?'SHOE':'PART'} GACHA</h1>
+
+      </div>
         <button disabled={busy}
           aria-label="前の商品"
           onClick={()=>setIndex((index+2)%3)}>
@@ -320,6 +320,15 @@ export default function PremiumGacha({
       </div>
 
       {error&&<p role="alert">{error}</p>}
+      <details className="mktpg-rates mktpg-reference-rates">
+        <summary>提供割合（テスト用）</summary>
+        {RATES.map(r=>
+          <div key={r.name}>
+            <span style={{color:r.color}}>{r.name}</span>
+            <span>{(r.weight/100).toFixed(1)}%</span>
+          </div>
+        )}
+      </details>
       <div className="mktpg-action-row">
         <button className="mktpg-draw" disabled={busy||(liveEnabled&&available!==true)} onClick={()=>draw(1)}>{busy?'通信中…':liveEnabled?(available?'無料ガチャ 1回':'無料枠を確認'):'1回ガチャ'}<small>{liveEnabled?'Devnet':'無料お試し'}</small></button>
         <button className="mktpg-draw mktpg-ten" disabled={busy||liveEnabled} onClick={()=>draw(10)}>10連ガチャ<small>{liveEnabled?'未開放':'無料お試し'}</small></button>
@@ -368,15 +377,7 @@ export default function PremiumGacha({
         </section>}
       </div>}
 
-<details className="mktpg-rates">
-        <summary>提供割合（テスト用）</summary>
-        {RATES.map(r=>
-          <div key={r.name}>
-            <span style={{color:r.color}}>{r.name}</span>
-            <span>{(r.weight/100).toFixed(1)}%</span>
-          </div>
-        )}
-      </details>
+
     </div>
   </section>;
 }
