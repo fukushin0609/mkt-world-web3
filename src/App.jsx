@@ -3290,11 +3290,15 @@ routePoints={gpsSession.routePoints}
 {coreNftStatus === 'error' && (
   <p>NFT sync failed: {coreNftError}</p>
 )}
-{coreNftStatus === 'verified' && ownedSneakers.map((shoe) => (
+{coreNftStatus === 'verified' && ownedSneakers.map((shoe, index) => {
+  const shoeProfile = (playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId);
+  return (
   <div key={shoe.nftId}
     className="bg-white rounded-3xl p-5 border border-pink-200 shadow-md space-y-3">
 
     <img src={shoe.image}
+      loading={index === 0 ? 'eager' : 'lazy'}
+      decoding="async"
       alt={shoe.name}
       className="w-full rounded-2xl"
     />
@@ -3303,8 +3307,8 @@ routePoints={gpsSession.routePoints}
       {shoe.name}
     </h2>
 
-    <p>{(playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId)?.rarity || shoe.rarity} / Lv.{(playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId)?.level ?? shoe.level}</p>
-    <ShoeGrowth profile={(playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId)} busy={profileBusy} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)}/>
+    <p>{shoeProfile?.rarity || shoe.rarity} / Lv.{shoeProfile?.level ?? shoe.level}</p>
+    <ShoeGrowth profile={shoeProfile} busy={profileBusy} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)}/>
 
 
 <div className="flex items-center gap-3">
@@ -3400,7 +3404,8 @@ routePoints={gpsSession.routePoints}
         ? '装備解除' : 'シューズを装備する'}
     </button>
   </div>
-))}
+  );
+})}
 
 {ownedSneakers.length === 0 ? (
               <div className="bg-white/90 rounded-3xl p-8 border border-[#F5B8D0] text-center space-y-4">
