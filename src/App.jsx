@@ -1,3 +1,4 @@
+import ShoeEquipment from "./ShoeEquipment.jsx";
 import ShoeGrowth from './ShoeGrowth.jsx';
 import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
@@ -3302,6 +3303,16 @@ routePoints={gpsSession.routePoints}
       alt={shoe.name}
       className="w-full rounded-2xl"
     />
+
+    {/* MKT_EQUIPMENT_UI */}
+    <ShoeEquipment
+      items={[]}
+      disabled={true}
+    />
+    <p className="text-[10px] text-center text-[#945677]">
+      装備機能は開発中です
+    </p>
+
 
     <h2 className="text-xl font-bold">
       {shoe.name}
