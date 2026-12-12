@@ -1,3 +1,101 @@
+const PREVIEW_ONLY = import.meta.env.VITE_MKT_PREVIEW_ONLY === '1';
+let previewWallet = 'PreviewWallet1111111111111111111111111111111';
+
+function previewGameApi(path, body = {}, token) {
+  const now = Date.now();
+
+  if (typeof body?.wallet === 'string' && body.wallet.length > 0) {
+    previewWallet = body.wallet;
+  }
+
+  if (path === '/auth/challenge') {
+    const wallet = typeof body?.wallet === 'string' && body.wallet
+      ? body.wallet
+      : previewWallet;
+
+    const nonce = 'a'.repeat(64);
+    const expires = now + 5 * 60 * 1000;
+    const message = [
+      'MKT WORLD Game Login',
+      'Network: Solana Devnet',
+      'Wallet: ' + wallet,
+      'Nonce: ' + nonce,
+      'Expires: ' + new Date(expires).toISOString(),
+      'This signature does not authorize transactions.'
+    ].join('\n');
+
+    previewWallet = wallet;
+    return { message, nonce, expires };
+  }
+
+  if (path === '/auth/login') {
+    if (typeof body?.wallet === 'string' && body.wallet) {
+      previewWallet = body.wallet;
+    }
+
+    return {
+      token: 'b'.repeat(64),
+      expires: now + 7 * 24 * 60 * 60 * 1000
+    };
+  }
+
+  if (path === '/auth/logout') {
+    return { success: true };
+  }
+
+  if (path === '/game/state') {
+    return {
+      wallet: previewWallet,
+      nftVerified: false,
+      sneakerCount: 0,
+      currentEnergy: 0,
+      maxEnergy: 0,
+      todayMeters: 0,
+      totalMeters: 0,
+      streakDays: 0,
+      level: 1,
+      exp: 0,
+      shoes: [],
+      todayMKW: 0,
+      dailyLimitMKW: 0,
+      mkwBalance: 0,
+      testRewardsEnabled: false,
+      rewardsEnabled: false
+    };
+  }
+
+  if (path === '/walk/start') {
+    return { error: 'PREVIEW_ONLY' };
+  }
+
+  if (path === '/walk/sample') {
+    return { error: 'PREVIEW_ONLY' };
+  }
+
+  if (path === '/walk/finish') {
+    return { error: 'PREVIEW_ONLY' };
+  }
+
+  if (path === '/walk/recovery') {
+    return {
+      canResume: false,
+      sessionId: null,
+      shoeAssetId: null,
+      lastSequence: 0
+    };
+  }
+
+  if (path === '/shoe/repair') {
+    return { success: false, error: 'PREVIEW_ONLY' };
+  }
+
+  if (path === '/shoe/profile') {
+    return { success: false, error: 'PREVIEW_ONLY' };
+  }
+
+  throw Error('Preview API path not supported: ' + path);
+}
+
 function gameServerUrl(value) {
   const url = new URL(value);
 
@@ -18,6 +116,9 @@ function gameServerUrl(value) {
 }
 
 export async function gameApi(url, path, body = {}, token) {
+  if (PREVIEW_ONLY) {
+    return previewGameApi(path, body, token);
+  }
   const allowed = [
     '/gacha/status',
     '/gacha/draw',
