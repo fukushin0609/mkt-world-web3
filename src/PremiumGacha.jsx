@@ -1,3 +1,4 @@
+import GachaItemStats from './GachaItemStats.jsx';
 import {gameApi} from './game-api.js';
 import {createPremiumClient} from './premium-gacha-client.mjs';
 import React,{useState,useRef,useEffect} from 'react';
@@ -166,7 +167,7 @@ export default function PremiumGacha({
       if(!mounted.current||
          revision.current!==current)return;
 
-      setResult(rarity);
+      setResult({...rarity,item:reward});
       setAvailable(false);
 
       await refresh();
@@ -309,6 +310,10 @@ export default function PremiumGacha({
         </span>
       </div>}
 
+      {liveEnabled&&result?.item&&
+        <GachaItemStats item={result.item}/>
+      }
+
       {error&&<p role="alert">{error}</p>}
 
       <button className="mktpg-draw"
@@ -349,21 +354,14 @@ export default function PremiumGacha({
           {inventory.length===0&&
             <p>表示できるアイテムはありません</p>}
 
-          {inventory.map(item=>
-            <div key={item.id}>
-              <span>
-                {item.kind==='shoe'?'👟 シューズ':'💎 パーツ'}
-              </span>
-
-              <strong style={{
-                color:RATES.find(
-                  r=>r.name===item.rarity
-                )?.color
-              }}>
-                {item.rarity}
-              </strong>
-            </div>
-          )}
+          <section className="mktpg-collection">
+            {inventory.map(item=>
+              <GachaItemStats
+                key={item.id}
+                item={item}
+              />
+            )}
+          </section>
 
           <small>
             最新50件・テスト報酬

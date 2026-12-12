@@ -245,3 +245,121 @@
 @media(prefers-reduced-motion:reduce){
   .mktpg-overlay *{animation:none!important}
 }
+
+/* Premium item performance cards */
+
+.mktpg-statcard{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  margin:12px 0;
+  padding:16px;
+  border:1px solid var(--item-color);
+  border-radius:18px;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      #ffffff12,
+      transparent 65%
+    ),
+    linear-gradient(
+      145deg,#342638,#221a2d
+    );
+  box-shadow:0 4px 16px #0002;
+}
+
+.mktpg-statcard.legendary{
+  border:2px solid #ffe29a;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      #b9974055,
+      transparent 65%
+    ),
+    linear-gradient(
+      145deg,#493348,#2c2034
+    );
+  box-shadow:
+    inset 0 0 20px #e9c56c18,
+    0 0 16px #e9c56c22;
+}
+
+.mktpg-statheader{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+  color:#e8d9e3;
+}
+
+.mktpg-statheader strong{
+  color:var(--item-color);
+  background:#ffffff0d;
+  padding:4px 9px;
+  border-radius:20px;
+}
+
+.mktpg-statcard h3{
+  margin:10px 0 15px;
+  color:var(--item-color);
+  font-family:Georgia,serif;
+  font-size:19px;
+  letter-spacing:1px;
+}
+
+.mktpg-statcard.legendary h3{
+  text-shadow:0 0 15px #ffd76a55;
+}
+
+.mktpg-statline{
+  margin:12px 0;
+}
+
+.mktpg-statlabel{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:6px;
+  font-size:12px;
+  color:#e8d9e3;
+}
+
+.mktpg-statlabel strong{
+  color:var(--item-color);
+  font-size:14px;
+}
+
+.mktpg-statbar{
+  height:6px;
+  padding:0;
+  overflow:hidden;
+  border-radius:20px;
+  background:#ffffff15;
+}
+
+.mktpg-statbar span{
+  display:block;
+  height:100%;
+  border-radius:20px;
+  background:var(--item-color);
+}
+
+.mktpg-statcard footer{
+  margin-top:14px;
+  font-size:10px;
+  color:#bdabbc;
+  text-align:center;
+}
+
+.mktpg-collection{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:8px;
+}
+
+@media(min-width:480px){
+  .mktpg-collection{
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
+  }
+}
