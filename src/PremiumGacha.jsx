@@ -1,3 +1,4 @@
+import MktApprovedShowcase from './MktApprovedShowcase.jsx';
 import GachaItemStats from './GachaItemStats.jsx';
 import {gameApi} from './game-api.js';
 import {createPremiumClient} from './premium-gacha-client.mjs';
@@ -281,6 +282,7 @@ export default function PremiumGacha({
         </button>
       </nav>
 
+      {tab==='shoe' ? <MktApprovedShowcase index={index} setIndex={setIndex} busy={busy}/> : (
       <div className="mktpg-feature">
       <div className="mktpg-heading">
         <small>MKT WORLD</small>
@@ -318,6 +320,7 @@ export default function PremiumGacha({
           ›
         </button>
       </div>
+      )}
 
       {error&&<p role="alert">{error}</p>}
       <details className="mktpg-rates mktpg-reference-rates">
