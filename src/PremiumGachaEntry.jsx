@@ -1,3 +1,4 @@
+import {PremiumGachaConnection} from './premium-gacha-connection.js';
 import React,{useState,lazy,Suspense} from 'react';
 import App from './App.jsx';
 
@@ -5,9 +6,15 @@ const PremiumGacha=lazy(()=>import('./PremiumGacha.jsx'));
 
 export default function PremiumGachaEntry(props){
   const [open,setOpen]=useState(false);
+  const [connection,setConnection]=useState(null);
+
+  const liveEnabled=
+    import.meta.env.VITE_MKT_PREMIUM_GACHA_ENABLED==='1';
 
   return <>
-    <App {...props}/>
+    <PremiumGachaConnection.Provider value={setConnection}>
+      <App {...props}/>
+    </PremiumGachaConnection.Provider>
 
     {!open&&<button
       type="button"
@@ -37,7 +44,12 @@ export default function PremiumGachaEntry(props){
         読み込み中… ×
       </button>
     }>
-      <PremiumGacha onClose={()=>setOpen(false)}/>
+      <PremiumGacha
+        key={connection ? 'connected':'disconnected'}
+        liveEnabled={liveEnabled}
+        connection={connection}
+        onClose={()=>setOpen(false)}
+      />
     </Suspense>}
   </>;
 }

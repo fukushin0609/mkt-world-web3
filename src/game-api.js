@@ -19,6 +19,10 @@ function gameServerUrl(value) {
 
 export async function gameApi(url, path, body = {}, token) {
   const allowed = [
+    '/gacha/status',
+    '/gacha/draw',
+    '/gacha/inventory',
+    '/gacha/ownership',
     '/auth/challenge',
     '/auth/login',
     '/auth/logout',

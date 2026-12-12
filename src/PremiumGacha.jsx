@@ -1,3 +1,5 @@
+import {gameApi} from './game-api.js';
+import {createPremiumClient} from './premium-gacha-client.mjs';
 import React,{useState,useRef,useEffect} from 'react';
 import {RATES,previewDraw} from './premium-gacha.mjs';
 import './premium-gacha.css';
@@ -44,13 +46,149 @@ function Shoe({item}){
   </svg>;
 }
 
-export default function PremiumGacha({onClose}){
+export default function PremiumGacha({
+      onClose,
+      connection,
+      liveEnabled=false
+    }){
   const [tab,setTab]=useState('shoe');
   const [index,setIndex]=useState(0);
   const [busy,setBusy]=useState(false);
   const [result,setResult]=useState(null);
   const [error,setError]=useState('');
   const timer=useRef(null);
+  const mounted=useRef(true);
+  const activeConnection=useRef(connection);
+  activeConnection.current=connection;
+
+  const [available,setAvailable]=useState(null);
+  const [inventory,setInventory]=useState([]);
+  const [showInventory,setShowInventory]=useState(false);
+
+  const liveBusy=useRef(false);
+  const revision=useRef(0);
+
+  function client(){
+    const current=activeConnection.current;
+
+    return createPremiumClient({
+      api:gameApi,
+      getAuth:()=>(
+        activeConnection.current===current
+          ? current?.getAuth()
+          : null
+      )
+    });
+  }
+
+  async function refresh(){
+    const current=revision.current;
+
+    try{
+      const c=client();
+
+      const [status,items]=await Promise.all([
+        c.status(),
+        c.inventory()
+      ]);
+
+      if(!mounted.current||
+         revision.current!==current)return;
+
+      setAvailable(status.freeAvailable===true);
+      setInventory(Array.isArray(items)?items:[]);
+      setError('');
+    }catch(e){
+      if(!mounted.current||
+         revision.current!==current)return;
+
+      setAvailable(null);
+      setInventory([]);
+      setError(e.status===401
+        ? 'ゲームに再ログインしてください'
+        : 'ガチャサーバーに接続できません');
+    }
+  }
+
+  useEffect(()=>{
+    mounted.current=true;
+
+    return ()=>{
+      mounted.current=false;
+      revision.current++;
+    };
+  },[]);
+
+  useEffect(()=>{
+    revision.current++;
+    setAvailable(null);
+    setInventory([]);
+    setResult(null);
+    setError('');
+
+    if(liveEnabled&&connection){
+      void refresh();
+    }
+  },[liveEnabled,connection]);
+
+  async function drawLive(){
+    if(liveBusy.current||
+       available!==true||
+       !connection)return;
+
+    liveBusy.current=true;
+    const current=revision.current;
+
+    setBusy(true);
+    setResult(null);
+    setError('');
+
+    try{
+      const data=await client().draw(tab);
+
+      if(!mounted.current||
+         revision.current!==current)return;
+
+      const reward=data.reward;
+
+      const rarity=RATES.find(
+        r=>r.name===reward?.rarity
+      );
+
+      if(!rarity){
+        throw Error('INVALID_REWARD');
+      }
+
+      await new Promise(resolve=>
+        setTimeout(resolve,1000)
+      );
+
+      if(!mounted.current||
+         revision.current!==current)return;
+
+      setResult(rarity);
+      setAvailable(false);
+
+      await refresh();
+
+    }catch(e){
+      if(!mounted.current||
+         revision.current!==current)return;
+
+      setError(e.status===409
+        ? '本日の無料ガチャは使用済みです'
+        : '抽選結果を確認できません。再読み込みしてください');
+
+      setAvailable(null);
+
+    }finally{
+      liveBusy.current=false;
+
+      if(mounted.current){
+        setBusy(false);
+      }
+    }
+  }
 
   useEffect(()=>()=>clearTimeout(timer.current),[]);
 
@@ -66,6 +204,10 @@ export default function PremiumGacha({onClose}){
   }
 
   function draw(){
+    if(liveEnabled){
+      void drawLive();
+      return;
+    }
     if(timer.current!==null||busy)return;
     setBusy(true);
     setError('');
@@ -160,7 +302,7 @@ export default function PremiumGacha({onClose}){
       {result&&<div className="mktpg-result"
         role="status"
         style={{'--rarity':result.color}}>
-        <small>✦ PREVIEW RESULT ✦</small>
+        <small>{liveEnabled?'✦ GACHA RESULT ✦':'✦ PREVIEW RESULT ✦'}</small>
         <strong>{result.name}</strong>
         <span>
           {tab==='shoe'?'シューズ':'パーツ'}抽選演出
@@ -170,15 +312,66 @@ export default function PremiumGacha({onClose}){
       {error&&<p role="alert">{error}</p>}
 
       <button className="mktpg-draw"
-        disabled={busy} onClick={draw}>
-        {busy?'抽選演出中…':'✦ 無料で演出を試す ✦'}
+        disabled={busy||(
+          liveEnabled&&available!==true
+        )} onClick={draw}>
+        {busy?'抽選演出中…':
+        !liveEnabled?'✦ 無料で演出を試す ✦':
+        !connection?'ログインが必要です':
+        available===null?'接続状態を確認してください':
+        available?'✦ 無料ガチャを引く ✦':
+        '本日の無料ガチャ使用済み'}
       </button>
 
       <p className="mktpg-notice">
-        開発プレビュー・資産消費なし・報酬付与なし
+        {liveEnabled
+        ? 'Devnetテスト報酬・毎日0時リセット・無料枠共通'
+        : '開発プレビュー・資産消費なし・報酬付与なし'}
       </p>
 
-      <details className="mktpg-rates">
+
+      {liveEnabled&&<div className="mktpg-rates">
+
+        <button
+          disabled={busy||!connection}
+          onClick={()=>void refresh()}>
+          状態を再読み込み
+        </button>
+
+        <button
+          onClick={()=>setShowInventory(v=>!v)}>
+          獲得アイテム一覧
+        </button>
+
+        {showInventory&&<section>
+          <h3>MY COLLECTION</h3>
+
+          {inventory.length===0&&
+            <p>表示できるアイテムはありません</p>}
+
+          {inventory.map(item=>
+            <div key={item.id}>
+              <span>
+                {item.kind==='shoe'?'👟 シューズ':'💎 パーツ'}
+              </span>
+
+              <strong style={{
+                color:RATES.find(
+                  r=>r.name===item.rarity
+                )?.color
+              }}>
+                {item.rarity}
+              </strong>
+            </div>
+          )}
+
+          <small>
+            最新50件・テスト報酬
+          </small>
+        </section>}
+      </div>}
+
+<details className="mktpg-rates">
         <summary>テスト用排出確率</summary>
         {RATES.map(r=>
           <div key={r.name}>

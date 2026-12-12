@@ -1,3 +1,5 @@
+import {useContext as usePremiumContext} from 'react';
+import {PremiumGachaConnection} from './premium-gacha-connection.js';
 import ShoeEquipment from "./ShoeEquipment.jsx";
 import ShoeGrowth from './ShoeGrowth.jsx';
 import { smoothDisplaySpeed } from './game-speed-smoothing.js';
@@ -1277,6 +1279,25 @@ export default function App() {
 
     const [gameConnectionStatus, setGameConnectionStatus] = useState('disconnected');
     const gameSessionRef = useRef(null);
+
+    const publishPremiumConnection =
+      usePremiumContext(PremiumGachaConnection);
+
+    useEffect(()=>{
+      if(!publishPremiumConnection)return;
+
+      publishPremiumConnection(
+        gameSession
+          ? {getAuth:()=>gameSessionRef.current}
+          : null
+      );
+
+      return ()=>{
+        publishPremiumConnection(null);
+      };
+    },[gameSession,publishPremiumConnection]);
+
+
     const gameLoginAttempt = useRef(0);
     const walletConnectingRef = useRef(false);
     const autoRestoreAttempt = useRef(false);
