@@ -252,7 +252,42 @@ const cancelHold=()=>{holdRef.current=null;cancelAnimationFrame(frameRef.current
 useEffect(()=>{const cancel=()=>cancelHold();const visibility=()=>{if(document.hidden)cancel();};window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',visibility);return()=>{window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',visibility);holdRef.current=null;cancelAnimationFrame(frameRef.current);};},[]);
 useEffect(()=>{if(busy||!onFinish||mapOpen)cancelHold();},[busy,onFinish==null,mapOpen]);
 const [clockNow,setClockNow]=useState(Date.now);
-useEffect(()=>{const id=setInterval(()=>setClockNow(Date.now()),1000);return ()=>clearInterval(id);},[]);
+useEffect(() => {
+    let timer = null;
+
+    const stopClock = () => {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    const syncClock = () => {
+      stopClock();
+
+      if (document.hidden) return;
+
+      setClockNow(Date.now());
+
+      timer = setInterval(() => {
+        setClockNow(Date.now());
+      }, 1000);
+    };
+
+    document.addEventListener(
+      'visibilitychange', syncClock
+    );
+
+    syncClock();
+
+    return () => {
+      stopClock();
+
+      document.removeEventListener(
+        'visibilitychange', syncClock
+      );
+    };
+  }, []);
 const fresh=finite(gpsSignalAt)&&clockNow-gpsSignalAt<15000&&finite(gpsAccuracy);
 const gpsColor=!fresh||gpsAccuracy>30?'#d45b67':gpsAccuracy>15?'#d0a13f':'#45ac82';
 const gpsLabel=!fresh?'測位待機':gpsAccuracy>30?'弱い':gpsAccuracy>15?'普通':'良好';
