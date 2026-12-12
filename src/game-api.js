@@ -148,7 +148,7 @@ export async function gameApi(url, path, body = {}, token) {
 
   const response = await fetch(
     (
-      (globalThis.location?.origin === 'https://fictional-space-pancake-r4w4wp5j7j43xvgv-4173.app.github.dev' || globalThis.location?.origin === 'https://fictional-space-pancake-r4w4wp5j7j43xvgv-4174.app.github.dev')
+      (globalThis.location?.origin === 'https://8083-cs-e772ebf0-4b41-4867-89d2-ae3dc3e86d80.cs-asia-east1-vger.cloudshell.dev' || globalThis.location?.origin === 'https://fictional-space-pancake-r4w4wp5j7j43xvgv-4173.app.github.dev' || globalThis.location?.origin === 'https://fictional-space-pancake-r4w4wp5j7j43xvgv-4174.app.github.dev')
         ? '/game-api'
         : gameServerUrl(url)
     ) + path,

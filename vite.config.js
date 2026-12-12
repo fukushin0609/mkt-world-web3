@@ -6,8 +6,8 @@ export default defineConfig({
   preview: {
     proxy: {
       '^/game-api/(health|auth/challenge|auth/login|auth/logout|game/state|walk/start|walk/sample|walk/finish|shoe/repair)$': {
-        target: 'http://127.0.0.1:8788',
-        changeOrigin: false,
+        target: process.env.MKT_CLOUD_PREVIEW === '1' ? 'https://mkt-world-spending-server.onrender.com' : 'http://127.0.0.1:8788',
+        changeOrigin: true,
         rewrite: path => path.replace(/^\/game-api/, '')
       }
     }
