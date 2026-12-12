@@ -1,0 +1,106 @@
+.mkt-equipment {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  padding:10px;
+  color:#945677;
+  background:linear-gradient(
+    135deg,#fff,#fff0f6
+  );
+  border:1px solid #f1cddd;
+  border-radius:16px;
+}
+
+.mkt-equipment-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+.mkt-equipment-slots {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+}
+
+.mkt-equipment-slot {
+  min-width:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  background:none;
+  border:0;
+  color:#945677;
+  cursor:pointer;
+  font:inherit;
+}
+
+.mkt-equipment-slot:disabled {
+  opacity:1;
+  cursor:default;
+}
+
+.mkt-equipment-slot:focus-visible {
+  outline:2px solid #945677;
+  border-radius:12px;
+}
+
+.mkt-equipment-icon {
+  position:relative;
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  width:100%;
+  max-width:76px;
+  aspect-ratio:1;
+  border:2px solid var(--part-color);
+  border-radius:13px;
+  color:var(--part-color);
+  background:#fff8fc;
+  background:color-mix(
+    in srgb,
+    var(--part-color) 16%,
+    white
+  );
+}
+
+.mkt-equipment-rank {
+  position:absolute;
+  top:3px;
+  right:5px;
+  font-size:11px;
+  font-weight:900;
+}
+
+.mkt-equipment-name {
+  font-size:clamp(9px,2.7vw,12px);
+  font-weight:700;
+  overflow-wrap:anywhere;
+  text-align:center;
+}
+
+.mkt-equipment-slot small {
+  color:#398763;
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.mkt-equipment-bonus {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:8px;
+  padding:6px 8px;
+  border-radius:9px;
+  background:#fbe0ed;
+  font-size:11px;
+}
+
+.mkt-equipment-bonus strong {
+  color:#398763;
+  font-size:13px;
+}
