@@ -81,6 +81,10 @@ function useHappyReward(sessionId, earnedMkw, soundEnabled, paused, distanceRef,
     active.current=!paused;
     if(paused){current.current=latest.current;setShown(current.current);batchSoundPlayed.current=false;return;}
     const timer=setInterval(()=>{
+      if (document.hidden) {
+        anim.current?.cancel();
+        return;
+      }
       const available=latest.current-current.current;
       if(available<=0){if(available<0){current.current=latest.current;setShown(current.current);}batchSoundPlayed.current=false;return;}
       current.current+=Math.min(available,stepRef.current);setShown(current.current);
