@@ -3,7 +3,31 @@ import {
   playRewardSound
 } from './game-reward-sound.js';
 
-import WalkingMap from './WalkingMap.jsx';
+import {
+  lazy as lazyMap,
+  Suspense as MapSuspense
+} from 'react';
+
+const LazyWalkingMap = lazyMap(
+  () => import('./WalkingMap.jsx')
+);
+
+function WalkingMap(props) {
+  return (
+    <MapSuspense fallback={
+      <div role="status"
+        style={{
+          padding:16,
+          textAlign:'center'
+        }}>
+        地図を読み込み中…
+      </div>
+    }>
+      <LazyWalkingMap {...props}/>
+    </MapSuspense>
+  );
+}
+
 import { usePedometer } from './game-pedometer.js';
 import React, { useEffect, useRef, useState } from 'react';
 
