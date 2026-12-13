@@ -3507,21 +3507,17 @@ routePoints={gpsSession.routePoints}
         {activeTab === 'market' && (
           <div className="space-y-5">
             <section className="mkt-market-menu" aria-label="マーケットメニュー">
-              <button type="button" aria-current="page" onClick={()=>document.getElementById('mkt-shoe-market')?.scrollIntoView({block:'start'})}>
-                <Footprints aria-hidden="true"/><strong>シューズ売買</strong><small>展示・売買準備中</small>
-              </button>
               <button type="button" disabled><span aria-hidden="true">◇</span><strong>パーツ売買</strong><small>準備中</small></button>
               <button type="button" onClick={()=>window.dispatchEvent(new Event('mkt:open-gacha'))}>
                 <Gift aria-hidden="true"/><strong>パーツガチャ</strong><small>ガチャを開く</small>
               </button>
             </section>
-            <div id="mkt-shoe-market" style={{scrollMarginTop:100}}/>
 
             {/* Marketplace Header & Smart Contract Transparency Banner */}
             <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-extrabold text-[#49333F]">MKT WORLD NFTマーケットプレイス</h2>
+                  <h2 className="text-lg font-extrabold text-[#49333F]">NFTシューズマーケット</h2>
                   <p className="text-xs text-[#49333F]/70">
                     開発中・Genesis展示専用（売買・エスクロー決済は未開放）
                   </p>

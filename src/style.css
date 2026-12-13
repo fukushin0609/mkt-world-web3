@@ -18,10 +18,12 @@ body { margin:0; min-width:320px; }
 @media(max-width:350px){.mkt-nav-label{font-size:8px}.mkt-nav-gift .mkt-nav-icon{width:42px;height:42px}}
 
 /* Compact market entry: existing gacha overlay remains unchanged. */
-.mkt-market-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px;background:#fff;border:1px solid #f5b8d0;border-radius:22px;color:#49333f}
-.mkt-market-menu button{min-width:0;min-height:85px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 2px;background:#fff5f8;border:1px solid #f5b8d0;border-radius:15px;font-size:clamp(10px,3vw,14px)}
+.mkt-market-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px;background:#fff;border:1px solid #f5b8d0;border-radius:22px;color:#49333f}
+.mkt-market-menu button{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 2px;background:#fff5f8;border:1px solid #f5b8d0;border-radius:15px;font-size:clamp(10px,3vw,14px)}
 .mkt-market-menu button svg,.mkt-market-menu button>span{width:22px;height:22px;color:#bc5989;font-size:22px;line-height:22px}
 .mkt-market-menu button small{font-size:10px;color:#765566}
 .mkt-market-menu button:disabled{opacity:.65;cursor:not-allowed}
 .mkt-market-menu button:focus-visible{outline:2px solid #a9547e;outline-offset:2px}
 .mkt-six-nav .mkt-nav-label{font-size:clamp(9px,2.7vw,12px)}
+
+.mkt-market-menu button{gap:3px;padding:5px 4px}
