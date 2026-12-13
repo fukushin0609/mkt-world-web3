@@ -4,6 +4,7 @@ import ShoeEquipment from "./ShoeEquipment.jsx";
 import ShoeGrowth from './ShoeGrowth.jsx';
 import {RoyalStage, RoyalHeading, RoyalStatus, RoyalPodium} from './RoyalLayout.jsx';
 import './royal-layout.css';
+import ReferenceSeven from './ReferenceSeven.jsx';
 import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
@@ -1126,7 +1127,9 @@ export default function App() {
   // Language & Navigation State
   const [lang, setLang] = useState('ja');
   const t = TRANSLATIONS[lang] || TRANSLATIONS.ja;
-  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'sneakers' | 'market' | 'ranking' | 'wallet'
+  const [activeTab, setActiveTab] = useState('home');
+  const [referenceOpen,setReferenceOpen]=useState(true);
+  const [referencePage,setReferencePage]=useState('home'); // 'home' | 'sneakers' | 'market' | 'ranking' | 'wallet'
 
   // Network & Solana RPC Configuration
   const [network, setNetwork] = useState('devnet');
@@ -2617,6 +2620,8 @@ const startRealGpsWalk = async () => {
 
   return (
     <div className="mkt-royal min-h-screen bg-[#FFF5F8] text-[#49333F] font-sans antialiased selection:bg-[#F5B8D0] selection:text-[#49333F] pb-24">
+      {referenceOpen && !gpsSession.active && <ReferenceSeven page={referencePage} onPage={setReferencePage} onLive={id=>{setReferenceOpen(false); if(id==='gacha'){window.dispatchEvent(new Event('mkt:open-gacha'));}else{setActiveTab(id);}}}/>}
+      {!referenceOpen && !gpsSession.active && <div className="relative z-10"><button className="mkt-reference-launch" type="button" onClick={()=>{setReferencePage(activeTab);setReferenceOpen(true);}}>新UIデザイン確認</button></div>}
       {/* Subtle Ambient Background Gradient */}
       <div
         className="fixed inset-0 pointer-events-none z-0 opacity-70"
