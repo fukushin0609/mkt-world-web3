@@ -27,3 +27,19 @@ body { margin:0; min-width:320px; }
 .mkt-six-nav .mkt-nav-label{font-size:clamp(9px,2.7vw,12px)}
 
 .mkt-market-menu button{gap:3px;padding:5px 4px}
+
+/* MKT 2.5D compact marketplace */
+.mkt25-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.mkt25-market-card{min-width:0;padding:10px!important;border-radius:20px!important;box-shadow:0 4px 14px #71455b12!important}
+.mkt25-market-card>div{min-width:0}
+.mkt25-market-card>div:first-child>div:first-child{flex-wrap:wrap;gap:2px!important}
+.mkt25-market-card>div:first-child>div:first-child>span{font-size:9px!important;max-width:100%;overflow-wrap:anywhere}
+.mkt25-market-art{padding:5px!important;min-height:86px;aspect-ratio:1.48;overflow:hidden}
+.mkt25-market-title{flex-direction:column;align-items:flex-start!important;gap:4px}
+.mkt25-market-title h3{font-size:12px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.mkt25-market-card .grid-cols-3{gap:3px}
+.mkt25-market-card .grid-cols-3>div{padding:4px 3px;gap:2px;font-size:9px}
+.mkt25-market-buy{flex-direction:column;align-items:stretch!important;margin-top:10px!important;padding-top:8px!important}
+.mkt25-market-buy button{width:100%;padding:9px 4px;min-height:38px}
+@media(max-width:339px){.mkt25-market-grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:850px){.mkt25-market-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.mkt25-market-card{padding:16px!important}.mkt25-market-title h3{font-size:14px}}
