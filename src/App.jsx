@@ -1,3 +1,4 @@
+import ApprovedMarket from "./ApprovedMarket.jsx";
 import {useContext as usePremiumContext} from 'react';
 import {PremiumGachaConnection} from './premium-gacha-connection.js';
 import ShoeEquipment from "./ShoeEquipment.jsx";
@@ -3317,13 +3318,8 @@ routePoints={gpsSession.routePoints}
           </section>
         )}
         {activeTab === 'market' && (
+          <ApprovedMarket>
           <div className="space-y-5">
-            <section className="mkt-market-menu" aria-label="マーケットメニュー">
-              <button type="button" disabled><span aria-hidden="true">◇</span><strong>パーツ売買</strong><small>準備中</small></button>
-              <button type="button" onClick={()=>window.dispatchEvent(new Event('mkt:open-gacha'))}>
-                <Gift aria-hidden="true"/><strong>パーツガチャ</strong><small>ガチャを開く</small>
-              </button>
-            </section>
 
             {/* Marketplace Header & Smart Contract Transparency Banner */}
             <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] space-y-3">
@@ -3468,6 +3464,7 @@ routePoints={gpsSession.routePoints}
               })}
             </div>
           </div>
+          </ApprovedMarket>
         )}
 
         {/* ------------------------------------------------------------------
