@@ -3506,6 +3506,17 @@ routePoints={gpsSession.routePoints}
         )}
         {activeTab === 'market' && (
           <div className="space-y-5">
+            <section className="mkt-market-menu" aria-label="マーケットメニュー">
+              <button type="button" aria-current="page" onClick={()=>document.getElementById('mkt-shoe-market')?.scrollIntoView({block:'start'})}>
+                <Footprints aria-hidden="true"/><strong>シューズ売買</strong><small>展示・売買準備中</small>
+              </button>
+              <button type="button" disabled><span aria-hidden="true">◇</span><strong>パーツ売買</strong><small>準備中</small></button>
+              <button type="button" onClick={()=>window.dispatchEvent(new Event('mkt:open-gacha'))}>
+                <Gift aria-hidden="true"/><strong>パーツガチャ</strong><small>ガチャを開く</small>
+              </button>
+            </section>
+            <div id="mkt-shoe-market" style={{scrollMarginTop:100}}/>
+
             {/* Marketplace Header & Smart Contract Transparency Banner */}
             <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3923,12 +3934,11 @@ routePoints={gpsSession.routePoints}
         aria-label="Main Navigation"
         className="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-xl border-t border-[#F5B8D0]/80 shadow-[0_-8px_30px_rgba(236,120,167,0.12)]"
       >
-        <div className="max-w-4xl mx-auto mkt-seven-nav">
+        <div className="max-w-4xl mx-auto mkt-six-nav">
           {[
             { id: 'home', label: t.navHome, icon: Home },
             { id: 'sneakers', label: t.navSneakers, icon: Footprints },
             { id: 'mission', label: 'ミッション', icon: ClipboardCheck },
-            { id: 'gacha', label: 'ガチャ', icon: Gift },
             { id: 'market', label: t.navMarket, icon: Store },
             { id: 'ranking', label: t.navRanking, icon: Trophy },
             { id: 'wallet', label: t.navWallet, icon: Wallet },
@@ -3938,10 +3948,10 @@ routePoints={gpsSession.routePoints}
             return (
               <button
                 key={nav.id}
-                onClick={() => nav.id==='gacha' ? window.dispatchEvent(new Event('mkt:open-gacha')) : setActiveTab(nav.id)}
+                onClick={() => setActiveTab(nav.id)}
                 aria-current={active?'page':undefined}
                 data-mkt-nav={nav.id}
-                className={`mkt-nav-item ${nav.id==='gacha'?'mkt-nav-gift':''} py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 transition ${
+                className={`mkt-nav-item py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 transition ${
                   active
                     ? 'bg-gradient-to-b from-[#F9D5E5] to-[#F5B8D0]/80 text-[#49333F] font-extrabold shadow-xs'
                     : 'text-[#49333F]/60 hover:text-[#49333F] hover:bg-[#FFF5F8]'
