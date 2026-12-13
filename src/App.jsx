@@ -470,73 +470,6 @@ function generateSneakerSpec(rawDesignId) {
  * crystal gemstones, satin ribbons, angel wings, and crown embellishments.
  */
 const SneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
-  // MKT 2.5D BASE SHOE v1 — visual preview only, no equipment or token changes.
-  const t = spec.traits || {};
-  const id = Number(spec.designId) || 1;
-  const rank = ['COMMON','UNCOMMON','RARE','SUPER RARE','LEGENDARY'].indexOf(spec.rarity);
-  const gold = rank === 4;
-  const premium = rank >= 3;
-  const uid = 'mkt25-' + React.useId().replace(/[^a-zA-Z0-9_-]/g,'');
-  const themes = [
-    ['#fff7fa','#e78ab2','#b74d7c','#fff','#57384b'],
-    ['#f4f8ff','#81b7e5','#365f9a','#f8fbff','#304564'],
-    ['#e9f6f1','#84b9a9','#42796f','#f9fffc','#365650'],
-    ['#555c6b','#303747','#74cee0','#edf0f6','#242838'],
-    ['#eee7fc','#a291db','#6951ad','#faf8ff','#4d416e'],
-    ['#454551','#32313d','#e37265','#f6f2ef','#302d39'],
-    ['#fff6e5','#d9bd81','#9c7438','#fffdf7','#665139'],
-    ['#f1f2f6','#9da7b8','#667386','#fff','#3e4653'],
-  ];
-  const [main,side,accent,sole,ink] = themes[Math.floor(id/2 + id/101 + (t.finishIdx||0)*3) % themes.length];
-  const trim = gold ? '#b98a29' : accent;
-  const h = [76,60,43,78][t.silhouetteIdx ?? 0] ?? 76;
-  const toe = [127,119,124,115][t.toeIdx ?? 0] ?? 124;
-  const bottom = [170,179,173,174,168][t.soleIdx ?? 0] ?? 172;
-  const upper = `M35 146 Q29 114 43 ${h+8} Q49 ${h-1} 59 ${h+5} Q79 ${h+25} 105 ${h+11} L119 ${h-5} Q129 ${h-12} 139 ${h+4} Q167 ${h+42} 204 ${toe-5} Q246 ${toe-8} 252 137 Q255 144 251 151 L40 151 Z`;
-  const metal = `url(#${uid}-metal)`;
-  const part = `url(#${uid}-panel)`;
-  return <svg width={size} height={size*0.68} viewBox="0 0 280 190" fill="none" xmlns="http://www.w3.org/2000/svg" className={`select-none ${className}`} style={{maxWidth:'100%',height:'auto',display:'block'}} role="img" aria-label={`${spec.name || 'MKTシューズ'} (${spec.formattedId || id})`} data-mkt-base-shoe="2.5d">
-    <defs>
-      <linearGradient id={`${uid}-upper`} x1="0" y1="0" x2="0" y2="1"><stop stopColor={main}/><stop offset=".52" stopColor={main}/><stop offset="1" stopColor={side}/></linearGradient>
-      <linearGradient id={`${uid}-panel`} x1="0" y1="0" x2=".8" y2="1"><stop stopColor={side}/><stop offset="1" stopColor={accent}/></linearGradient>
-      <linearGradient id={`${uid}-sole`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff"/><stop offset=".55" stopColor={sole}/><stop offset="1" stopColor="#c5bcc8"/></linearGradient>
-      <linearGradient id={`${uid}-metal`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff4c2"/><stop offset=".36" stopColor="#e7bd58"/><stop offset=".68" stopColor="#a77722"/><stop offset="1" stopColor="#f7df92"/></linearGradient>
-      <clipPath id={`${uid}-clip`}><path d={upper}/></clipPath>
-    </defs>
-    <ellipse cx="143" cy={bottom+5} rx="113" ry="6" fill={ink} opacity=".12"/>
-    <path d={`M38 143 Q27 148 31 160 L36 ${bottom-4} Q41 ${bottom+1} 54 ${bottom} L237 ${bottom} Q255 ${bottom} 258 ${bottom-10} L258 150 Q256 145 248 145Z`} fill={`url(#${uid}-sole)`} stroke={ink} strokeOpacity=".46" strokeWidth="1.5"/>
-    <path d={upper} fill={`url(#${uid}-upper)`} stroke={ink} strokeOpacity=".65" strokeWidth="1.7" strokeLinejoin="round"/>
-    <g clipPath={`url(#${uid}-clip)`}>
-      <path d={`M43 ${h+5} Q72 ${h+19} 81 105 L74 151 H32Z`} fill={gold ? metal : part} stroke={ink} strokeOpacity=".3" strokeWidth="1.2"/>
-      <path d={`M48 ${h+10} Q80 ${h+37} 107 ${h+16} L119 ${h+2} Q126 ${h-3} 135 ${h+7} L149 ${h+24} L133 ${h+31} Q116 ${h+24} 103 ${h+27} Q78 ${h+31} 55 ${h+21}Z`} fill={ink} opacity=".68"/>
-      <path d={`M91 147 L102 ${h+34} Q119 ${h+24} 138 ${h+17} L190 146Z`} fill={main} stroke={ink} strokeOpacity=".25"/>
-      <path d={`M124 ${h+2} Q132 ${h+1} 145 ${h+18} L198 131 L178 143 L140 ${h+40} L110 ${h+20}Z`} fill={side} stroke={ink} strokeOpacity=".25"/>
-      <path d={`M194 151 Q197 ${toe+2} 222 ${toe-3} Q245 ${toe-4} 254 137 L255 151Z`} fill={gold ? metal : part} stroke={ink} strokeOpacity=".3"/>
-      {/* Integrated panels/printed patterns only, never detachable parts. */}
-      {(t.patternIdx||0)===0 && <path d="M76 132 Q120 107 170 132 L183 143 H76Z" fill={accent} opacity=".78"/>}
-      {(t.patternIdx||0)===1 && <g fill={gold?metal:accent} opacity=".85"><path d="M89 142 L105 113 L117 116 L102 144Z"/><path d="M112 144 L128 117 L140 121 L125 145Z"/></g>}
-      {(t.patternIdx||0)===2 && <path d="M77 137 Q110 116 136 124 L165 137 L184 134 L175 146 H77Z" fill={gold?metal:accent} opacity=".83"/>}
-      {(t.patternIdx||0)===3 && <path d="M80 143 L117 117 L139 121 L124 132 L160 137 L146 146Z" fill={gold?metal:accent} opacity=".88"/>}
-      {(t.patternIdx||0)===4 && <path d="M76 136 Q111 108 143 133 T198 139 L187 147 H76Z" fill={gold?metal:accent} opacity=".8"/>}
-      <path d={`M43 ${h+14} Q49 102 47 129 M88 143 Q128 135 ${154+(t.charmIdx||0)*4} 142 M204 ${toe+9} Q228 ${toe-1} 245 136`} stroke="#fff" strokeOpacity={premium?'.72':'.48'} strokeWidth="2" strokeLinecap="round"/>
-      <path d="M43 146 Q120 152 250 146" stroke={ink} strokeOpacity=".25" strokeWidth="2"/>
-    </g>
-    {/* Standard flat laces follow the slope of the tongue; no ribbon bow. */}
-    <g stroke={ink} strokeOpacity=".27" strokeWidth="5" strokeLinecap="round">
-      {[0,1,2,3].map(i=><path key={i} d={`M${127+i*13} ${h+12+i*10} l${18+(t.laceIdx||0)} -5`}/>)}
-    </g>
-    <g stroke={gold?'#fff0ba':sole} strokeWidth="3.1" strokeLinecap="round">
-      {[0,1,2,3].map(i=><path key={i} d={`M${127+i*13} ${h+11+i*10} l${18+(t.laceIdx||0)} -5`}/>)}
-    </g>
-    <path d={`M36 152 Q102 156 153 153 T252 152`} stroke="#fff" strokeWidth="2.1" strokeLinecap="round"/>
-    <path d={`M40 ${bottom-5} Q105 ${bottom-3} 153 ${bottom-6} T249 ${bottom-6}`} stroke={gold?metal:trim} strokeWidth={premium?'3.4':'2.4'} strokeLinecap="round"/>
-    {premium && <path d="M77 148 L103 145 L150 146 L181 144" stroke={gold?metal:trim} strokeWidth="2.3" strokeLinecap="round"/>}
-    {(t.soleIdx===2 || rank>=2) && <path d="M53 157 H88 Q92 157 92 160 Q92 163 88 163 H53 Q49 163 49 160 Q49 157 53 157Z" fill={gold?'#f5dfa7':side} stroke={trim} strokeWidth=".8"/>}
-  </svg>;
-});
-
-
-const LegacyMarketSneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
   const { designId, rarity, palette, traits } = spec;
   const uid = `snk-${designId}-${Math.round(size)}`;
   const isLegendary = rarity === 'LEGENDARY';
@@ -790,7 +723,6 @@ const LegacyMarketSneakerSVG = React.memo(({ spec, size = 220, className = '' })
     </svg>
   );
 });
-
 
 // ----------------------------------------------------------------------------
 // 4. HAVERSINE DISTANCE & ANTI-CHEAT GPS VALIDATION ENGINE
@@ -3664,7 +3596,7 @@ routePoints={gpsSession.routePoints}
                         onClick={() => setSelectedSneakerDetail(item.spec)}
                         className={`rounded-2xl bg-gradient-to-b ${rCfg.auraGradient} p-3 flex items-center justify-center cursor-pointer relative group`}
                       >
-                        <LegacyMarketSneakerSVG spec={item.spec} size={195} />
+                        <SneakerSVG spec={item.spec} size={195} />
                         <span className="absolute bottom-2 right-2 text-[10px] bg-white/85 px-2 py-0.5 rounded-full font-bold opacity-0 group-hover:opacity-100 transition">
                           詳細・ハッシュ検証
                         </span>
@@ -4281,7 +4213,7 @@ routePoints={gpsSession.routePoints}
                 RARITY_CONFIG[selectedSneakerDetail.rarity].auraGradient
               } p-5 flex items-center justify-center border border-[#F5B8D0]/60`}
             >
-              <LegacyMarketSneakerSVG spec={selectedSneakerDetail} size={250} />
+              <SneakerSVG spec={selectedSneakerDetail} size={250} />
             </div>
 
             <div>
@@ -4330,7 +4262,7 @@ routePoints={gpsSession.routePoints}
             </div>
 
             <div className="p-3.5 rounded-2xl bg-[#FFF5F8] border border-[#F5B8D0] flex items-center gap-3">
-              <LegacyMarketSneakerSVG spec={escrowNoticeListing.spec} size={95} />
+              <SneakerSVG spec={escrowNoticeListing.spec} size={95} />
               <div>
                 <p className="text-xs font-extrabold">{escrowNoticeListing.spec.name}</p>
                 <p className="text-[11px] font-mono text-[#49333F]/70">
