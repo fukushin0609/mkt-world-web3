@@ -12,7 +12,7 @@ export default function ApprovedMarket({children}){
  const [detail,setDetail]=useState(null);
  const selectMode=(m)=>{setMode(m);setRarity('ALL');setCat('すべて');setDetail(null);};
  const isParts=mode==='parts';
- const items=(isParts?parts:shoes).map(([name,rank,category],i)=>({name,rank,category,src:`${import.meta.env.BASE_URL}mkt-approved-market/${isParts?'part':'shoe'}-${i+1}.png`,id:`${isParts?'P':'S'}-${String(i+1).padStart(2,'0')}`})).filter(x=>(rarity==='ALL'||x.rank===rarity)&&(!isParts||cat==='すべて'||x.category===cat));
+ const items=(isParts?parts:shoes).map(([name,rank,category],i)=>({name,rank,category,src:`${import.meta.env.BASE_URL}mkt-approved-market/${isParts?'part':'shoe'}-${i+1}.png?v=clean2`,id:`${isParts?'P':'S'}-${String(i+1).padStart(2,'0')}`})).filter(x=>(rarity==='ALL'||x.rank===rarity)&&(!isParts||cat==='すべて'||x.category===cat));
  return <section className="amkt" aria-label="マーケット">
   <div className="amkt-switch" role="group" aria-label="マーケット切り替え">
    <button type="button" aria-pressed={mode==='shoes'} onClick={()=>selectMode('shoes')}><Footprints size={18}/>シューズ</button>
