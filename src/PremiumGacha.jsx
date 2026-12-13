@@ -1,3 +1,4 @@
+import {RoyalStage} from './RoyalLayout.jsx';
 import MktApprovedShowcase from './MktApprovedShowcase.jsx';
 import GachaItemStats from './GachaItemStats.jsx';
 import {gameApi} from './game-api.js';
@@ -47,6 +48,8 @@ function Shoe({item}){
       strokeLinecap="round"/>
   </svg>;
 }
+
+function PartArt({index}){const id=React.useId().replace(/:/g,'');return <svg viewBox="0 0 240 170" role="img" aria-label="装備パーツの見本"><defs><linearGradient id={id+'gold'} x2=".9" y2="1"><stop stopColor="#fff5bb"/><stop offset=".35" stopColor="#c77e18"/><stop offset=".55" stopColor="#fff0a1"/><stop offset="1" stopColor="#995011"/></linearGradient><linearGradient id={id+'gem'} x2="1" y2="1"><stop stopColor="#fff"/><stop offset=".3" stopColor={['#70d9ff','#ff8cc6','#ffe16c'][index]}/><stop offset="1" stopColor={['#175dc1','#a90052','#b56a10'][index]}/></linearGradient></defs><g stroke={'url(#'+id+'gold)'} strokeWidth="3" strokeLinejoin="round">{index===0?<>{[0,1].map(side=><g key={side} transform={side?'translate(240 0) scale(-1 1)':''}>{[0,1,2,3,4].map(i=><path key={i} d={`M113 101 Q${54-i*4} ${93-i*6} ${17+i*10} ${24+i*19} Q${56+i*3} ${41+i*14} 118 80Z`} fill={'url(#'+id+'gem)'}/>)}</g>)}</>:index===1?<path d="M120 57 C65 5 22 58 64 100 L120 148 176 100 C218 58 175 5 120 57Z" fill={'url(#'+id+'gem)'}/>:<path d="M45 45 L86 80 120 22 154 80 195 45 180 132 60 132Z" fill={'url(#'+id+'gold)'}/>}<path d="M120 55 L145 75 135 110 120 125 105 110 95 75Z" fill={'url(#'+id+'gem)'}/><path d="M95 75 L120 85 145 75 M120 85 V125" fill="none" stroke="#fff2cb"/></g></svg>}
 
 export default function PremiumGacha({
       onClose,
@@ -271,45 +274,7 @@ export default function PremiumGacha({
 
       <h1 className="royal-parts-title">装備パーツガチャ</h1>
       <p className="royal-parts-sub">シューズに装着するアイテム・全5レア度</p>
-      {tab==='shoe' ? <MktApprovedShowcase index={index} setIndex={setIndex} busy={busy}/> : (
-      <div className="mktpg-feature">
-      <div className="mktpg-heading">
-
-        <h1>PREMIUM {tab==='shoe'?'SHOE':'PART'} GACHA</h1>
-
-      </div>
-        <button disabled={busy}
-          aria-label="前の商品"
-          onClick={()=>setIndex((index+2)%3)}>
-          ‹
-        </button>
-
-        <div className="mktpg-product">
-          <small>♛ FEATURED COLLECTION ♛</small>
-          <div className="mktpg-display-dome">
-          {tab==='shoe'
-            ? <Shoe item={item}/>
-            : <div className="mktpg-part"
-                style={{color:item.color}}>
-                {item.symbol}
-              </div>}
-          </div>
-          <strong>{item.name}</strong>
-          <div className="mktpg-dots">
-            {[0,1,2].map(i=>
-              <span key={i}
-                className={index===i?'active':''}/>
-            )}
-          </div>
-        </div>
-
-        <button disabled={busy}
-          aria-label="次の商品"
-          onClick={()=>setIndex((index+1)%3)}>
-          ›
-        </button>
-      </div>
-      )}
+      <div className="royal-parts-showcase"><RoyalStage rarity="LEGENDARY"><PartArt index={index}/></RoyalStage><div className="royal-parts-controls"><button aria-label="前のパーツ" disabled={busy} onClick={()=>setIndex((index+2)%3)}>‹</button><strong>{item.name}（展示見本）</strong><button aria-label="次のパーツ" disabled={busy} onClick={()=>setIndex((index+1)%3)}>›</button></div></div>
 
       <div className="royal-rarity-row">{["コモン","アンコモン","レア","スーパーレア","レジェンダリー"].map((name,i)=><span key={name} style={{borderColor:RATES[i].color}}>{name}</span>)}</div>
       {error&&<p role="alert">{error}</p>}

@@ -2,6 +2,8 @@ import {useContext as usePremiumContext} from 'react';
 import {PremiumGachaConnection} from './premium-gacha-connection.js';
 import ShoeEquipment from "./ShoeEquipment.jsx";
 import ShoeGrowth from './ShoeGrowth.jsx';
+import {RoyalStage, RoyalHeading, RoyalStatus, RoyalPodium} from './RoyalLayout.jsx';
+import './royal-layout.css';
 import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
@@ -474,7 +476,8 @@ const SneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
   const tones = [ ['#fff8f4','#dd729c','#ad285d'], ['#eaf5ff','#365888','#3d8ee9'], ['#48505e','#171d2b','#c4d1e0'], ['#fff9e6','#c49d45','#986919'], ['#ddd2ff','#53366f','#ad7aff'] ];
   const tone = tones[(traits.paletteIdx ?? 0) % tones.length];
   const palette = {...originalPalette,main:tone[0],sub:tone[1],accent:tone[2], ...(rarity==='LEGENDARY'?{metal:'#eac05a',gem:originalPalette.gem}: {})};
-  const uid = `snk-${designId}-${Math.round(size)}`;
+  const instanceId = React.useId().replace(/:/g, "");
+  const uid = `snk-${designId}-${Math.round(size)}-${instanceId}`;
   const isLegendary = rarity === 'LEGENDARY';
   const isSuperRare = rarity === 'SUPER RARE';
   const isRare = rarity === 'RARE';
@@ -1366,6 +1369,7 @@ const [gpsSession, setGpsSession] = useState({
   const [catalogSearchId, setCatalogSearchId] = useState('');
 
   // Marketplace Filters & Official Genesis Listings (Genesis mints awaiting escrow smart contract)
+  const [royalSearch,setRoyalSearch]=useState('');
   const [marketRarity, setMarketRarity] = useState('ALL');
   const [marketType, setMarketType] = useState('ALL');
   const [marketCurrency, setMarketCurrency] = useState('SOL');
@@ -2594,6 +2598,7 @@ const startRealGpsWalk = async () => {
         };
       })
       .filter((item) => {
+        if (royalSearch.trim() && !`${item.spec.name} ${item.spec.formattedId}`.toLowerCase().includes(royalSearch.trim().toLowerCase())) return false;
         if (marketRarity !== 'ALL' && item.spec.rarity !== marketRarity) return false;
         if (marketType !== 'ALL' && item.spec.type !== marketType) return false;
         return true;
@@ -2603,7 +2608,7 @@ const startRealGpsWalk = async () => {
         if (marketSort === 'price_desc') return b.priceSol - a.priceSol;
         return a.spec.designId - b.spec.designId;
       });
-  }, [marketRarity, marketType, marketSort]);
+  }, [marketRarity, marketType, marketSort, royalSearch]);
 
   // --------------------------------------------------------------------------
   // G. RENDER HELPERS & SUB-VIEWS
@@ -2752,6 +2757,7 @@ const startRealGpsWalk = async () => {
             </button>
           </div>
         </div>
+        <RoyalStatus energy={gameSession ? `${Number(playerStats.currentEnergy).toFixed(2)}/${Number(playerStats.maxEnergy).toFixed(2)}` : '—'} level={gameSession ? playerStats.level : '—'} mkw={gameSession && Number.isFinite(playerStats.mkwBalance) ? playerStats.mkwBalance.toFixed(2) : '—'} mkt={spendingText('MKT')}/>
       </header>
 
       {/* ====================================================================
@@ -2777,7 +2783,8 @@ const startRealGpsWalk = async () => {
                   </div>
 
                   {/* Silhouette Preview Frame (Explicitly labeled as unowned silhouette) */}
-                  <div className="relative mx-auto w-56 h-40 rounded-3xl bg-gradient-to-b from-[#FFF5F8] to-[#F9D5E5]/50 border border-dashed border-[#EC78A7]/60 flex flex-col items-center justify-center p-4">
+                  <RoyalStage sample> <div className="royal-stage-label">展示イメージ・未所有</div> </RoyalStage>
+                  <div className="royal-unowned-label">
                     <Footprints className="w-12 h-12 text-[#EC78A7]/40 mb-2" />
                     <span className="text-[11px] font-bold text-[#49333F]/60">
                       NO NFT SNEAKER EQUIPPED
@@ -2869,7 +2876,7 @@ const startRealGpsWalk = async () => {
                     </span>
                   </div>
 
-                  {equippedSneaker.image ? (
+                  <RoyalStage rarity={equippedSneaker.rarity}>{equippedSneaker.image ? (
   <img
     src={equippedSneaker.image}
     alt={equippedSneaker.name}
@@ -2877,7 +2884,7 @@ const startRealGpsWalk = async () => {
   />
 ) : (
   <SneakerSVG spec={equippedSneaker} size={200} />
-)}
+)}</RoyalStage>
 
                   <div>
                     <h2 className="text-xl font-extrabold text-[#49333F]">{equippedSneaker.name}</h2>
@@ -3297,7 +3304,7 @@ routePoints={gpsSession.routePoints}
             TAB 2: SNEAKERS (COLLECTION, 100K CATALOG, UPGRADE, MINT, EVOLUTION)
             ------------------------------------------------------------------ */}
         {activeTab === 'sneakers' && (
-          <div className="space-y-5">
+          <div className="space-y-5"><RoyalHeading>シューズ</RoyalHeading>
             <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-extrabold text-[#49333F]">マイシューズ & 育成システム</h2>
@@ -3326,14 +3333,13 @@ routePoints={gpsSession.routePoints}
   const shoeProfile = (playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId);
   return (
   <div key={shoe.nftId}
-    className="bg-white rounded-3xl p-5 border border-pink-200 shadow-md space-y-3">
-
-    <img src={shoe.image}
+    className="royal-owned bg-white rounded-3xl p-5 border border-pink-200 shadow-md space-y-3">
+    <RoyalStage rarity={shoe.rarity}><img src={shoe.image}
       loading={index === 0 ? 'eager' : 'lazy'}
       decoding="async"
       alt={shoe.name}
       className="w-full rounded-2xl"
-    />
+    /></RoyalStage>
 
     {/* MKT_EQUIPMENT_UI */}
     <ShoeEquipment
@@ -3507,7 +3513,7 @@ routePoints={gpsSession.routePoints}
             ------------------------------------------------------------------ */}
         {activeTab === 'mission' && (
           <section className="mkt-missions" aria-label="ミッション">
-            <h2>✦ ミッション ✦</h2><p>毎日の一歩を、特別な達成に。</p>
+            <RoyalHeading>ミッション</RoyalHeading><div className="royal-mission-banner"><Gift size={42}/><div><small>連続歩行記録</small><strong>{gameSession && Number.isFinite(playerStats.streakDays) ? `${playerStats.streakDays} 日` : "—"}</strong><span>毎日の一歩を、特別な達成に。</span></div></div>
             {[["今日のウォーキング",playerStats.todayDistanceKm,3],["累計ウォーキング",playerStats.totalDistanceKm,100],["連続歩行記録",playerStats.streakDays,7]].map(([label,value,target],i)=>{
               const valid=!!gameSession && Number.isFinite(value);
               return <article key={label}><strong>{label}</strong><p>{valid?`${Number(value).toFixed(i===2?0:2)} / ${target} ${i===2?'日':'km'}`:'ゲーム認証後に表示'}</p><progress max={target} value={valid?Math.min(target,Math.max(0,value)):0}/><small>{valid&&value>=target?'目標達成！':'進捗確認用・報酬未開放'}</small></article>;
@@ -3515,7 +3521,8 @@ routePoints={gpsSession.routePoints}
           </section>
         )}
         {activeTab === 'market' && (
-          <div className="space-y-5">
+          <div className="space-y-5"><RoyalHeading>マーケット</RoyalHeading>
+            <div className="royal-feature-market"><div><small>GENESIS COLLECTION</small><h2>注目の一足</h2><p>展示デザイン・売買未開放</p></div><RoyalStage rarity={genesisShowcaseListings[0]?.spec.rarity}>{genesisShowcaseListings[0] ? <SneakerSVG spec={genesisShowcaseListings[0].spec} size={200}/> : <span>該当なし</span>}</RoyalStage></div>
             {/* Marketplace Header & Smart Contract Transparency Banner */}
             <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3532,6 +3539,7 @@ routePoints={gpsSession.routePoints}
                 </div>
               </div>
 
+              <label className="royal-search"><Search size={18}/><input value={royalSearch} onChange={e=>setRoyalSearch(e.target.value)} placeholder="シューズ名・IDで検索" aria-label="シューズ検索"/></label>
               {/* Filter Controls */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
                 <select
@@ -3581,7 +3589,7 @@ routePoints={gpsSession.routePoints}
             </div>
 
             {/* Genesis Collection Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="royal-market-grid">
               {genesisShowcaseListings.map((item) => {
                 const rCfg = RARITY_CONFIG[item.spec.rarity];
                 return (
@@ -3603,7 +3611,7 @@ routePoints={gpsSession.routePoints}
                         onClick={() => setSelectedSneakerDetail(item.spec)}
                         className={`rounded-2xl bg-gradient-to-b ${rCfg.auraGradient} p-3 flex items-center justify-center cursor-pointer relative group`}
                       >
-                        <div className="royal-display" data-rarity={item.spec.rarity}><div className="royal-glass"><SneakerSVG spec={item.spec} size={195} /></div><div className="royal-plinth" aria-hidden="true">♛</div></div>
+                        <RoyalStage rarity={item.spec.rarity} compact><SneakerSVG spec={item.spec} size={195}/></RoyalStage>
                         <span className="absolute bottom-2 right-2 text-[10px] bg-white/85 px-2 py-0.5 rounded-full font-bold opacity-0 group-hover:opacity-100 transition">
                           詳細・ハッシュ検証
                         </span>
@@ -3665,7 +3673,7 @@ routePoints={gpsSession.routePoints}
             TAB 4: GLOBAL RANKING & LEAGUES
             ------------------------------------------------------------------ */}
         {activeTab === 'ranking' && (
-          <div className="space-y-5">
+          <div className="space-y-5"><RoyalHeading>ランキング</RoyalHeading><RoyalPodium/>
             <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] space-y-3">
               <div className="flex items-center justify-between">
                 <div>
@@ -3714,7 +3722,7 @@ routePoints={gpsSession.routePoints}
             TAB 5: WALLET (SPENDING vs VAULT, SOL / USDC / MKT / MKW)
             ------------------------------------------------------------------ */}
         {activeTab === 'wallet' && (
-          <div className="space-y-5">
+          <div className="space-y-5"><RoyalHeading>ウォレット</RoyalHeading><div className="royal-wallet-summary"><div><Crown/><span>MKT（Spending）</span><strong>{spendingText('MKT')}</strong></div><div><Gem/><span>MKW（Spending）</span><strong>{spendingText('MKW')}</strong></div></div>
             <DevnetBalanceLookup />
             {/* Top Segmented Toggle: Spending vs Vault */}
             <div className="bg-white/90 p-1.5 rounded-full border border-[#F5B8D0] grid grid-cols-2 max-w-md mx-auto shadow-xs">
