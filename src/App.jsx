@@ -1,3 +1,4 @@
+import { exhibitionIds, marketHour } from './mkt-rotation.mjs';
 import { shoeSvg as mktShoeArt } from './mkt-sneaker-art.mjs';
 import ApprovedMarket from "./ApprovedMarket.jsx";
 import {useContext as usePremiumContext} from 'react';
@@ -2571,10 +2572,18 @@ const startRealGpsWalk = async () => {
   // --------------------------------------------------------------------------
   // F. GENESIS MARKETPLACE CATALOG PREVIEW (OFFICIAL TREASURY DESIGNS)
   // --------------------------------------------------------------------------
+  const [mktExhibitionHour, setMktExhibitionHour] = useState(() => marketHour());
+  useEffect(() => {
+    const update = () => setMktExhibitionHour(marketHour());
+    const timer = setInterval(update, 1000);
+    document.addEventListener('visibilitychange', update);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', update); };
+  }, []);
   const genesisShowcaseListings = useMemo(() => {
-    const sampleIds = [12, 1480, 41250, 55890, 72410, 84320, 91500, 96420, 99108, 99888];
+    const legacyIds = [12, 1480, 41250, 55890, 72410, 84320, 91500, 96420, 99108, 99888];
+    const sampleIds = exhibitionIds(mktExhibitionHour);
     return sampleIds
-      .map((id, idx) => {
+      .map((id) => {
         const spec = generateSneakerSpec(id);
         const basePriceSol =
           spec.rarity === 'COMMON'
@@ -2592,7 +2601,7 @@ const startRealGpsWalk = async () => {
           level: 1,
           mintCount: 0,
           maxMint: 7,
-          priceSol: basePriceSol + idx * 0.05,
+          priceSol: basePriceSol + (legacyIds.includes(id) ? legacyIds.indexOf(id) : id % 10) * 0.05,
           sellerType: 'Official Genesis Treasury (Multisig)',
         };
       })
@@ -2606,7 +2615,7 @@ const startRealGpsWalk = async () => {
         if (marketSort === 'price_desc') return b.priceSol - a.priceSol;
         return a.spec.designId - b.spec.designId;
       });
-  }, [marketRarity, marketType, marketSort]);
+  }, [mktExhibitionHour, marketRarity, marketType, marketSort]);
 
   // --------------------------------------------------------------------------
   // G. RENDER HELPERS & SUB-VIEWS
@@ -3585,6 +3594,11 @@ routePoints={gpsSession.routePoints}
               </div>
             </div>
 
+            <div role="status" style={{fontSize:12,padding:'10px 12px',borderRadius:14,background:'#fff5f8',color:'#76475c'}}>
+              運営の展示ラインナップ・全40枠（絞り込み前）<br/>
+              毎時10枠更新 ／ 次回 {new Date((mktExhibitionHour+1)*3600000).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}<br/>
+              展示専用・NFT未発行・売買未開放。入れ替えは売却を意味しません。
+            </div>
             {/* Genesis Collection Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {genesisShowcaseListings.map((item) => {
