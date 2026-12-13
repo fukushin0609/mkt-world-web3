@@ -437,15 +437,3 @@
 .mktpg-overlay:not(.mktpg-opening) .mktpg-tools{margin:6px 18px;gap:9px;}
 .mktpg-overlay:not(.mktpg-opening) .mktpg-tools button{padding:5px;font-size:12px;min-height:34px;}
 .mktpg-overlay:not(.mktpg-opening) .mktpg-notice{margin:6px 0;font-size:10px;}
-
-/* Independent stage: no cutout artwork or embedded shoe title. */
-.mktpg-overlay:not(.mktpg-opening) .mktpg-panel{background:radial-gradient(ellipse at 50% 35%,#fff0e3,#f0a5c8 65%,#b65083);color:#6f2345}
-.royal-parts-title{text-align:center;color:#783048;font-family:Georgia,serif;font-size:26px;font-weight:800;margin:12px 0 3px}.royal-parts-sub{text-align:center;font-size:12px;color:#6f2345;margin:0 0 12px}
-.mktpg-overlay:not(.mktpg-opening) .mktpg-feature{aspect-ratio:auto;min-height:300px;overflow:hidden;border:3px double #e7bd70;border-radius:24px;background:radial-gradient(ellipse at 50% 65%,#fff6d5 0%,#eaa1c5 36%,#87335c 100%);box-shadow:inset 0 0 24px #fff5,0 4px 14px #80335855}
-.mktpg-overlay:not(.mktpg-opening) .mktpg-feature .mktpg-heading{top:6%;left:10%;width:80%}.mktpg-overlay:not(.mktpg-opening) .mktpg-heading h1{color:#fff7d4;text-shadow:0 2px 3px #6c2748;font-size:clamp(18px,5vw,27px)}
-.mktpg-overlay:not(.mktpg-opening) .mktpg-display-dome{top:24%;left:17%;width:66%;height:56%;border:3px double #fff4d5;border-bottom:9px double #d7a347;border-radius:50% 50% 9% 9%/65% 65% 9% 9%;background:linear-gradient(120deg,#fff8,transparent 30%,#fff4 45%,transparent 60%),radial-gradient(ellipse at 50% 85%,#fff0b8,transparent 70%);box-shadow:inset 0 0 16px #fff8,0 6px 0 #a56b32,0 10px 12px #682d46}
-.mktpg-overlay:not(.mktpg-opening) .mktpg-display-dome .mktpg-part{display:grid;place-items:center;font-size:100px;text-shadow:0 0 8px #fff,0 0 22px #ffe8a4;animation:royalPartGlow 2.6s ease-in-out infinite alternate}
-.mktpg-overlay:not(.mktpg-opening) .mktpg-product>strong{top:85%;left:12%;width:76%;color:#fff9df;font-size:20px;text-shadow:0 1px 3px #70314e}.mktpg-overlay:not(.mktpg-opening) .mktpg-dots{top:95%}.mktpg-overlay:not(.mktpg-opening) .mktpg-feature>button{color:#fff3ce;font-size:38px}
-.royal-rarity-row{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:10px 0}.royal-rarity-row span{border:2px solid;border-radius:10px;padding:4px 7px;background:#fffaf6;color:#672440;font-size:11px;font-weight:700}
-@keyframes royalPartGlow{from{filter:brightness(.95);transform:translateY(2px)}to{filter:brightness(1.35);transform:translateY(-4px)}}
-@media(prefers-reduced-motion:reduce){.mktpg-overlay:not(.mktpg-opening) .mktpg-display-dome .mktpg-part{animation:none}}

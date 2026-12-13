@@ -1,4 +1,4 @@
-const PREVIEW_ONLY = import.meta.env.VITE_MKT_PREVIEW_ONLY === '1';
+const PREVIEW_ONLY = import.meta.env?.VITE_MKT_PREVIEW_ONLY === '1';
 let previewWallet = 'PreviewWallet1111111111111111111111111111111';
 
 function previewGameApi(path, body = {}, token) {
