@@ -53,7 +53,7 @@ export default function PremiumGacha({
       connection,
       liveEnabled=false
     }){
-  const [tab,setTab]=useState('shoe');
+  const [tab,setTab]=useState('part');
   const [index,setIndex]=useState(0);
   const [busy,setBusy]=useState(false);
   const [result,setResult]=useState(null);
@@ -241,7 +241,7 @@ export default function PremiumGacha({
   const revealArt=(r)=>r.kind==='shoe'?<Shoe item={{name:r.item?.name||'シューズの演出イメージ',color:visualColors[r.name],accent:'#fff7fa'}}/>:<div className="mktpg-part" style={{color:visualColors[r.name]}}>✧</div>;
   if(opening&&shown)return <section className="mktpg-overlay mktpg-opening" role="dialog" aria-modal="true" aria-label="ガチャ開封" style={{'--rarity':shown.color}}>
     <div className="mktpg-panel mktpg-reveal-panel">
-      <header className="mktpg-header"><span>MKT WORLD</span><span>{step+1} / {batch.length}</span></header>
+      <header className="mktpg-header"><span>パーツガチャ</span><span>{step+1} / {batch.length}</span></header>
       <h1>{revealed?'✦ 開封完了 ✦':'特別な贈り物'}</h1>
       <p>{liveEnabled?'Devnetテスト報酬':'無料プレビュー・報酬付与なし'}</p>
       <div key={step} className={'mktpg-unbox '+(revealed?'revealed':'opening')+' rarity-'+shown.name.toLowerCase().replaceAll(' ','-')}>
@@ -263,29 +263,18 @@ export default function PremiumGacha({
     <div className="mktpg-panel">
 
       <header className="mktpg-header">
-        <span>MKT WORLD</span>
+        <span>パーツガチャ</span>
         <button onClick={onClose}
           aria-label="閉じる">×</button>
       </header>
 
 
-      <nav className="mktpg-tabs">
-        <button disabled={busy}
-          aria-pressed={tab==='shoe'}
-          onClick={()=>changeTab('shoe')}>
-          シューズガチャ
-        </button>
-        <button disabled={busy}
-          aria-pressed={tab==='part'}
-          onClick={()=>changeTab('part')}>
-          パーツガチャ
-        </button>
-      </nav>
-
+      <h1 className="royal-parts-title">装備パーツガチャ</h1>
+      <p className="royal-parts-sub">シューズに装着するアイテム・全5レア度</p>
       {tab==='shoe' ? <MktApprovedShowcase index={index} setIndex={setIndex} busy={busy}/> : (
       <div className="mktpg-feature">
       <div className="mktpg-heading">
-        <small>MKT WORLD</small>
+
         <h1>PREMIUM {tab==='shoe'?'SHOE':'PART'} GACHA</h1>
 
       </div>
@@ -322,9 +311,10 @@ export default function PremiumGacha({
       </div>
       )}
 
+      <div className="royal-rarity-row">{["コモン","アンコモン","レア","スーパーレア","レジェンダリー"].map((name,i)=><span key={name} style={{borderColor:RATES[i].color}}>{name}</span>)}</div>
       {error&&<p role="alert">{error}</p>}
       <details className="mktpg-rates mktpg-reference-rates">
-        <summary>提供割合（テスト用）</summary>
+        <summary>提供割合（既存テスト用）</summary>
         {RATES.map(r=>
           <div key={r.name}>
             <span style={{color:r.color}}>{r.name}</span>
@@ -333,8 +323,8 @@ export default function PremiumGacha({
         )}
       </details>
       <div className="mktpg-action-row">
-        <button className="mktpg-draw" disabled={busy||(liveEnabled&&available!==true)} onClick={()=>draw(1)}>{busy?'通信中…':liveEnabled?(available?'無料ガチャ 1回':'無料枠を確認'):'1回ガチャ'}<small>{liveEnabled?'Devnet':'無料お試し'}</small></button>
-        <button className="mktpg-draw mktpg-ten" disabled={busy||liveEnabled} onClick={()=>draw(10)}>10連ガチャ<small>{liveEnabled?'未開放':'無料お試し'}</small></button>
+        <button className="mktpg-draw" disabled={busy||(liveEnabled&&available!==true)} onClick={()=>draw(1)}>{busy?'通信中…':liveEnabled?(available?'無料ガチャ 1回':'無料枠を確認'):'無料ガチャ（見本）'}<small>{liveEnabled?'Devnet':'無料お試し'}</small></button>
+        <button className="mktpg-draw mktpg-ten" disabled={true}>有料ガチャ（未開放）<small>価格・提供割合未確定</small></button>
       </div>
       <div className="mktpg-tools"><button onClick={()=>setShowHistory(v=>!v)}>履歴</button><button aria-pressed={sound} onClick={()=>setSound(v=>!v)}>効果音 {sound?'ON':'OFF'}</button></div>
       {showHistory&&<div className="mktpg-rates"><strong>今回の開封履歴</strong>{history.length===0?<p>履歴はまだありません</p>:history.map((r,i)=><div key={i}><span>{r.kind==='shoe'?'シューズ':'パーツ'}</span><b>{r.name}</b></div>)}</div>}

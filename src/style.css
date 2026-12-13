@@ -16,3 +16,21 @@ body { margin:0; min-width:320px; }
 .mkt-nav-item:active .mkt-nav-icon{scale:.92}
 .mkt-missions{padding:16px;color:#49333f}.mkt-missions h2{font-size:24px;font-weight:800;color:#a9547e}.mkt-missions article{background:white;border:1px solid #f1c7dc;border-radius:20px;margin:12px 0;padding:16px}.mkt-missions progress{width:100%;accent-color:#d979a5}.mkt-missions small{color:#896b7b}
 @media(max-width:350px){.mkt-nav-label{font-size:8px}.mkt-nav-gift .mkt-nav-icon{width:42px;height:42px}}
+
+/* Royal UI: real controls and data remain in their original components. */
+.mkt-royal{color:#502038;background:radial-gradient(ellipse at 50% 0,#fff7ef 0,transparent 42%),linear-gradient(145deg,#f8b8d4,#e7a0c4 48%,#fce3ee)!important;}
+.mkt-royal>div.fixed.inset-0.pointer-events-none{opacity:.25!important}
+.mkt-royal>header,.mkt-royal>nav{background:linear-gradient(180deg,#fffaf5,#f4c5d8)!important;border-color:#bc873c!important;box-shadow:0 2px 12px #85335135}
+.mkt-royal main{padding-top:12px;padding-left:10px;padding-right:10px}
+.mkt-royal main :is(section,div)[class*="bg-white"][class*="rounded-3"],.mkt-royal main :is(section,div)[class*="bg-white"][class*="rounded-["]{background:linear-gradient(145deg,#fffdfa,#fff0f5 68%,#f8d2e2)!important;border-color:#c59750!important;box-shadow:inset 0 0 0 1px #fff7d6,0 5px 14px #85335125}
+.mkt-royal main :is(h2,h3){color:#782044!important}
+.mkt-royal :is(button,select,input)[class*="border-[#F5B8D0]"]{border-color:#c59750}
+.mkt-royal button:not(:disabled)[class*="bg-gradient-to"][class*="F5B8D0"],.mkt-royal .mkt-nav-item[aria-current="page"]{background:linear-gradient(180deg,#f9b5d4 0,#d83b80 48%,#a91654 100%)!important;color:#fff!important;border:1px solid #d4a351;box-shadow:inset 0 1px 2px #fff,0 2px 5px #8c335544}
+.mkt-royal .mkt-nav-item[aria-current="page"] svg{color:#fff!important}
+.mkt-royal .mkt-nav-item[aria-current="page"] .mkt-nav-icon{background:transparent;color:white}
+.mkt-royal .mkt-nav-icon{color:#8d2852;background:#fff1f6}
+.mkt-royal .mkt-nav-gift .mkt-nav-icon{background:linear-gradient(#ffbad7,#c32267);border:3px double #f4d58c;box-shadow:0 0 10px #c9833e88}
+.mkt-royal .mkt-nav-gift .mkt-nav-icon svg{stroke:white;fill:none}
+.mkt-royal .mkt-missions{padding:6px;color:#57213a}.mkt-royal .mkt-missions article{border:2px solid #c59750;background:linear-gradient(#fffdf8,#fce0ec);box-shadow:0 3px 10px #9e41652b}.mkt-royal .mkt-missions progress{accent-color:#b9185b}.mkt-royal .mkt-missions small{color:#71314f}
+.royal-display{width:100%;max-width:260px;position:relative;padding:8px 6px 0;isolation:isolate}.royal-glass{position:relative;display:grid;place-items:center;border:2px solid #fff6df;border-radius:50% 50% 12% 12%/63% 63% 12% 12%;background:radial-gradient(ellipse at 50% 85%,#ffecc477,transparent 65%),linear-gradient(125deg,#ffffff60,transparent 35%,#ffffff40 55%,transparent 70%);box-shadow:inset 0 0 12px #fff9,0 0 0 1px #cda45c;overflow:hidden}.royal-glass svg{max-width:100%;height:auto}.royal-glass:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 12%,#fff8 17%,transparent 23%,transparent 75%,#fff5 81%,transparent 87%);border-radius:inherit}.royal-plinth{margin:-2px -5px 0;text-align:center;font-size:18px;line-height:24px;color:#6c4211;border:2px solid #a57735;border-radius:8px 8px 40% 40%;background:linear-gradient(#fff2b6,#b47c24 45%,#fff0ae 65%,#b37c31)}.royal-display[data-rarity="LEGENDARY"] .royal-glass{box-shadow:inset 0 0 18px #fff3b3,0 0 14px #f4bd43}.royal-display[data-rarity="SUPER RARE"] .royal-glass{box-shadow:inset 0 0 15px #e9caff,0 0 10px #b477ef}
+.mkt-royal button:focus-visible,.mktpg-overlay button:focus-visible{outline:3px solid #6634a5;outline-offset:2px}

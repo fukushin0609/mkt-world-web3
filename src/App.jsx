@@ -469,7 +469,11 @@ function generateSneakerSpec(rawDesignId) {
  * crystal gemstones, satin ribbons, angel wings, and crown embellishments.
  */
 const SneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
-  const { designId, rarity, palette, traits } = spec;
+  const { designId, rarity, palette: originalPalette, traits } = spec;
+  // Presentation only: preserve canonical traits, names, stats and design hashes.
+  const tones = [ ['#fff8f4','#dd729c','#ad285d'], ['#eaf5ff','#365888','#3d8ee9'], ['#48505e','#171d2b','#c4d1e0'], ['#fff9e6','#c49d45','#986919'], ['#ddd2ff','#53366f','#ad7aff'] ];
+  const tone = tones[(traits.paletteIdx ?? 0) % tones.length];
+  const palette = {...originalPalette,main:tone[0],sub:tone[1],accent:tone[2], ...(rarity==='LEGENDARY'?{metal:'#eac05a',gem:originalPalette.gem}: {})};
   const uid = `snk-${designId}-${Math.round(size)}`;
   const isLegendary = rarity === 'LEGENDARY';
   const isSuperRare = rarity === 'SUPER RARE';
@@ -679,6 +683,12 @@ const SneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
           </g>
         )}
 
+        {/* Visual-only premium armor, distinct from equipped gameplay parts. */}
+        {(isSuperRare || isLegendary) && <g stroke={`url(#${uid}-metal)`} strokeWidth="2" strokeLinejoin="round">
+          <path d="M46 112 L61 91 L89 108 L82 139 L48 145Z" fill={isLegendary?'#34233d':palette.sub}/>
+          <path d="M92 130 L110 111 L138 115 L155 137 L117 142Z" fill={`url(#${uid}-metal)`}/>
+          {isLegendary && <><path d="M52 110 Q17 89 12 44 Q36 69 57 78 Q35 48 42 27 Q59 58 77 84 L78 110Z" fill={`url(#${uid}-metal)`}/><path d="M46 106 L25 62 M57 100 L47 56" stroke="#fff0b0"/><path d="M149 131 L165 114 L182 131 L165 143Z" fill={palette.gem}/>{[58,85,112,139,166,193,220].map(x=><path key={x} d={`M${x} 151 l8 -4 8 4 -8 7Z`} fill={palette.gem}/>)}</>}
+        </g>}
         {/* Royal Crown Accessory on Collar (Legendary or Crown Charm) */}
         {(isLegendary || traits.charmIdx === 3) && (
           <g transform={`translate(96, ${collarTopY - 18})`}>
@@ -2601,7 +2611,7 @@ const startRealGpsWalk = async () => {
   const formatAddress = (addr) => (addr ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : '未接続');
 
   return (
-    <div className="min-h-screen bg-[#FFF5F8] text-[#49333F] font-sans antialiased selection:bg-[#F5B8D0] selection:text-[#49333F] pb-24">
+    <div className="mkt-royal min-h-screen bg-[#FFF5F8] text-[#49333F] font-sans antialiased selection:bg-[#F5B8D0] selection:text-[#49333F] pb-24">
       {/* Subtle Ambient Background Gradient */}
       <div
         className="fixed inset-0 pointer-events-none z-0 opacity-70"
@@ -2747,7 +2757,7 @@ const startRealGpsWalk = async () => {
       {/* ====================================================================
           MAIN CONTENT AREA (5 TABS)
           ==================================================================== */}
-      <main className="relative z-10 max-w-4xl mx-auto px-4 pt-5 space-y-5">
+      <main data-royal-page={activeTab} className="relative z-10 max-w-4xl mx-auto px-4 pt-5 space-y-5">
         {/* ------------------------------------------------------------------
             TAB 1: HOME SCREEN
             ------------------------------------------------------------------ */}
@@ -3593,7 +3603,7 @@ routePoints={gpsSession.routePoints}
                         onClick={() => setSelectedSneakerDetail(item.spec)}
                         className={`rounded-2xl bg-gradient-to-b ${rCfg.auraGradient} p-3 flex items-center justify-center cursor-pointer relative group`}
                       >
-                        <SneakerSVG spec={item.spec} size={195} />
+                        <div className="royal-display" data-rarity={item.spec.rarity}><div className="royal-glass"><SneakerSVG spec={item.spec} size={195} /></div><div className="royal-plinth" aria-hidden="true">♛</div></div>
                         <span className="absolute bottom-2 right-2 text-[10px] bg-white/85 px-2 py-0.5 rounded-full font-bold opacity-0 group-hover:opacity-100 transition">
                           詳細・ハッシュ検証
                         </span>
