@@ -536,6 +536,262 @@ const SneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
 });
 
 
+const LegacyMarketSneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
+  const { designId, rarity, palette, traits } = spec;
+  const uid = `snk-${designId}-${Math.round(size)}`;
+  const isLegendary = rarity === 'LEGENDARY';
+  const isSuperRare = rarity === 'SUPER RARE';
+  const isRare = rarity === 'RARE';
+
+  // Upper collar height variation
+  const collarTopY = traits.silhouetteIdx === 2 ? 42 : traits.silhouetteIdx === 1 ? 56 : 68;
+  const heelTopY = traits.silhouetteIdx === 2 ? 46 : traits.silhouetteIdx === 1 ? 60 : 72;
+
+  // Sole thickness variation
+  const soleBottomY = traits.soleIdx === 1 ? 168 : 160;
+
+  return (
+    <svg
+      width={size}
+      height={size * 0.78}
+      viewBox="0 0 280 210"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`select-none overflow-visible ${className}`}
+      role="img"
+      aria-label={`${spec.name} (${spec.formattedId})`}
+    >
+      <defs>
+        {/* Pearl / Silk Main Body Gradient */}
+        <linearGradient id={`${uid}-body`} x1="30" y1="40" x2="240" y2="160" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="45%" stopColor={palette.main} />
+          <stop offset="100%" stopColor={palette.sub} />
+        </linearGradient>
+
+        {/* Metallic / 24K Gold / Rose Gold / Silver Gradient */}
+        <linearGradient id={`${uid}-metal`} x1="0" y1="0" x2="280" y2="210" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={isLegendary ? '#FFF3B0' : '#FFFFFF'} />
+          <stop offset="35%" stopColor={palette.metal} />
+          <stop offset="70%" stopColor={isLegendary ? '#AA771C' : palette.accent} />
+          <stop offset="100%" stopColor={isLegendary ? '#F9E076' : palette.metal} />
+        </linearGradient>
+
+        {/* Iridescent / Aurora Overlay */}
+        <linearGradient id={`${uid}-aurora`} x1="40" y1="50" x2="250" y2="150" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F9D5E5" stopOpacity="0.55" />
+          <stop offset="50%" stopColor="#E6D9FF" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#D5F5E3" stopOpacity="0.55" />
+        </linearGradient>
+
+        {/* Soft Luxury Drop Shadow */}
+        <filter id={`${uid}-shadow`} x="-15%" y="-15%" width="130%" height="140%">
+          <feDropShadow dx="0" dy="10" stdDeviation="8" floodColor={isLegendary ? '#D4AF37' : '#EC78A7'} floodOpacity="0.28" />
+        </filter>
+      </defs>
+
+      {/* Ambient Aura Ring for Rare+ */}
+      {(isRare || isSuperRare || isLegendary) && (
+        <ellipse
+          cx="142"
+          cy="118"
+          rx="116"
+          ry="64"
+          fill={`url(#${uid}-aurora)`}
+          opacity={isLegendary ? 0.65 : 0.4}
+        />
+      )}
+
+      {/* Ground Contact Shadow */}
+      <ellipse cx="142" cy="182" rx="108" ry="11" fill="#49333F" opacity="0.10" />
+
+      <g filter={`url(#${uid}-shadow)`}>
+        {/* Back Angel Wing Attachment (Super Rare / Legendary or Wing Charm) */}
+        {(isSuperRare || isLegendary || traits.charmIdx === 2) && (
+          <g transform="translate(36, 48)">
+            <path
+              d="M36 46 C10 34, -4 14, 6 2 C18 12, 30 22, 42 30 C24 14, 18 0, 28 -8 C38 4, 46 18, 52 28 Z"
+              fill={isLegendary ? `url(#${uid}-metal)` : '#FFFFFF'}
+              stroke={palette.metal}
+              strokeWidth="1.5"
+            />
+            <path
+              d="M34 44 C16 36, 8 24, 14 16 C22 22, 30 28, 38 34"
+              stroke={palette.accent}
+              strokeWidth="1.2"
+              opacity="0.7"
+            />
+          </g>
+        )}
+
+        {/* Main Sneaker Upper Silhouette */}
+        <path
+          d={`M 48 ${heelTopY}
+              C 62 ${heelTopY + 12}, 84 ${collarTopY + 18}, 102 ${collarTopY}
+              L 124 ${collarTopY + 6}
+              C 150 ${collarTopY + 34}, 190 ${collarTopY + 52}, 232 114
+              C 250 122, 256 136, 250 148
+              L 42 148
+              C 34 134, 36 96, 48 ${heelTopY} Z`}
+          fill={`url(#${uid}-body)`}
+          stroke={isLegendary ? `url(#${uid}-metal)` : palette.metal}
+          strokeWidth={isLegendary ? '2.5' : '1.8'}
+          strokeLinejoin="round"
+        />
+
+        {/* Iridescent / Pattern Layer */}
+        {traits.patternIdx === 1 && (
+          /* Quilted Diamond Stitching */
+          <g stroke={palette.accent} strokeWidth="0.9" opacity="0.32">
+            <path d="M72 112 L96 138 M94 104 L122 138 M118 106 L148 138 M144 112 L172 138" />
+            <path d="M102 104 L74 138 M128 106 L98 138 M152 112 L124 138 M176 118 L150 138" />
+          </g>
+        )}
+        {traits.patternIdx === 3 && (
+          /* Star Dust Sparkles */
+          <g fill={isLegendary ? '#D4AF37' : palette.accent} opacity="0.65">
+            <circle cx="92" cy="116" r="2" />
+            <circle cx="114" cy="126" r="1.6" />
+            <circle cx="136" cy="114" r="2.2" />
+            <circle cx="158" cy="128" r="1.5" />
+            <circle cx="182" cy="122" r="2" />
+          </g>
+        )}
+
+        {/* Sculpted Heel Counter */}
+        <path
+          d={`M 48 ${heelTopY}
+              C 60 ${heelTopY + 18}, 74 ${heelTopY + 38}, 78 148
+              L 42 148
+              C 35 132, 37 96, 48 ${heelTopY} Z`}
+          fill={palette.sub}
+          stroke={palette.metal}
+          strokeWidth="1.4"
+        />
+
+        {/* Toe Cap Overlay */}
+        <path
+          d={
+            traits.toeIdx === 2
+              ? 'M 192 148 C 198 122, 218 112, 236 116 C 250 123, 255 137, 250 148 Z'
+              : 'M 202 148 C 206 128, 222 116, 238 118 C 250 124, 255 137, 250 148 Z'
+          }
+          fill={isLegendary ? `url(#${uid}-metal)` : palette.sub}
+          opacity={isLegendary ? 0.85 : 0.92}
+          stroke={palette.metal}
+          strokeWidth="1.3"
+        />
+
+        {/* Side Couture Panel & Piping */}
+        <path
+          d="M 82 116 C 112 104, 152 110, 186 134 C 162 142, 114 142, 82 134 Z"
+          fill={traits.finishIdx === 1 ? `url(#${uid}-aurora)` : '#FFFFFF'}
+          opacity="0.88"
+          stroke={isLegendary ? '#D4AF37' : palette.accent}
+          strokeWidth="1.5"
+        />
+
+        {/* Multi-Layered Luxury Midsole & Outsole */}
+        <path
+          d={`M 36 146
+              L 254 146
+              C 260 152, 258 ${soleBottomY}, 246 ${soleBottomY}
+              C 202 ${soleBottomY + 4}, 168 ${soleBottomY - 4}, 134 ${soleBottomY}
+              C 96 ${soleBottomY + 4}, 64 ${soleBottomY + 2}, 40 ${soleBottomY}
+              C 32 ${soleBottomY - 2}, 31 152, 36 146 Z`}
+          fill={palette.sole}
+          stroke={isLegendary ? '#D4AF37' : palette.metal}
+          strokeWidth={isLegendary ? '2.2' : '1.6'}
+        />
+
+        {/* Metallic / Gold Sole Accent Line */}
+        <path
+          d={`M 42 ${soleBottomY - 6} C 98 ${soleBottomY - 3}, 178 ${soleBottomY - 8}, 248 ${soleBottomY - 5}`}
+          stroke={isLegendary ? `url(#${uid}-metal)` : palette.accent}
+          strokeWidth={isLegendary ? '3.2' : '2.2'}
+          strokeLinecap="round"
+        />
+
+        {/* Air Crystal Window in Sole (for Sole Style 2 or Rare+) */}
+        {(traits.soleIdx === 2 || isRare || isSuperRare || isLegendary) && (
+          <rect
+            x="64"
+            y="150"
+            width="42"
+            height="7"
+            rx="3.5"
+            fill={palette.gem}
+            stroke={palette.metal}
+            strokeWidth="1"
+          />
+        )}
+
+        {/* Lacing System & Satin Ribbons */}
+        <g stroke={isLegendary ? '#D4AF37' : palette.accent} strokeWidth="3" strokeLinecap="round">
+          <line x1="126" y1={collarTopY + 14} x2="144" y2={collarTopY + 10} />
+          <line x1="138" y1={collarTopY + 25} x2="156" y2={collarTopY + 20} />
+          <line x1="151" y1={collarTopY + 36} x2="169" y2={collarTopY + 31} />
+          <line x1="164" y1={collarTopY + 47} x2="182" y2={collarTopY + 42} />
+        </g>
+
+        {/* Couture Ribbon Bow on Tongue */}
+        {(traits.laceIdx === 0 || traits.laceIdx === 3) && (
+          <g transform={`translate(126, ${collarTopY - 2})`}>
+            <path
+              d="M0 6 C-14 -6, -22 8, -4 10 C-18 16, -8 24, 2 12 C12 24, 22 16, 8 10 C26 8, 18 -6, 4 6 Z"
+              fill={palette.accent}
+              stroke="#FFFFFF"
+              strokeWidth="1"
+            />
+            <circle cx="2" cy="9" r="3.5" fill={isLegendary ? '#D4AF37' : '#FFFFFF'} />
+          </g>
+        )}
+
+        {/* Royal Crown Accessory on Collar (Legendary or Crown Charm) */}
+        {(isLegendary || traits.charmIdx === 3) && (
+          <g transform={`translate(96, ${collarTopY - 18})`}>
+            <path
+              d="M2 16 L0 4 L8 10 L14 0 L20 10 L28 4 L26 16 Z"
+              fill={`url(#${uid}-metal)`}
+              stroke="#8C6218"
+              strokeWidth="1"
+              strokeLinejoin="round"
+            />
+            <circle cx="14" cy="11" r="2" fill={palette.accent} />
+          </g>
+        )}
+
+        {/* Signature Side Gemstone / Heart / Pearl Medallion */}
+        <g transform="translate(128, 123)">
+          {traits.charmIdx === 0 ? (
+            /* Heart Gemstone */
+            <path
+              d="M0 4 C-4 -2, -11 2, -6 8 L0 14 L6 8 C11 2, 4 -2, 0 4 Z"
+              fill={palette.accent}
+              stroke={isLegendary ? '#D4AF37' : '#FFFFFF'}
+              strokeWidth="1.4"
+            />
+          ) : (
+            /* Faceted Crystal / Pearl Cabochon */
+            <g>
+              <circle
+                cx="0"
+                cy="6"
+                r="7.5"
+                fill={palette.gem}
+                stroke={isLegendary ? '#D4AF37' : palette.metal}
+                strokeWidth="2"
+              />
+              <circle cx="-2.2" cy="3.8" r="2.2" fill="#FFFFFF" opacity="0.85" />
+            </g>
+          )}
+        </g>
+      </g>
+    </svg>
+  );
+});
+
+
 // ----------------------------------------------------------------------------
 // 4. HAVERSINE DISTANCE & ANTI-CHEAT GPS VALIDATION ENGINE
 // ----------------------------------------------------------------------------
@@ -3327,7 +3583,7 @@ routePoints={gpsSession.routePoints}
                 <div>
                   <h2 className="text-lg font-extrabold text-[#49333F]">NFTシューズマーケット</h2>
                   <p className="text-xs text-[#49333F]/70">
-                    開発中・Genesis展示専用（売買・エスクロー決済は未開放）。シューズ単体・装飾パーツ別売り。2.5D画像は開発プレビュー。
+                    開発中・Genesis展示専用（売買・エスクロー決済は未開放）
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -3386,13 +3642,13 @@ routePoints={gpsSession.routePoints}
             </div>
 
             {/* Genesis Collection Grid */}
-            <div className="mkt25-market-grid">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {genesisShowcaseListings.map((item) => {
                 const rCfg = RARITY_CONFIG[item.spec.rarity];
                 return (
                   <div
                     key={item.listingId}
-                    className={`mkt25-market-card bg-white/95 rounded-[28px] p-4 border transition hover:-translate-y-0.5 flex flex-col justify-between ${rCfg.cardGlow}`}
+                    className={`bg-white/95 rounded-[28px] p-4 border transition hover:-translate-y-0.5 flex flex-col justify-between ${rCfg.cardGlow}`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2">
@@ -3406,17 +3662,17 @@ routePoints={gpsSession.routePoints}
 
                       <div
                         onClick={() => setSelectedSneakerDetail(item.spec)}
-                        className={`mkt25-market-art rounded-2xl bg-gradient-to-b ${rCfg.auraGradient} p-3 flex items-center justify-center cursor-pointer relative group`}
+                        className={`rounded-2xl bg-gradient-to-b ${rCfg.auraGradient} p-3 flex items-center justify-center cursor-pointer relative group`}
                       >
-                        <SneakerSVG spec={item.spec} size={195} />
+                        <LegacyMarketSneakerSVG spec={item.spec} size={195} />
                         <span className="absolute bottom-2 right-2 text-[10px] bg-white/85 px-2 py-0.5 rounded-full font-bold opacity-0 group-hover:opacity-100 transition">
                           詳細・ハッシュ検証
                         </span>
                       </div>
 
                       <div className="mt-3">
-                        <div className="mkt25-market-title flex items-center justify-between">
-                          <h3 className="font-extrabold text-sm text-[#49333F] break-words">{item.spec.name}</h3>
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-extrabold text-sm text-[#49333F] truncate">{item.spec.name}</h3>
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FFF5F8] border border-[#F5B8D0]">
                             {item.spec.type}
                           </span>
@@ -3443,7 +3699,7 @@ routePoints={gpsSession.routePoints}
                       </div>
                     </div>
 
-                    <div className="mkt25-market-buy mt-4 pt-3 border-t border-[#F5B8D0]/50 flex items-center justify-between gap-2">
+                    <div className="mt-4 pt-3 border-t border-[#F5B8D0]/50 flex items-center justify-between gap-2">
                       <div>
                         <p className="text-[10px] text-[#49333F]/60">Genesis 予定価格</p>
                         <p className="text-base font-black text-[#49333F]">
@@ -3456,7 +3712,7 @@ routePoints={gpsSession.routePoints}
                         onClick={() => setEscrowNoticeListing(item)}
                         className="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#EC78A7] to-[#D96B98] text-white text-xs font-bold shadow-sm hover:brightness-105 transition"
                       >
-                        購入詳細
+                        購入手続き
                       </button>
                     </div>
                   </div>
@@ -4025,7 +4281,7 @@ routePoints={gpsSession.routePoints}
                 RARITY_CONFIG[selectedSneakerDetail.rarity].auraGradient
               } p-5 flex items-center justify-center border border-[#F5B8D0]/60`}
             >
-              <SneakerSVG spec={selectedSneakerDetail} size={250} />
+              <LegacyMarketSneakerSVG spec={selectedSneakerDetail} size={250} />
             </div>
 
             <div>
@@ -4074,7 +4330,7 @@ routePoints={gpsSession.routePoints}
             </div>
 
             <div className="p-3.5 rounded-2xl bg-[#FFF5F8] border border-[#F5B8D0] flex items-center gap-3">
-              <SneakerSVG spec={escrowNoticeListing.spec} size={95} />
+              <LegacyMarketSneakerSVG spec={escrowNoticeListing.spec} size={95} />
               <div>
                 <p className="text-xs font-extrabold">{escrowNoticeListing.spec.name}</p>
                 <p className="text-[11px] font-mono text-[#49333F]/70">
