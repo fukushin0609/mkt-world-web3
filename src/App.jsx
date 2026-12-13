@@ -1,3 +1,4 @@
+import { shoeSvg as mktShoeArt } from './mkt-sneaker-art.mjs';
 import ApprovedMarket from "./ApprovedMarket.jsx";
 import {useContext as usePremiumContext} from 'react';
 import {PremiumGachaConnection} from './premium-gacha-connection.js';
@@ -469,7 +470,7 @@ function generateSneakerSpec(rawDesignId) {
  * Renders multi-layered vector geometry with pearl luster, metallic gold/silver gradients,
  * crystal gemstones, satin ribbons, angel wings, and crown embellishments.
  */
-const SneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
+const MktOriginalSneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
   const { designId, rarity, palette, traits } = spec;
   const uid = `snk-${designId}-${Math.round(size)}`;
   const isLegendary = rarity === 'LEGENDARY';
@@ -722,6 +723,17 @@ const SneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
       </g>
     </svg>
   );
+});
+
+// MKT ART V3: app-only design preview, never changes minted metadata.
+const SneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
+  const id = Number(spec?.designId);
+  const src = React.useMemo(() => Number.isInteger(id) && id >= 1 && id <= 100000
+    ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mktShoeArt(id)) : null, [id]);
+  if (!src) return <MktOriginalSneakerSVG spec={spec} size={size} className={className}/>;
+  return <img src={src} width={size} height={Math.round(size*205/290)}
+    alt={`${spec.name || 'MKT shoe'}（開発デザイン見本）`} className={`select-none ${className}`}
+    draggable={false} style={{maxWidth:'100%',height:'auto',objectFit:'contain'}}/>;
 });
 
 // ----------------------------------------------------------------------------
