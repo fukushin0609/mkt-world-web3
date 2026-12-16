@@ -1,4 +1,5 @@
-import { exhibitionIds, marketHour } from './mkt-rotation.mjs';
+import { exhibitionIds } from './mkt-rotation.mjs';
+import { approvedShoeImage, rotationBucket } from './mkt-approved-shoes.mjs';
 import { shoeSvg as mktShoeArt } from './mkt-sneaker-art.mjs';
 import ApprovedMarket from "./ApprovedMarket.jsx";
 import {useContext as usePremiumContext} from 'react';
@@ -471,6 +472,11 @@ function generateSneakerSpec(rawDesignId) {
  * Renders multi-layered vector geometry with pearl luster, metallic gold/silver gradients,
  * crystal gemstones, satin ribbons, angel wings, and crown embellishments.
  */
+function ApprovedExhibitionImage({spec,size}) {
+  const src = approvedShoeImage(spec);
+  if (!src) return <SneakerSVG spec={spec} size={size} />;
+  return <img src={src} alt={spec.name} width={size} decoding="async" loading="lazy" style={{width:'100%',maxWidth:size*1.35,aspectRatio:'1 / 1',objectFit:'contain',display:'block'}} />;
+}
 const MktOriginalSneakerSVG = React.memo(({ spec, size = 220, className = '' }) => {
   const { designId, rarity, palette, traits } = spec;
   const uid = `snk-${designId}-${Math.round(size)}`;
@@ -2817,9 +2823,9 @@ const startRealGpsWalk = async () => {
   // --------------------------------------------------------------------------
   // F. GENESIS MARKETPLACE CATALOG PREVIEW (OFFICIAL TREASURY DESIGNS)
   // --------------------------------------------------------------------------
-  const [mktExhibitionHour, setMktExhibitionHour] = useState(() => marketHour());
+  const [mktExhibitionHour, setMktExhibitionHour] = useState(() => rotationBucket());
   useEffect(() => {
-    const update = () => setMktExhibitionHour(marketHour());
+    const update = () => setMktExhibitionHour(rotationBucket());
     const timer = setInterval(update, 1000);
     document.addEventListener('visibilitychange', update);
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', update); };
@@ -2829,7 +2835,7 @@ const startRealGpsWalk = async () => {
     const sampleIds = exhibitionIds(mktExhibitionHour);
     return sampleIds
       .map((id) => {
-        const spec = generateSneakerSpec(id);
+        const originalSpec = generateSneakerSpec(id); const spec = {...originalSpec, mktApprovedExhibition: originalSpec.rarity !== "LEGENDARY"};
         const basePriceSol =
           spec.rarity === 'COMMON'
             ? 0.45
@@ -3841,7 +3847,7 @@ routePoints={gpsSession.routePoints}
 
             <div role="status" style={{fontSize:12,padding:'10px 12px',borderRadius:14,background:'#fff5f8',color:'#76475c'}}>
               運営の展示ラインナップ・全40枠（絞り込み前）<br/>
-              毎時10枠更新 ／ 次回 {new Date((mktExhibitionHour+1)*3600000).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}<br/>
+              45分ごとに40枠更新 ／ 次回 {new Date((mktExhibitionHour+1)*2700000).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}<br/>
               展示専用・NFT未発行・売買未開放。入れ替えは売却を意味しません。
             </div>
             {/* Genesis Collection Grid */}
@@ -3867,7 +3873,7 @@ routePoints={gpsSession.routePoints}
                         onClick={() => setSelectedSneakerDetail(item.spec)}
                         className={`rounded-2xl bg-gradient-to-b ${rCfg.auraGradient} p-3 flex items-center justify-center cursor-pointer relative group`}
                       >
-                        <SneakerSVG spec={item.spec} size={195} />
+                        <ApprovedExhibitionImage spec={item.spec} size={195} />
                         <span className="absolute bottom-2 right-2 text-[10px] bg-white/85 px-2 py-0.5 rounded-full font-bold opacity-0 group-hover:opacity-100 transition">
                           詳細・ハッシュ検証
                         </span>
@@ -4484,13 +4490,13 @@ routePoints={gpsSession.routePoints}
                 RARITY_CONFIG[selectedSneakerDetail.rarity].auraGradient
               } p-5 flex items-center justify-center border border-[#F5B8D0]/60`}
             >
-              <SneakerSVG spec={selectedSneakerDetail} size={250} />
+              {selectedSneakerDetail.mktApprovedExhibition ? <ApprovedExhibitionImage spec={selectedSneakerDetail} size={250} /> : <SneakerSVG spec={selectedSneakerDetail} size={250} />}
             </div>
 
             <div>
               <h4 className="text-lg font-extrabold">{selectedSneakerDetail.name}</h4>
               <p className="text-[11px] font-mono text-[#49333F]/70">
-                Design Hash: {selectedSneakerDetail.designHash} • Type: {selectedSneakerDetail.type}
+                {selectedSneakerDetail.mktApprovedExhibition ? '展示画像・既存カタログHash: ' : 'Design Hash: '}{selectedSneakerDetail.designHash} • Type: {selectedSneakerDetail.type}
               </p>
             </div>
 
