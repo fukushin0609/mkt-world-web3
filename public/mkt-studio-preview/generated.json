@@ -22,5 +22,26 @@
     "name": "Split Sole Runner 03D2",
     "rank": "COMMON",
     "type": "JOGGER"
+  },
+  {
+    "id": "ai-4b5e14bb93f0d23cfbb9",
+    "name": "Knit Jogger With Seamless Low Upper FBB9",
+    "rank": "COMMON",
+    "type": "JOGGER",
+    "shapeId": "knit-01"
+  },
+  {
+    "id": "ai-532ee02743b6727be78e",
+    "name": "Wide Trail Shoe With Angular Heel E78E",
+    "rank": "COMMON",
+    "type": "JOGGER",
+    "shapeId": "trail-03"
+  },
+  {
+    "id": "ai-b300dc621c17fa430bd5",
+    "name": "Sleek Racing Flat With Pointed Toe 0BD5",
+    "rank": "COMMON",
+    "type": "RUNNER",
+    "shapeId": "race-01"
   }
 ]
