@@ -1,5 +1,5 @@
 import { exhibitionIds } from './mkt-rotation.mjs';
-import { approvedShoeImage, rotationBucket } from './mkt-approved-shoes.mjs';
+import { approvedShoeImage, rotationBucket, uniqueExhibitionIds } from './mkt-approved-shoes.mjs';
 import { shoeSvg as mktShoeArt } from './mkt-sneaker-art.mjs';
 import ApprovedMarket from "./ApprovedMarket.jsx";
 import {useContext as usePremiumContext} from 'react';
@@ -2832,10 +2832,10 @@ const startRealGpsWalk = async () => {
   }, []);
   const genesisShowcaseListings = useMemo(() => {
     const legacyIds = [12, 1480, 41250, 55890, 72410, 84320, 91500, 96420, 99108, 99888];
-    const sampleIds = exhibitionIds(mktExhibitionHour);
+    const sampleIds = uniqueExhibitionIds(exhibitionIds(mktExhibitionHour));
     return sampleIds
       .map((id) => {
-        const originalSpec = generateSneakerSpec(id); const spec = {...originalSpec, mktApprovedExhibition: originalSpec.rarity !== "LEGENDARY"};
+        const originalSpec = generateSneakerSpec(id); const spec = {...originalSpec, mktApprovedExhibition: true};
         const basePriceSol =
           spec.rarity === 'COMMON'
             ? 0.45
