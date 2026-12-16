@@ -4,5 +4,23 @@
     "name": "Sculpted Cushion 03DB",
     "rank": "COMMON",
     "type": "TRAINER"
+  },
+  {
+    "id": "ai-313d77ba3f3aca9cfc68",
+    "name": "Wide Skate FC68",
+    "rank": "COMMON",
+    "type": "WALKER"
+  },
+  {
+    "id": "ai-72d622eec8eaec5bd260",
+    "name": "Chunky Trail D260",
+    "rank": "COMMON",
+    "type": "WALKER"
+  },
+  {
+    "id": "ai-a4174465e849d98003d2",
+    "name": "Split Sole Runner 03D2",
+    "rank": "COMMON",
+    "type": "JOGGER"
   }
 ]
