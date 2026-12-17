@@ -3134,7 +3134,7 @@ const startRealGpsWalk = async () => {
 
                   {equippedSneaker.image ? (
   <img
-    src={equippedSneaker.image}
+    src={equippedSneaker.image} data-premium-art="home"
     alt={equippedSneaker.name}
     className="w-full max-w-[200px] mx-auto rounded-3xl object-contain"
   />
@@ -3560,7 +3560,7 @@ routePoints={gpsSession.routePoints}
             TAB 2: SNEAKERS (COLLECTION, 100K CATALOG, UPGRADE, MINT, EVOLUTION)
             ------------------------------------------------------------------ */}
         {activeTab === 'sneakers' && (
-          <div className="space-y-5">
+          <div className="premium-v1-page premium-v1-sneakers space-y-5">
             <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-extrabold text-[#49333F]">マイシューズ & 育成システム</h2>
@@ -3591,7 +3591,7 @@ routePoints={gpsSession.routePoints}
   <div key={shoe.nftId}
     className="bg-white rounded-3xl p-5 border border-pink-200 shadow-md space-y-3">
 
-    <img src={shoe.image}
+    <img src={shoe.image} data-premium-art="owned"
       loading={index === 0 ? 'eager' : 'lazy'}
       decoding="async"
       alt={shoe.name}
@@ -3936,7 +3936,7 @@ routePoints={gpsSession.routePoints}
             TAB 4: GLOBAL RANKING & LEAGUES
             ------------------------------------------------------------------ */}
         {activeTab === 'ranking' && (
-          <div className="space-y-5">
+          <div className="premium-v1-page premium-v1-ranking space-y-5">
             <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] space-y-3">
               <div className="flex items-center justify-between">
                 <div>
@@ -3985,7 +3985,7 @@ routePoints={gpsSession.routePoints}
             TAB 5: WALLET (SPENDING vs VAULT, SOL / USDC / MKT / MKW)
             ------------------------------------------------------------------ */}
         {activeTab === 'wallet' && (
-          <div className="space-y-5">
+          <div className="premium-v1-page premium-v1-wallet space-y-5">
             <DevnetBalanceLookup />
             {/* Top Segmented Toggle: Spending vs Vault */}
             <div className="bg-white/90 p-1.5 rounded-full border border-[#F5B8D0] grid grid-cols-2 max-w-md mx-auto shadow-xs">
