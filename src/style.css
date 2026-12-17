@@ -222,3 +222,26 @@ div:has(> [data-premium-art="home"]) h2 {
     transition: none;
   }
 }
+
+/* MKT SAKURA UI */
+.mkt-sakura-header{background:linear-gradient(115deg,#fbd7e9,#fff5fa 55%,#f4d3e5)!important;border-bottom:1px solid #fff!important;box-shadow:0 3px 15px #ab52751a}
+.mkt-sakura-header>div:first-child{gap:5px!important;padding:9px 10px!important;flex-wrap:nowrap!important}
+.mkt-sakura-header button{flex-shrink:0}
+.mkt-sakura-header button:has(svg.lucide-crown){gap:6px!important;white-space:nowrap}
+.mkt-sakura-header button:has(svg.lucide-crown) p{letter-spacing:.13em!important;word-spacing:.23em!important;font-size:9px!important;white-space:nowrap}
+.mkt-sakura-header button:has(svg.lucide-crown) span:first-child{font-size:clamp(12px,4vw,19px)!important;letter-spacing:0!important;white-space:nowrap;color:#6c2847!important}
+.mkt-sakura-header button[aria-label]{padding:7px!important;box-shadow:0 2px 5px #b6638c22,inset 0 1px white}
+.mkt-sakura-home{background:radial-gradient(ellipse at 10% 10%,#f8cae1,transparent 55%),linear-gradient(145deg,#fff0f7,#fff9fa);border-radius:24px;padding:4px;}
+.mkt-sakura-hero{background:linear-gradient(150deg,#f9d4e7,#fff9fb 70%,#fce3f0)!important;border:2px solid white!important;box-shadow:0 9px 24px #b05e8829!important;padding:12px!important}
+.mkt-sakura-stage{position:relative;isolation:isolate;width:100%;aspect-ratio:700/380;overflow:hidden;border-radius:18px;background:#f8d4e6 url('/mkt-sakura/stage.svg') center/100% 100% no-repeat;box-shadow:inset 0 0 0 1px #fff9}
+.mkt-sakura-stage img.mkt-sakura-cutout,.mkt-sakura-stage img.mkt-sakura-reflect{position:absolute;width:74%!important;max-width:none!important;height:auto!important;left:13%;bottom:25%;margin:0!important;border-radius:0!important;filter:none!important;display:block!important}
+.mkt-sakura-stage img.mkt-sakura-reflect{bottom:25%;transform:translateY(100%) scaleY(-1);opacity:.28;mask-image:linear-gradient(to top,#000,transparent 65%);pointer-events:none}
+.mkt-sakura-original{width:100%;height:100%;display:grid;place-items:center}.mkt-sakura-original img,.mkt-sakura-original svg{max-width:85%!important;max-height:94%!important;width:auto!important;height:auto!important;object-fit:contain!important;margin:0!important}
+.mkt-sakura-hero h2{color:#752b4e!important;font-size:clamp(18px,5.5vw,27px)!important;line-height:1.2}
+.mkt-sakura-controls{display:flex!important;flex-direction:column;gap:8px}.mkt-sakura-controls>*{margin:0!important}
+.mkt-sakura-controls>button{order:-1;min-height:51px;border:2px solid #e9bc76!important;background:linear-gradient(180deg,#fca9cf 0%,#e768a6 44%,#c53778 51%,#ab3066 100%)!important;box-shadow:inset 0 2px 2px #fff9,0 5px 13px #be45864a!important;font-size:21px!important;letter-spacing:.13em!important}
+.mkt-sakura-controls>button:disabled{opacity:.48;filter:saturate(.35)}
+.mkt-sakura-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center;align-items:start}
+.mkt-sakura-gauge{position:relative;aspect-ratio:1;width:min(100%,150px);margin:auto;filter:drop-shadow(0 4px 6px #ae5c8e24)}.mkt-sakura-gauge svg{display:block;width:100%;height:100%;aspect-ratio:1}.mkt-sakura-gauge>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;color:#762a4d}.mkt-sakura-gauge span{font-size:12px;font-weight:700}.mkt-sakura-gauge strong{font-size:clamp(13px,4.3vw,19px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mkt-sakura-mission-banner{display:flex;align-items:center;min-height:100px;background:linear-gradient(115deg,#f9d6e9,#fff8fc);border:1px solid #e9c080;border-radius:20px;overflow:hidden;box-shadow:0 4px 12px #b5608c22}.mkt-sakura-mission-banner img{width:29%;max-width:115px;align-self:end;object-fit:contain}.mkt-sakura-mission-banner>div{display:flex;flex-direction:column;gap:7px;padding:8px;min-width:0;color:#942e5b}.mkt-sakura-mission-banner strong{font-size:19px}.mkt-sakura-mission-banner span{font-size:13px;font-weight:700}
+.mkt-six-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;background:linear-gradient(#fffafd,#fff1f8)!important}.mkt-six-nav .mkt-nav-item{flex:1;min-width:0}.mkt-sakura-wallet-setting{padding:10px;border:1px solid #efc9de;border-radius:12px;font-size:12px}.mkt-sakura-wallet-setting button{padding:8px;color:#9e3265;font-weight:bold;text-decoration:underline}

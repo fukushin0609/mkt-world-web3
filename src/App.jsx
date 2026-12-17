@@ -1,3 +1,4 @@
+import SakuraGauge from './SakuraGauge.jsx';
 import { exhibitionIds } from './mkt-rotation.mjs';
 import { approvedShoeImage, rotationBucket, uniqueExhibitionIds } from './mkt-approved-shoes.mjs';
 import { shoeSvg as mktShoeArt } from './mkt-sneaker-art.mjs';
@@ -2913,7 +2914,7 @@ const startRealGpsWalk = async () => {
       {/* ====================================================================
           TOP HEADER BAR (User Profile, Balances, Energy, Notifications, Settings)
           ==================================================================== */}
-      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
+      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           {/* Left: Brand & Player Level Pill */}
           <div className="flex items-center gap-2.5">
@@ -2936,7 +2937,7 @@ const startRealGpsWalk = async () => {
                   </span>
                 </div>
                 <p className="text-[10px] tracking-[0.18em] text-[#EC78A7] font-semibold">
-                  {t.subtitle}
+                  {t.subtitle === 'MOVE TO EARN' ? 'MOVE TO EARN' : t.subtitle}
                 </p>
               </div>
             </button>
@@ -2973,21 +2974,7 @@ const startRealGpsWalk = async () => {
 
           {/* Right: Wallet Status + Notification + Profile + Settings */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <button
-              onClick={() => setShowOnboardingModal(true)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 ${
-                walletState.connected
-                  ? 'bg-[#D5F5E3]/70 border-[#88D8B0] text-[#23533A]'
-                  : 'bg-gradient-to-r from-[#F9D5E5] to-[#F5B8D0] border-[#EC78A7]/50 text-[#49333F] hover:brightness-95'
-              }`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  walletState.connected ? 'bg-emerald-500 animate-pulse' : 'bg-[#EC78A7]'
-                }`}
-              />
-              <span>{walletState.connected ? formatAddress(walletState.publicKey) : t.connectWallet}</span>
-            </button>
+
 
             <button
               onClick={() => setShowNotificationsModal(true)}
@@ -3025,9 +3012,9 @@ const startRealGpsWalk = async () => {
             TAB 1: HOME SCREEN
             ------------------------------------------------------------------ */}
         {activeTab === 'home' && (
-          <div className="space-y-5">
+          <div className="mkt-sakura-home space-y-5">
             {/* CENTER STAGE: EQUIPPED SNEAKER OR MANDATORY MARKETPLACE GATE */}
-            <section className="bg-white/95 backdrop-blur-xl rounded-[32px] p-4 sm:p-6 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] relative overflow-hidden">
+            <section className="mkt-sakura-hero bg-white/95 backdrop-blur-xl rounded-[32px] p-4 sm:p-6 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] relative overflow-hidden">
               {/* Subtle Pearl Shimmer Corner */}
               <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-gradient-to-br from-[#F9D5E5]/60 to-[#E6D9FF]/40 blur-2xl pointer-events-none" />
 
@@ -3132,7 +3119,7 @@ const startRealGpsWalk = async () => {
                     </span>
                   </div>
 
-                  {equippedSneaker.image ? (
+                  <div className="mkt-sakura-stage">{equippedSneaker.name === 'Pink Dream #00001' && equippedSneaker.rarity === 'COMMON' ? <><img className="mkt-sakura-reflect" src="/mkt-sakura/pink-dream.webp" alt="" aria-hidden="true"/><img className="mkt-sakura-cutout" src="/mkt-sakura/pink-dream.webp" alt={equippedSneaker.name}/></> : <div className="mkt-sakura-original">{equippedSneaker.image ? (
   <img
     src={equippedSneaker.image} data-premium-art="home"
     alt={equippedSneaker.name}
@@ -3140,7 +3127,7 @@ const startRealGpsWalk = async () => {
   />
 ) : (
   <SneakerSVG spec={equippedSneaker} size={200} />
-)}
+)}</div>}</div>
 
                   <div>
                     <h2 className="text-xl font-extrabold text-[#49333F]">{equippedSneaker.name}</h2>
@@ -3157,59 +3144,10 @@ const startRealGpsWalk = async () => {
                   </button>
                 </div>
               )}
-<div className="relative z-10 mt-3 space-y-3"><div className="grid grid-cols-2 gap-3">              {/* Energy Card */}
-              <div className="min-w-0 text-center p-1">
-                <div className="flex flex-col items-center gap-1 text-xs text-[#49333F]/70 mb-1">
-                  <span className="flex items-center gap-1 font-semibold">
-                    <Zap className="w-3.5 h-3.5 text-[#EC78A7]" /> {t.energy}
-                  </span>
-                  <span className="font-bold text-lg text-center text-[#49333F]">
-                    {Number(playerStats.currentEnergy).toFixed(2)} / {Number(playerStats.maxEnergy).toFixed(2)}
-                  </span>
-                </div>
-                <div className="w-full h-2.5 rounded-full bg-[#FFF5F8] border border-[#F5B8D0]/50 overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#F5B8D0] to-[#EC78A7] transition-all"
-                    style={{
-                      width: `${
-                        playerStats.maxEnergy > 0
-                          ? (playerStats.currentEnergy / playerStats.maxEnergy) * 100
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-                {walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && (
-                  <button type="button" onClick={()=>setShowSettingsModal(true)} className="mt-1 text-[10px] text-rose-600 underline">同期を確認</button>
-                )}
-              </div>
-
-
-<div className="min-w-0 p-1 text-center">
-  <p className="text-xs font-semibold text-[#49333F]/70">
-    耐久値
-  </p>
-  <p className="font-bold text-lg mt-1">
-    {equippedSneaker?.durability ??
-     (equippedSneaker && playerStats.sneakerCount === 1
-       ? playerStats.serverShoeDurability
-       : null) ?? '--'} / 100
-  </p>
-  <div className="w-full h-2.5 rounded-full bg-[#FFF5F8] border border-[#F5B8D0]/50 overflow-hidden">
-    <div
-      className="h-full bg-[#EC78A7] rounded-full"
-      style={{
-        width: `${Math.max(0,Math.min(100,
-          equippedSneaker?.durability ??
-          (equippedSneaker && playerStats.sneakerCount === 1
-            ? playerStats.serverShoeDurability
-            : null) ?? 0
-        ))}%`
-      }}
-    />
-  </div>
-</div>
-</div><button
+<div className="relative z-10 mt-3 space-y-3 mkt-sakura-controls"><div className="mkt-sakura-meters">
+<div><SakuraGauge label="エナジー" value={playerStats.currentEnergy} max={playerStats.maxEnergy} energy />
+{walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && <button type="button" onClick={()=>setShowSettingsModal(true)} className="text-xs text-rose-600 underline">同期を確認</button>}</div>
+<SakuraGauge label="耐久値" value={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} max={100}/></div><button
 
 onClick={() => {
   unlockWalkSound();
@@ -3768,8 +3706,8 @@ routePoints={gpsSession.routePoints}
         {/* ------------------------------------------------------------------
             TAB 3: NFT MARKETPLACE (REAL ESCROW TRANSPARENCY & FEE SPLIT)
             ------------------------------------------------------------------ */}
-        {activeTab === 'mission' && (
-          <section className="mkt-missions" aria-label="ミッション">
+        {(activeTab === 'home' || activeTab === 'mission') && (
+          <section className="mkt-missions mkt-sakura-missions" aria-label="ミッション"><div className="mkt-sakura-mission-banner"><img src="/mkt-sakura/ambassador.webp" alt="MKT WORLD アンバサダー"/><div><strong>ミッション</strong><span>今日もコツコツ歩行</span></div></div>
             <h2>✦ ミッション ✦</h2><p>毎日の一歩を、特別な達成に。</p>
             {[["今日のウォーキング",playerStats.todayDistanceKm,3],["累計ウォーキング",playerStats.totalDistanceKm,100],["連続歩行記録",playerStats.streakDays,7]].map(([label,value,target],i)=>{
               const valid=!!gameSession && Number.isFinite(value);
@@ -4208,7 +4146,7 @@ routePoints={gpsSession.routePoints}
           {[
             { id: 'home', label: t.navHome, icon: Home },
             { id: 'sneakers', label: t.navSneakers, icon: Footprints },
-            { id: 'mission', label: 'ミッション', icon: ClipboardCheck },
+
             { id: 'market', label: t.navMarket, icon: Store },
             { id: 'ranking', label: t.navRanking, icon: Trophy },
             { id: 'wallet', label: t.navWallet, icon: Wallet },
@@ -4653,6 +4591,7 @@ routePoints={gpsSession.routePoints}
               </div>
             )}
 
+            <div className="mkt-sakura-wallet-setting"><p>ウォレット接続状況：{walletState.connected ? formatAddress(walletState.publicKey) : '未接続'}</p><button type="button" onClick={()=>{setShowSettingsModal(false);setShowOnboardingModal(true);}}>接続・アカウント管理</button></div>
             {/* Language Selector */}
             <div className="space-y-1.5">
               <label className="text-xs font-extrabold flex items-center gap-1.5">
