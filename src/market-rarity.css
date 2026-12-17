@@ -16,3 +16,15 @@
 .amkt .rarity-disabled,.studio-market .rarity-disabled{opacity:.55;cursor:not-allowed;background:#a17b8c;color:white;box-shadow:none}
 .amkt .rarity-card button:focus-visible,.studio-market .rarity-card button:focus-visible{outline:2px solid #b8427f;outline-offset:2px}
 .amkt .rarity-card.amkt-detail .rarity-art img,.studio-market .studio-overlay .rarity-art img{max-height:unset}
+
+/* V2: one continuous card surface, no inner picture frame. */
+.amkt .rarity-card .rarity-art,.studio-market .rarity-card .rarity-art{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none!important;}
+.amkt .rarity-card .rarity-art img,.studio-market .rarity-card .rarity-art img{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;}
+.amkt .rarity-3,.studio-market .rarity-3{background:radial-gradient(ellipse at 50% 32%,#ffffff 0%,#f3e6ff 38%,transparent 70%),linear-gradient(145deg,#e8d4fb,#fdfaff 65%,#ead5fa);border-color:#bd92e4;box-shadow:0 4px 15px #a66cce26,inset 0 0 0 1px #fff;}
+.amkt .rarity-4,.studio-market .rarity-4{background:radial-gradient(ellipse at 50% 32%,#fffef7 0%,#ffedb9 38%,transparent 72%),linear-gradient(145deg,#f5d37d,#fffaf0 62%,#f4d98c);border-color:#d9ae51;box-shadow:0 4px 15px #c79a3b30,inset 0 0 0 1px #fff;}
+.amkt .rarity-3 .amkt-rank,.studio-market .rarity-3 .studio-rank{background:linear-gradient(145deg,#f6e8ff,#dbc0f7);color:#652794;}
+.amkt .rarity-4 .amkt-rank,.studio-market .rarity-4 .studio-rank{background:linear-gradient(145deg,#fff9da,#f5d077);color:#744608;}
+.amkt .rarity-3 .rarity-art::before,.studio-market .rarity-3 .rarity-art::before,.amkt .rarity-4 .rarity-art::before,.studio-market .rarity-4 .rarity-art::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 10% 24%,#fff 0 1px,transparent 4px),radial-gradient(circle at 89% 18%,#fff 0 1.5px,transparent 5px),radial-gradient(circle at 78% 8%,#fff 0 1px,transparent 3px),radial-gradient(circle at 8% 70%,#fff 0 1px,transparent 4px),radial-gradient(circle at 95% 66%,#fff 0 1px,transparent 4px);opacity:.88;}
+.amkt .rarity-4 .rarity-art::after,.studio-market .rarity-4 .rarity-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 28%,#ffffff75 47%,transparent 66%);transform:translateX(-110%);animation:mkt-rarity-shimmer-v2 7s ease-in-out infinite;z-index:0;}
+@keyframes mkt-rarity-shimmer-v2{0%,35%{transform:translateX(-110%)}70%,100%{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){.amkt .rarity-4 .rarity-art::after,.studio-market .rarity-4 .rarity-art::after{animation:none;display:none}}
