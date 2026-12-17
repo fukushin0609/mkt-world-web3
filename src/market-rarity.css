@@ -216,3 +216,34 @@
   display: none !important;
   animation: none !important;
 }
+
+
+/* MKT FRAME FIT V4 */
+
+.studio-market .studio-grid > .rarity-card .rarity-art,
+.studio-market .studio-overlay .rarity-card .rarity-art {
+  display: block !important;
+  aspect-ratio: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.studio-market .studio-grid > .rarity-card .rarity-art img,
+.studio-market .studio-overlay .rarity-card .rarity-art img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
