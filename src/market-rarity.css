@@ -28,3 +28,8 @@
 .amkt .rarity-4 .rarity-art::after,.studio-market .rarity-4 .rarity-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 28%,#ffffff75 47%,transparent 66%);transform:translateX(-110%);animation:mkt-rarity-shimmer-v2 7s ease-in-out infinite;z-index:0;}
 @keyframes mkt-rarity-shimmer-v2{0%,35%{transform:translateX(-110%)}70%,100%{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){.amkt .rarity-4 .rarity-art::after,.studio-market .rarity-4 .rarity-art::after{animation:none;display:none}}
+
+/* Natural shoe artwork: preserve original artwork and its original shadow. */
+.studio-market .rarity-card .rarity-art{border-radius:12px!important;overflow:hidden;background:transparent!important;}
+.studio-market .rarity-card .rarity-art img{border-radius:12px!important;}
+.studio-market .rarity-card .rarity-art::before,.studio-market .rarity-card .rarity-art::after{display:none!important;animation:none!important;}
