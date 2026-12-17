@@ -1,4 +1,5 @@
 import SakuraGauge from './SakuraGauge.jsx';
+import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
 import './sakura-v3/live.css';
 import sakuraHeader from './sakura-v3/header.webp';
@@ -3117,13 +3118,13 @@ const startRealGpsWalk = async () => {
                 <div className="v3-live-equipped">
                   <div className="v3-meta">
                     <span className="v3-pill v3-rank">{equippedSneaker.rarity}</span>
-                    <span className="v3-pill">Lv.{equippedSneaker.level} / 30</span>
+                    <div className="v4-compact-stats" aria-label="プレイヤー進捗"><span>累計 <b>{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? playerStats.totalDistanceKm.toFixed(3) : '—'} km</b></span><span>連続 <b>{gameSession && Number.isFinite(playerStats.streakDays) ? playerStats.streakDays : '—'} 日</b></span><span>プレイヤー <b>Lv.{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? Math.floor(playerStats.totalDistanceKm / 2) + 1 : '—'}</b></span></div><span className="v3-pill v4-shoe-level">Lv.{equippedSneaker.level} / 30</span>
                   </div>
                   <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
-                    {equippedSneaker.image ? <img src={equippedSneaker.image} data-premium-art="home" className="v3-art" alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
+                    {equippedSneaker.image ? <img src={ownedDisplayArt(equippedSneaker, import.meta.env.BASE_URL)} className="v3-art" alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
                   </button>
                   <button type="button" className="v3-live-name-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
-                    <h2 className="v3-name">{equippedSneaker.name}</h2>
+                    <h2 className="v3-name">{String(equippedSneaker.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
                     <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>
                 </div>
@@ -3351,132 +3352,6 @@ routePoints={gpsSession.routePoints}
               </section>
             )}
 
-<section className="grid grid-cols-2 gap-2 bg-white/90 rounded-3xl p-3 border border-[#F5B8D0]/70">              {/* Today's MKW Card */}
-              <div className="min-w-0 pr-2">
-                <div className="flex flex-wrap items-center gap-1 text-xs text-[#49333F]/70 mb-1">
-                  <span className="font-semibold">{t.todayMkw}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FFF5F8] border border-[#F5B8D0]">
-                    上限 {playerStats.dailyLimitMKW ?? 0} MKW
-                  </span>
-                </div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-xl font-extrabold text-[#49333F]">
-                    {playerStats.todayMkw.toFixed(2)}
-                  </span>
-                  <span className="text-xs font-bold text-[#EC78A7]">MKW</span>
-                </div>
-
-<div id="mkw-reward-gauge"
-  className="mt-2 space-y-1">
-
-  <div className="h-2.5 rounded-full bg-[#FCE7F3] overflow-hidden">
-    <div
-      className="h-full rounded-full bg-[#F5A3C7] transition-all duration-300"
-      style={{
-        width: `${playerStats.dailyLimitMKW > 0
-          ? Math.max(0, Math.min(100,
-            playerStats.todayMkw /
-            playerStats.dailyLimitMKW * 100))
-          : 0}%`
-      }}
-    />
-  </div>
-
-  <p className="text-[10px] text-[#C75B91]">
-    {playerStats.testRewardsEnabled
-      ? 'テスト報酬有効'
-      : 'テスト報酬停止中'}
-  </p>
-</div>
-
-
-              </div>
-
-              {/* MKT & MKW Mobile Balances */}
-              <div className="min-w-0 pl-2 border-l border-[#F5B8D0]/70 flex flex-col items-center justify-center gap-2">
-                <div className="flex items-center justify-center gap-1.5 text-xs text-[#49333F]/70">
-                  <span className="font-semibold">アプリ内残高</span>
-                  <Crown className="w-3.5 h-3.5 text-[#D4AF37]" />
-                </div>
-                <div className="w-full max-w-[112px] text-sm font-bold space-y-2 tabular-nums">
-                  <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 text-base [&>span:last-child]:text-right [&>span:last-child]:break-all">
-                    <span className="text-[#B8860B]">MKT</span>
-                    <span>{spendingText('MKT')}</span>
-                  </div>
-                  <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 text-base [&>span:last-child]:text-right [&>span:last-child]:break-all">
-                    <span className="text-slate-500">MKW</span>
-                    <span>{
-      Number.isFinite(playerStats.mkwBalance)
-        ? playerStats.mkwBalance.toFixed(2)
-        : '--'
-    }</span>
-                  </div>
-                </div>
-              </div>
-
-</section>
-            {/* BOTTOM METRICS GRID & LARGE START BUTTON */}
-            <section className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 bg-white/90 rounded-3xl p-3 border border-[#F5B8D0]/70">
-              <div className="min-w-0 px-1">
-                <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.distance}</p>
-                <p className="text-lg font-extrabold mt-0.5">
-                  {playerStats.todayDistanceKm.toFixed(2)} <span className="text-xs font-normal">km</span>
-                </p>
-              </div>
-              <div className="min-w-0 px-1">
-                <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.exp}</p>
-                <p className="text-lg font-extrabold mt-0.5">
-                  {playerStats.exp ?? 0} <span className="text-xs font-normal">EXP</span>
-                </p>
-              </div>
-              <div className="min-w-0 px-1">
-                <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.calories}</p>
-                <p className="text-lg font-extrabold mt-0.5">
-                  {Math.round(playerStats.todayDistanceKm * 58)} <span className="text-xs font-normal">kcal</span>
-                </p>
-              </div>
-              <div className="min-w-0 px-1">
-                <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.streak}</p>
-                <p className="text-lg font-extrabold mt-0.5">
-                  {playerStats.streakDays} <span className="text-xs font-normal">日</span>
-                </p>
-              </div>
-            </section>
-
-              <div className="w-full bg-white/90 rounded-3xl p-3 border border-[#F5B8D0] text-center">
-  <p className="text-xs text-[#49333F]/70">
-    累計歩行距離・レベル進捗
-  </p>
-  <p className="text-2xl font-black text-[#49333F]">
-    {playerStats.totalDistanceKm.toFixed(3)} km
-  </p>
-  <p className="text-lg font-bold text-[#EC78A7] mt-2">
-    プレイヤー Lv.{Math.floor(playerStats.totalDistanceKm / 2) + 1}
-  </p>
-  <p className="text-xs text-[#49333F]/70 mt-2">
-    次のレベルまで残り
-    {Math.max(0, Math.ceil(2000 - ((playerStats.totalDistanceKm * 1000) % 2000)))} m
-  </p>
-  <div className="w-full h-2 bg-pink-100 rounded-full mt-2 overflow-hidden">
-    <div className="h-full bg-pink-400 rounded-full"
-      style={{ width: `${((playerStats.totalDistanceKm % 2) / 2) * 100}%` }}
-    />
-  </div>
-</div>
-<section className="bg-white/90 rounded-3xl p-3 border border-[#F5B8D0]/70">              <div className="space-y-1 text-left">
-                <div className="flex items-center justify-start gap-2">
-                  <Award className="w-4 h-4 text-[#EC78A7]" />
-                  <h3 className="font-bold text-sm">{t.dailyMission}</h3>
-                </div>
-                <p className="text-xs text-[#49333F]/75">
-                  • オンチェーンNFTシューズを1足装備する（進捗: {ownedSneakers.length}/1）
-                </p>
-                <p className="text-xs text-[#49333F]/75">
-                  • 屋外GPS計測で 1.00 km 歩行する（進捗: {playerStats.todayDistanceKm.toFixed(2)}/1.00 km）
-                </p>
-              </div>
-
-</section>
           </div>
         )}
 
@@ -3515,7 +3390,7 @@ routePoints={gpsSession.routePoints}
   <div key={shoe.nftId}
     className="bg-white rounded-3xl p-5 border border-pink-200 shadow-md space-y-3">
 
-    <img src={shoe.image} data-premium-art="owned"
+    <img src={ownedDisplayArt(shoe, import.meta.env.BASE_URL)} data-premium-art="owned"
       loading={index === 0 ? 'eager' : 'lazy'}
       decoding="async"
       alt={shoe.name}
@@ -3692,7 +3567,7 @@ routePoints={gpsSession.routePoints}
         {/* ------------------------------------------------------------------
             TAB 3: NFT MARKETPLACE (REAL ESCROW TRANSPARENCY & FEE SPLIT)
             ------------------------------------------------------------------ */}
-        {(activeTab === 'home' || activeTab === 'mission') && (
+        {activeTab === 'mission' && (
           <section className="mkt-missions mkt-sakura-missions" aria-label="ミッション">{activeTab === 'mission' && <div className="mkt-sakura-mission-banner"><img src="/mkt-sakura/ambassador.webp" alt="MKT WORLD アンバサダー"/><div><strong>ミッション</strong><span>今日もコツコツ歩行</span></div></div>}
             <h2>✦ ミッション ✦</h2><p>毎日の一歩を、特別な達成に。</p>
             {[["今日のウォーキング",playerStats.todayDistanceKm,3],["累計ウォーキング",playerStats.totalDistanceKm,100],["連続歩行記録",playerStats.streakDays,7]].map(([label,value,target],i)=>{
@@ -3701,6 +3576,134 @@ routePoints={gpsSession.routePoints}
             })}
           </section>
         )}
+        {activeTab === 'mission' && (<div className="space-y-3" aria-label="歩行・報酬記録">
+<section className="grid grid-cols-2 gap-2 bg-white/90 rounded-3xl p-3 border border-[#F5B8D0]/70">              {/* Today's MKW Card */}
+              <div className="min-w-0 pr-2">
+                <div className="flex flex-wrap items-center gap-1 text-xs text-[#49333F]/70 mb-1">
+                  <span className="font-semibold">{t.todayMkw}</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FFF5F8] border border-[#F5B8D0]">
+                    上限 {playerStats.dailyLimitMKW ?? 0} MKW
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-xl font-extrabold text-[#49333F]">
+                    {playerStats.todayMkw.toFixed(2)}
+                  </span>
+                  <span className="text-xs font-bold text-[#EC78A7]">MKW</span>
+                </div>
+
+<div id="mkw-reward-gauge"
+  className="mt-2 space-y-1">
+
+  <div className="h-2.5 rounded-full bg-[#FCE7F3] overflow-hidden">
+    <div
+      className="h-full rounded-full bg-[#F5A3C7] transition-all duration-300"
+      style={{
+        width: `${playerStats.dailyLimitMKW > 0
+          ? Math.max(0, Math.min(100,
+            playerStats.todayMkw /
+            playerStats.dailyLimitMKW * 100))
+          : 0}%`
+      }}
+    />
+  </div>
+
+  <p className="text-[10px] text-[#C75B91]">
+    {playerStats.testRewardsEnabled
+      ? 'テスト報酬有効'
+      : 'テスト報酬停止中'}
+  </p>
+</div>
+
+
+              </div>
+
+              {/* MKT & MKW Mobile Balances */}
+              <div className="min-w-0 pl-2 border-l border-[#F5B8D0]/70 flex flex-col items-center justify-center gap-2">
+                <div className="flex items-center justify-center gap-1.5 text-xs text-[#49333F]/70">
+                  <span className="font-semibold">アプリ内残高</span>
+                  <Crown className="w-3.5 h-3.5 text-[#D4AF37]" />
+                </div>
+                <div className="w-full max-w-[112px] text-sm font-bold space-y-2 tabular-nums">
+                  <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 text-base [&>span:last-child]:text-right [&>span:last-child]:break-all">
+                    <span className="text-[#B8860B]">MKT</span>
+                    <span>{spendingText('MKT')}</span>
+                  </div>
+                  <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 text-base [&>span:last-child]:text-right [&>span:last-child]:break-all">
+                    <span className="text-slate-500">MKW</span>
+                    <span>{
+      Number.isFinite(playerStats.mkwBalance)
+        ? playerStats.mkwBalance.toFixed(2)
+        : '--'
+    }</span>
+                  </div>
+                </div>
+              </div>
+
+</section>
+            {/* BOTTOM METRICS GRID & LARGE START BUTTON */}
+            <section className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 bg-white/90 rounded-3xl p-3 border border-[#F5B8D0]/70">
+              <div className="min-w-0 px-1">
+                <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.distance}</p>
+                <p className="text-lg font-extrabold mt-0.5">
+                  {playerStats.todayDistanceKm.toFixed(2)} <span className="text-xs font-normal">km</span>
+                </p>
+              </div>
+              <div className="min-w-0 px-1">
+                <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.exp}</p>
+                <p className="text-lg font-extrabold mt-0.5">
+                  {playerStats.exp ?? 0} <span className="text-xs font-normal">EXP</span>
+                </p>
+              </div>
+              <div className="min-w-0 px-1">
+                <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.calories}</p>
+                <p className="text-lg font-extrabold mt-0.5">
+                  {Math.round(playerStats.todayDistanceKm * 58)} <span className="text-xs font-normal">kcal</span>
+                </p>
+              </div>
+              <div className="min-w-0 px-1">
+                <p className="text-[11px] text-[#49333F]/65 font-semibold">{t.streak}</p>
+                <p className="text-lg font-extrabold mt-0.5">
+                  {playerStats.streakDays} <span className="text-xs font-normal">日</span>
+                </p>
+              </div>
+            </section>
+
+              <div className="w-full bg-white/90 rounded-3xl p-3 border border-[#F5B8D0] text-center">
+  <p className="text-xs text-[#49333F]/70">
+    累計歩行距離・レベル進捗
+  </p>
+  <p className="text-2xl font-black text-[#49333F]">
+    {playerStats.totalDistanceKm.toFixed(3)} km
+  </p>
+  <p className="text-lg font-bold text-[#EC78A7] mt-2">
+    プレイヤー Lv.{Math.floor(playerStats.totalDistanceKm / 2) + 1}
+  </p>
+  <p className="text-xs text-[#49333F]/70 mt-2">
+    次のレベルまで残り
+    {Math.max(0, Math.ceil(2000 - ((playerStats.totalDistanceKm * 1000) % 2000)))} m
+  </p>
+  <div className="w-full h-2 bg-pink-100 rounded-full mt-2 overflow-hidden">
+    <div className="h-full bg-pink-400 rounded-full"
+      style={{ width: `${((playerStats.totalDistanceKm % 2) / 2) * 100}%` }}
+    />
+  </div>
+</div>
+<section className="bg-white/90 rounded-3xl p-3 border border-[#F5B8D0]/70">              <div className="space-y-1 text-left">
+                <div className="flex items-center justify-start gap-2">
+                  <Award className="w-4 h-4 text-[#EC78A7]" />
+                  <h3 className="font-bold text-sm">{t.dailyMission}</h3>
+                </div>
+                <p className="text-xs text-[#49333F]/75">
+                  • オンチェーンNFTシューズを1足装備する（進捗: {ownedSneakers.length}/1）
+                </p>
+                <p className="text-xs text-[#49333F]/75">
+                  • 屋外GPS計測で 1.00 km 歩行する（進捗: {playerStats.todayDistanceKm.toFixed(2)}/1.00 km）
+                </p>
+              </div>
+
+</section>
+</div>)}
         {activeTab === 'market' && (
           <ApprovedMarket>
           <div className="space-y-5">
