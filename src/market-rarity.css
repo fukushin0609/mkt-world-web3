@@ -33,3 +33,96 @@
 .studio-market .rarity-card .rarity-art{border-radius:12px!important;overflow:hidden;background:transparent!important;}
 .studio-market .rarity-card .rarity-art img{border-radius:12px!important;}
 .studio-market .rarity-card .rarity-art::before,.studio-market .rarity-card .rarity-art::after{display:none!important;animation:none!important;}
+
+
+/* MKT MARKET V3 - FRAME AND RANK ONLY */
+
+.studio-market .studio-grid > .rarity-card {
+  --frame: #bfc3cc;
+  --label-bg: #f0f1f3;
+  --label-text: #555963;
+
+  background: #fffcfd !important;
+  border: 1px solid #e5d4dd !important;
+  border-radius: 19px !important;
+  box-shadow: none !important;
+}
+
+/* COMMON */
+.studio-market .studio-grid > .rarity-0 {
+  --frame: #bfc3cc;
+  --label-bg: #f0f1f3;
+  --label-text: #555963;
+}
+
+/* UNCOMMON */
+.studio-market .studio-grid > .rarity-1 {
+  --frame: #80c6a1;
+  --label-bg: #e5f6ed;
+  --label-text: #28794d;
+}
+
+/* RARE */
+.studio-market .studio-grid > .rarity-2 {
+  --frame: #79a9e6;
+  --label-bg: #e7f0ff;
+  --label-text: #3265ae;
+}
+
+/* SUPER RARE */
+.studio-market .studio-grid > .rarity-3 {
+  --frame: #b68be2;
+  --label-bg: #f2e6ff;
+  --label-text: #8143b7;
+}
+
+/* LEGENDARY */
+.studio-market .studio-grid > .rarity-4 {
+  --frame: #d9b455;
+  --label-bg: #fff2ce;
+  --label-text: #96701b;
+}
+
+/* Rarity label */
+.studio-market .studio-grid
+> .rarity-card .studio-rank {
+  background: var(--label-bg) !important;
+  color: var(--label-text) !important;
+  border: 1px solid var(--frame) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+/* Image frame */
+.studio-market .studio-grid
+> .rarity-card .rarity-art {
+  border: 2px solid var(--frame) !important;
+  border-radius: 12px !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+
+/* Original image preservation */
+.studio-market .studio-grid
+> .rarity-card .rarity-art img {
+  object-fit: contain !important;
+  border-radius: 10px !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.studio-market .studio-grid
+> .rarity-card .rarity-art::before,
+.studio-market .studio-grid
+> .rarity-card .rarity-art::after {
+  display: none !important;
+  animation: none !important;
+}
+
+/* Neutral card divider */
+.studio-market .studio-grid
+> .rarity-card .rarity-purchase {
+  border-top-color: #e5d4dd !important;
+}
