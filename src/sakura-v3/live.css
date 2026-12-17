@@ -69,3 +69,94 @@
 .mkt-v3 .v5-home-equipment .mkt-equipment-slot small {
   display:none;
 }
+
+/* Sakura V6 viewport fit */
+
+.mkt-v3.v3-live-home {
+  width:100%;
+  max-width:440px;
+  box-sizing:border-box;
+  padding-bottom:8px;
+}
+
+.mkt-v3 .v3-live-hero .v3-art-button {
+  width:85%!important;
+  max-width:min(
+    340px,
+    calc(var(--mkt-view-height, 100dvh) * .43)
+  )!important;
+}
+
+.mkt-v3 .v5-home-equipment {
+  max-width:340px;
+}
+
+.mkt-v3 .v3-live-start-art {
+  object-fit:contain;
+}
+
+html[data-mkt-compact="medium"]
+.v3-live-home .v3-gauge {
+  max-width:128px;
+}
+
+html[data-mkt-compact="medium"]
+.mkt-v3 .v5-home-equipment {
+  margin:4px auto!important;
+}
+
+html[data-mkt-compact="medium"]
+.mkt-v3 .v3-live-meters {
+  padding:3px 12%;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v3-live-hero .v3-art-button {
+  width:78%!important;
+  max-width:250px!important;
+}
+
+html[data-mkt-compact="small"]
+.v3-live-home .v3-gauge {
+  max-width:108px;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v5-home-equipment .mkt-equipment {
+  padding:5px 7px;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v3-live-name-button h2 {
+  font-size:22px!important;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v3-live-meters {
+  padding:2px 12%;
+}
+
+@media(max-width:360px) {
+  .mkt-v3 .v3-meta {
+    gap:3px;
+  }
+  .mkt-v3 .v3-meta .v3-pill {
+    padding:4px 5px;
+    font-size:10px;
+  }
+  .mkt-v3 .v4-compact-stats {
+    font-size:9px;
+  }
+  .mkt-v3 .v5-home-equipment {
+    width:92%;
+  }
+  .mkt-v3 .v3-live-hero {
+    margin-inline:2%;
+  }
+}
+
+.mkt-v3 .v3-live-mission img {
+  width:100%;
+  height:auto;
+  object-fit:contain;
+}
