@@ -126,3 +126,93 @@
 > .rarity-card .rarity-purchase {
   border-top-color: #e5d4dd !important;
 }
+
+
+/* MKT DETAIL V3 */
+
+.studio-market .studio-overlay
+> .rarity-card {
+  --detail-frame: #bfc3cc;
+  --detail-bg: #f0f1f3;
+  --detail-text: #555963;
+
+  background: #fffcfd !important;
+  border: 1px solid #e5d4dd !important;
+  border-radius: 19px !important;
+  box-shadow: 0 8px 24px #39212d22 !important;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.studio-market .studio-overlay
+> .rarity-1 {
+  --detail-frame: #80c6a1;
+  --detail-bg: #e5f6ed;
+  --detail-text: #28794d;
+}
+
+.studio-market .studio-overlay
+> .rarity-2 {
+  --detail-frame: #79a9e6;
+  --detail-bg: #e7f0ff;
+  --detail-text: #3265ae;
+}
+
+.studio-market .studio-overlay
+> .rarity-3 {
+  --detail-frame: #b68be2;
+  --detail-bg: #f2e6ff;
+  --detail-text: #8143b7;
+}
+
+.studio-market .studio-overlay
+> .rarity-4 {
+  --detail-frame: #d9b455;
+  --detail-bg: #fff2ce;
+  --detail-text: #96701b;
+}
+
+.studio-market .studio-overlay
+.rarity-card .rarity-art {
+  border: 2px solid var(--detail-frame) !important;
+  border-radius: 12px !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+
+.studio-market .studio-overlay
+.rarity-card .rarity-art img {
+  border-radius: 10px !important;
+  object-fit: contain !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.studio-market .studio-overlay
+.rarity-card .studio-rank {
+  background: var(--detail-bg) !important;
+  color: var(--detail-text) !important;
+  border: 1px solid var(--detail-frame) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
+.studio-market .studio-overlay
+.mkt-detail-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.studio-market .studio-overlay
+.rarity-card .rarity-art::before,
+.studio-market .studio-overlay
+.rarity-card .rarity-art::after {
+  display: none !important;
+  animation: none !important;
+}
