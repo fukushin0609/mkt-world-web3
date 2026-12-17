@@ -3123,7 +3123,10 @@ const startRealGpsWalk = async () => {
                   <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
                     {equippedSneaker.image ? <img src={ownedDisplayArt(equippedSneaker, import.meta.env.BASE_URL)} className="v3-art" alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
                   </button>
-                  <button type="button" className="v3-live-name-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
+                  <div className="v5-home-equipment">
+  <ShoeEquipment items={[]} disabled={true}/>
+</div>
+<button type="button" className="v3-live-name-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
                     <h2 className="v3-name">{String(equippedSneaker.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
                     <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>

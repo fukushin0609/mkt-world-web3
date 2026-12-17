@@ -17,3 +17,55 @@
 
 /* V4: compact home, preserve approved artwork and live data. */
 .mkt-v3 .v3-meta{align-items:center;gap:4px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;margin-bottom:7px}.mkt-v3 .v3-meta .v3-pill{padding:5px 7px;font-size:clamp(10px,2.7vw,13px);white-space:nowrap}.v4-compact-stats{display:grid;gap:1px;justify-content:center;font-size:clamp(9px,2.6vw,12px);line-height:1.25;color:#86516b;text-align:left;font-variant-numeric:tabular-nums}.v4-compact-stats b{color:#641333}.v4-compact-stats span{white-space:nowrap}.mkt-v3 .v3-live-hero{padding:8px 10px 5px!important}.mkt-v3 .v3-live-hero .v3-art{width:100%;max-width:none;aspect-ratio:980/615;object-fit:contain;border-radius:13px}.mkt-v3 .v3-live-name-button h2{font-size:clamp(23px,6vw,31px)!important}.v3-live-meters{padding:5px 12% 1px}.v3-live-home .v3-gauge{max-width:150px}.v3-live-mission{padding-bottom:8px}.mkt-v3.v3-live-home{padding-bottom:8px}.mkt-v3.v3-live-home> * + *{margin-top:4px!important}
+
+/* Sakura V5 final layout */
+.mkt-v3 .v3-live-hero .v3-art-button {
+  display:block;
+  width:85%!important;
+  max-width:340px!important;
+  margin:0 auto!important;
+  padding:0!important;
+}
+.mkt-v3 .v3-live-hero .v3-art {
+  display:block;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  image-rendering:auto;
+}
+.mkt-v3 .v5-home-equipment {
+  width:85%;
+  max-width:340px;
+  margin:7px auto 5px!important;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+}
+.mkt-v3 .v5-home-equipment .mkt-equipment {
+  padding:7px 9px;
+  border-radius:14px;
+  background:linear-gradient(145deg,#fff8fc,#fbe5f0);
+}
+.mkt-v3 .v5-home-equipment .mkt-equipment-header {
+  font-size:11px;
+  margin-bottom:6px;
+}
+.mkt-v3 .v5-home-equipment .mkt-equipment-slots {
+  gap:6px;
+}
+.mkt-v3 .v5-home-equipment .mkt-equipment-icon {
+  max-width:48px;
+  border-radius:10px;
+}
+.mkt-v3 .v5-home-equipment .mkt-equipment-icon svg {
+  width:24px;
+  height:24px;
+}
+.mkt-v3 .v5-home-equipment .mkt-equipment-name {
+  font-size:10px;
+}
+/* Home slots are currently empty. */
+.mkt-v3 .v5-home-equipment .mkt-equipment-slot small {
+  display:none;
+}
