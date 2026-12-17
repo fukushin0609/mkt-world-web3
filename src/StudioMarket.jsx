@@ -1,6 +1,8 @@
 import React, {useState,useEffect} from 'react';
 import { studioShoes, ranks, types } from './studio-market.mjs';
 import './studio-market.css';
+import './market-rarity.css';
+import {marketArt,marketPriceLabel} from './market-rarity.mjs';
 export default function StudioMarket(){
  const [rank,setRank]=useState('ALL'), [type,setType]=useState('ALL'), [detail,setDetail]=useState(null);
  // MKT_AUTO_ART_V1
@@ -16,8 +18,8 @@ export default function StudioMarket(){
  return <section className="studio-market" aria-label="シューズマーケット">
  <header><h2>シューズマーケット</h2><p>新デザイン展示（毎時更新・売却ではありません） · {pool.length}足 / 1,000種類目標</p><small>画像確認版・NFT未発行・売買未開放。タイプは仮設定です。</small></header>
  <div className="studio-filters"><label>レアリティ<select value={rank} onChange={e=>setRank(e.target.value)}><option value="ALL">すべて</option>{ranks.map(r=><option key={r}>{r}</option>)}</select></label><label>タイプ<select value={type} onChange={e=>setType(e.target.value)}><option value="ALL">すべて</option>{types.map(t=><option key={t}>{t}</option>)}</select></label></div>
- <div className="studio-grid">{items.map(s=><article key={s.id}><span className={'studio-rank rank-'+ranks.indexOf(s.rank)}>{s.rank}</span><img src={url(s)} alt={s.name} width="980" height="615" loading="lazy"/><h3>{s.name}</h3><small>{s.type} · シューズ単体</small><button type="button" onClick={()=>setDetail(s)}>デザイン詳細</button></article>)}</div>
+ <div className="studio-grid">{items.map(s=><article className={'rarity-card rarity-'+ranks.indexOf(s.rank)} key={s.id}><span className={'studio-rank rank-'+ranks.indexOf(s.rank)}>{s.rank}</span><div className="rarity-art"><img src={marketArt(s.id,url(s),import.meta.env.BASE_URL)} alt={s.name} width="980" height="615" loading="lazy"/></div><h3>{s.name}</h3><small>{s.type} · シューズ単体</small><div className="rarity-purchase"><span className="rarity-price"><i aria-hidden="true" className="rarity-sol"/> {marketPriceLabel}</span><button type="button" onClick={()=>setDetail(s)}>購入詳細</button></div></article>)}</div>
  {!items.length&&<p>この条件の展示素材はまだありません。</p>}
- {detail&&<div className="studio-overlay" onClick={()=>setDetail(null)}><div role="dialog" aria-modal="true" aria-label={detail.name} onClick={e=>e.stopPropagation()}><h3>{detail.name}</h3><img src={url(detail)} alt={detail.name}/><p>{detail.rank} / {detail.type}</p><p>見本画像・価格未設定・購入不可</p><button type="button" autoFocus onClick={()=>setDetail(null)}>閉じる</button></div></div>}
+ {detail&&<div className="studio-overlay" onClick={()=>setDetail(null)}><div className={'rarity-card rarity-'+ranks.indexOf(detail.rank)} role="dialog" aria-modal="true" aria-label={detail.name} onClick={e=>e.stopPropagation()}><h3>{detail.name}</h3><div className="rarity-art"><img src={marketArt(detail.id,url(detail),import.meta.env.BASE_URL)} alt={detail.name}/></div><p>{detail.rank} / {detail.type}</p><p>販売予定価格：{marketPriceLabel}</p><p>展示品・NFT未発行・販売準備中</p><button type="button" disabled className="rarity-disabled">購入する（準備中）</button><button type="button" autoFocus onClick={()=>setDetail(null)}>閉じる</button></div></div>}
  </section>;
 }

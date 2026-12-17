@@ -2,6 +2,8 @@
 import React, {useState} from 'react';
 import {Footprints, Gift, Gem, Sparkles, Tag, Link, Crown, Grid, Heart} from 'lucide-react';
 import './approved-market.css';
+import './market-rarity.css';
+import {marketArt,marketPriceLabel} from './market-rarity.mjs';
 import StudioMarket from './StudioMarket.jsx';
 const shoes=[['ピンクドリーム','COMMON','シューズ'],['スカイランナー','COMMON','シューズ'],['サクラブリーズ','UNCOMMON','シューズ'],['ネオフラッシュ','UNCOMMON','シューズ'],['ブレイズコア','RARE','シューズ'],['サイバーパルス','SUPER RARE','シューズ']];
 const parts=[['リボングロウ','COMMON','リボン'],['スカイウイング','COMMON','ウイング'],['サクラタグ','UNCOMMON','タグ'],['スターチェーン','UNCOMMON','チェーン'],['ジュエルハート','RARE','ジュエル'],['クラウンエンブレム','SUPER RARE','エンブレム']];
@@ -26,9 +28,9 @@ export default function ApprovedMarket({children}){
   {!isParts?<StudioMarket/>:<>
     {isParts&&<div className="amkt-cats" aria-label="パーツの種類">{cats.map(([name,Icon])=><button type="button" key={name} aria-pressed={cat===name} onClick={()=>setCat(name)}><Icon size={18}/><span>{name}</span></button>)}</div>}
     <div className="amkt-filters"><label>レアリティ<select value={rarity} onChange={e=>setRarity(e.target.value)}><option value="ALL">すべて</option>{ranks.map(x=><option key={x}>{x}</option>)}</select></label><label>{isParts?'カテゴリ':'タイプ'}<select value={isParts?cat:'すべて'} onChange={e=>setCat(e.target.value)} disabled={!isParts}>{(isParts?cats.map(x=>x[0]):['すべて']).map(x=><option key={x}>{x}</option>)}</select></label></div>
-    <div className="amkt-grid">{items.map(x=><article className="amkt-card" key={x.id}><div className="amkt-meta"><span className={'amkt-rank rank-'+ranks.indexOf(x.rank)}>{x.rank==='SUPER RARE'?'SR':x.rank}</span><small>見本 {x.id}</small></div><div className="amkt-art"><img src={x.src} alt={x.name} loading="lazy"/></div><h3>{x.name}</h3><span className="amkt-kind">{isParts?x.category:'シューズ単体'}</span><div className="amkt-price"><div><small>販売予定価格</small><strong>未定</strong></div><button type="button" onClick={()=>setDetail(x)}>詳細</button></div></article>)}</div>
+    <div className="amkt-grid">{items.map(x=><article className={'amkt-card rarity-card rarity-'+ranks.indexOf(x.rank)} key={x.id}><div className="amkt-meta"><span className={'amkt-rank rank-'+ranks.indexOf(x.rank)}>{x.rank}</span><small>見本 {x.id}</small></div><div className="amkt-art rarity-art"><img src={marketArt('part-'+Number(x.id.slice(2)),x.src,import.meta.env.BASE_URL)} alt={x.name} loading="lazy"/></div><h3>{x.name}</h3><span className="amkt-kind">{isParts?x.category:'シューズ単体'}</span><div className="rarity-purchase"><span className="rarity-price"><i aria-hidden="true" className="rarity-sol"/> {marketPriceLabel}</span><button type="button" onClick={()=>setDetail(x)}>購入詳細</button></div></article>)}</div>
     {items.length===0&&<p className="amkt-notice">この条件のデザイン見本はまだありません。</p>}
-    {detail&&<div className="amkt-overlay" role="dialog" aria-modal="true" aria-label={detail.name} onClick={()=>setDetail(null)}><div className="amkt-detail" onClick={e=>e.stopPropagation()}><h3>{detail.name}</h3><img src={detail.src} alt={detail.name}/><p>デザイン見本・NFT未登録・売買未開放</p><p>価格・能力値・所有権は未設定です。</p><button type="button" onClick={()=>setDetail(null)} autoFocus>閉じる</button></div></div>}
+    {detail&&<div className="amkt-overlay" role="dialog" aria-modal="true" aria-label={detail.name} onClick={()=>setDetail(null)}><div className={'amkt-detail rarity-card rarity-'+ranks.indexOf(detail.rank)} onClick={e=>e.stopPropagation()}><h3>{detail.name}</h3><div className="rarity-art"><img src={marketArt('part-'+Number(detail.id.slice(2)),detail.src,import.meta.env.BASE_URL)} alt={detail.name}/></div><p>デザイン見本・NFT未登録・売買未開放</p><p>販売予定価格：{marketPriceLabel}</p><button type="button" disabled className="rarity-disabled">購入する（準備中）</button><button type="button" onClick={()=>setDetail(null)} autoFocus>閉じる</button></div></div>}
   </>}
  </section>;
 }
