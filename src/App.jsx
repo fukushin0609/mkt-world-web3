@@ -1,4 +1,9 @@
 import SakuraGauge from './SakuraGauge.jsx';
+import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
+import './sakura-v3/live.css';
+import sakuraHeader from './sakura-v3/header.webp';
+import sakuraStart from './sakura-v3/start.webp';
+import sakuraMission from './sakura-v3/mission.webp';
 import { exhibitionIds } from './mkt-rotation.mjs';
 import { approvedShoeImage, rotationBucket, uniqueExhibitionIds } from './mkt-approved-shoes.mjs';
 import { shoeSvg as mktShoeArt } from './mkt-sneaker-art.mjs';
@@ -2914,7 +2919,13 @@ const startRealGpsWalk = async () => {
       {/* ====================================================================
           TOP HEADER BAR (User Profile, Balances, Energy, Notifications, Settings)
           ==================================================================== */}
-      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
+      {activeTab === 'home' ? <header className="v3-live-header">
+        <img src={sakuraHeader} alt="MKT WORLD MOVE TO EARN" />
+        <button type="button" className="v3-live-brand" aria-label="ホーム" onClick={()=>setActiveTab('home')}/>
+        <button type="button" className="v3-live-notice" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}/>
+        <button type="button" className="v3-live-profile" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}/>
+        <button type="button" className="v3-live-settings" aria-label="設定" onClick={()=>setShowSettingsModal(true)}/>
+      </header> : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           {/* Left: Brand & Player Level Pill */}
           <div className="flex items-center gap-2.5">
@@ -3002,19 +3013,20 @@ const startRealGpsWalk = async () => {
             </button>
           </div>
         </div>
-      </header>
+      </header>)}
+
 
       {/* ====================================================================
           MAIN CONTENT AREA (5 TABS)
           ==================================================================== */}
-      <main className="relative z-10 max-w-4xl mx-auto px-4 pt-5 space-y-5">
+      <main className={`relative z-10 max-w-4xl mx-auto px-4 pt-5 space-y-5 ${activeTab === 'home' ? 'v3-live-main' : ''}`}>
         {/* ------------------------------------------------------------------
             TAB 1: HOME SCREEN
             ------------------------------------------------------------------ */}
         {activeTab === 'home' && (
-          <div className="mkt-sakura-home space-y-5">
+          <div className="mkt-sakura-home v3-live-home mkt-v3 space-y-5">
             {/* CENTER STAGE: EQUIPPED SNEAKER OR MANDATORY MARKETPLACE GATE */}
-            <section className="mkt-sakura-hero bg-white/95 backdrop-blur-xl rounded-[32px] p-4 sm:p-6 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] relative overflow-hidden">
+            <section data-v3-rank={equippedSneaker?.rarity || "NONE"} className="mkt-sakura-hero v3-live-hero bg-white/95 backdrop-blur-xl rounded-[32px] p-4 sm:p-6 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] relative overflow-hidden">
               {/* Subtle Pearl Shimmer Corner */}
               <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-gradient-to-br from-[#F9D5E5]/60 to-[#E6D9FF]/40 blur-2xl pointer-events-none" />
 
@@ -3102,52 +3114,21 @@ const startRealGpsWalk = async () => {
                 </div>
               ) : (
                 /* EQUIPPED SNEAKER VIEW (When real on-chain NFT is verified) */
-                <div className="flex flex-col items-center text-center space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-xs font-extrabold px-3 py-1 rounded-full border ${
-                        RARITY_CONFIG[equippedSneaker.rarity].badgeBg
-                      }`}
-                    >
-                      {equippedSneaker.rarity}
-                    </span>
-                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#FFF5F8] border border-[#F5B8D0]">
-                      Lv.{equippedSneaker.level} / 30
-                    </span>
-                    <span className="text-xs font-mono text-[#49333F]/70">
-                      {equippedSneaker.formattedId}
-                    </span>
+                <div className="v3-live-equipped">
+                  <div className="v3-meta">
+                    <span className="v3-pill v3-rank">{equippedSneaker.rarity}</span>
+                    <span className="v3-pill">Lv.{equippedSneaker.level} / 30</span>
                   </div>
-
-                  <div className="mkt-sakura-stage">{equippedSneaker.name === 'Pink Dream #00001' && equippedSneaker.rarity === 'COMMON' ? <><img className="mkt-sakura-reflect" src="/mkt-sakura/pink-dream.webp" alt="" aria-hidden="true"/><img className="mkt-sakura-cutout" src="/mkt-sakura/pink-dream.webp" alt={equippedSneaker.name}/></> : <div className="mkt-sakura-original">{equippedSneaker.image ? (
-  <img
-    src={equippedSneaker.image} data-premium-art="home"
-    alt={equippedSneaker.name}
-    className="w-full max-w-[200px] mx-auto rounded-3xl object-contain"
-  />
-) : (
-  <SneakerSVG spec={equippedSneaker} size={200} />
-)}</div>}</div>
-
-                  <div>
-                    <h2 className="text-xl font-extrabold text-[#49333F]">{equippedSneaker.name}</h2>
-                    <p className="text-xs text-[#49333F]/70">
-                      {equippedSneaker.type}
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={() => setActiveTab('sneakers')}
-                    className="px-4 py-2 rounded-full bg-[#FFF5F8] border border-[#F5B8D0] text-xs font-bold hover:bg-[#F9D5E5]/50 transition"
-                  >
-                    シューズ変更・育成ステータス確認
+                  <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
+                    {equippedSneaker.image ? <img src={equippedSneaker.image} data-premium-art="home" className="v3-art" alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
+                  </button>
+                  <button type="button" className="v3-live-name-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
+                    <h2 className="v3-name">{equippedSneaker.name}</h2>
+                    <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>
                 </div>
               )}
-<div className="relative z-10 mt-3 space-y-3 mkt-sakura-controls"><div className="mkt-sakura-meters">
-<div><SakuraGauge label="エナジー" value={playerStats.currentEnergy} max={playerStats.maxEnergy} energy />
-{walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && <button type="button" onClick={()=>setShowSettingsModal(true)} className="text-xs text-rose-600 underline">同期を確認</button>}</div>
-<SakuraGauge label="耐久値" value={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} max={100}/></div><button
+<div className="relative z-10 mt-3 space-y-3 mkt-sakura-controls"><button
 
 onClick={() => {
   unlockWalkSound();
@@ -3161,7 +3142,7 @@ onClick={() => {
                     : 'bg-[#F9D5E5]/60 text-[#49333F]/45 border border-[#F5B8D0] cursor-not-allowed'
                 }`}
               >
-                <span>{t.startWalk}</span>
+                {equippedSneaker ? <img className="v3-live-start-art" src={sakuraStart} alt={t.startWalk}/> : <span>{t.startWalk}</span>}
                 {!equippedSneaker && (
                   <span className="text-[10px] font-semibold tracking-normal mt-0.5">
                     {t.noSneakerLocked}
@@ -3170,6 +3151,11 @@ onClick={() => {
               </button>
 </div>
             </section>
+<div className="v3-live-meters"><div className="mkt-sakura-meters">
+<div><SakuraV3Gauge label="エナジー" value={playerStats.currentEnergy} max={playerStats.maxEnergy} energy />
+{walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && <button type="button" onClick={()=>setShowSettingsModal(true)} className="text-xs text-rose-600 underline">同期を確認</button>}</div>
+<SakuraV3Gauge label="耐久値" value={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} max={100}/></div></div>
+<button type="button" className="v3-live-mission" onClick={()=>setActiveTab('mission')}><img src={sakuraMission} alt="今月のミッション 今日もコツコツ歩行"/></button>
 
             {/* REAL GPS LIVE TELEMETRY PANEL (When GPS Walk is Active) */}
 
@@ -3707,7 +3693,7 @@ routePoints={gpsSession.routePoints}
             TAB 3: NFT MARKETPLACE (REAL ESCROW TRANSPARENCY & FEE SPLIT)
             ------------------------------------------------------------------ */}
         {(activeTab === 'home' || activeTab === 'mission') && (
-          <section className="mkt-missions mkt-sakura-missions" aria-label="ミッション"><div className="mkt-sakura-mission-banner"><img src="/mkt-sakura/ambassador.webp" alt="MKT WORLD アンバサダー"/><div><strong>ミッション</strong><span>今日もコツコツ歩行</span></div></div>
+          <section className="mkt-missions mkt-sakura-missions" aria-label="ミッション">{activeTab === 'mission' && <div className="mkt-sakura-mission-banner"><img src="/mkt-sakura/ambassador.webp" alt="MKT WORLD アンバサダー"/><div><strong>ミッション</strong><span>今日もコツコツ歩行</span></div></div>}
             <h2>✦ ミッション ✦</h2><p>毎日の一歩を、特別な達成に。</p>
             {[["今日のウォーキング",playerStats.todayDistanceKm,3],["累計ウォーキング",playerStats.totalDistanceKm,100],["連続歩行記録",playerStats.streakDays,7]].map(([label,value,target],i)=>{
               const valid=!!gameSession && Number.isFinite(value);

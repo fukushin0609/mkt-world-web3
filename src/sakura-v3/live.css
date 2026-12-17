@@ -1,0 +1,16 @@
+/* V3 approved preview, home only. Existing market, wallet and walking screens untouched. */
+.v3-live-header{position:sticky;top:0;z-index:30;max-width:440px;margin:auto;isolation:isolate;background:#f8d8e8}
+.v3-live-header img{display:block;width:100%;height:auto}
+.v3-live-header button{position:absolute;top:0;height:100%;background:transparent;border:0;cursor:pointer}
+.v3-live-brand{left:0;width:59%}.v3-live-notice{left:61%;width:14%}.v3-live-profile{left:75%;width:11%}.v3-live-settings{left:86%;width:14%}
+.v3-live-header button:focus-visible{outline:2px solid #953568;outline-offset:-3px}
+.v3-live-main{max-width:440px!important;padding:0!important;background:radial-gradient(ellipse at 50% 58%,#fffafb 0,#fbdce9 52%,#f6c6dc 100%)}
+.mkt-v3.v3-live-home{background:none;padding:0;border-radius:0;max-width:440px}
+.mkt-v3 .v3-live-hero{margin:0 3.5%;padding:12px 13px 7px!important;border:1.5px solid #fff6fc!important;border-radius:24px;box-shadow:0 0 10px #fff,inset 0 0 13px #fff6!important;background:radial-gradient(ellipse at center 20%,#fff1f8,#f7bed9 75%,#fde8f0)!important;--rank-edge:#bfc3cc;--rank-light:#fafbfc;--rank-fill:#edf0f3;--rank-ink:#555963}
+.v3-live-hero[data-v3-rank="UNCOMMON"]{--rank-edge:#80c6a1;--rank-light:#f5fff9;--rank-fill:#e0f4e9;--rank-ink:#28794d}.v3-live-hero[data-v3-rank="RARE"]{--rank-edge:#79a9e6;--rank-light:#f5faff;--rank-fill:#e4eeff;--rank-ink:#3265ae}.v3-live-hero[data-v3-rank="SUPER RARE"]{--rank-edge:#d9b455;--rank-light:#fcf7ff;--rank-fill:#f1e3ff;--rank-ink:#8143b7}.v3-live-hero[data-v3-rank="LEGENDARY"]{--rank-edge:#d9b455;--rank-light:#fffbed;--rank-fill:#fff0bd;--rank-ink:#8b681a}
+.v3-live-equipped{position:relative;z-index:1;width:100%}.v3-live-hero:before,.v3-live-hero:after{content:none!important}
+.mkt-v3 .v3-art{aspect-ratio:980/615;object-fit:contain;width:100%;height:auto;background:#fff1f7;border-radius:13px;margin:0;max-width:none}
+.v3-live-fallback{display:grid;place-items:center;aspect-ratio:980/615;border:2px solid var(--rank-edge);border-radius:13px;background:#fff1f7}.v3-live-fallback svg{max-width:100%;height:auto}
+.v3-live-name-button{display:block;width:100%;padding:0;border:0;background:none}.mkt-v3 .v3-live-name-button h2{font:bold clamp(25px,6.6vw,33px) Georgia,serif!important;color:#641333!important;margin:7px 0 2px;line-height:1.1}
+.v3-live-hero .mkt-sakura-controls{margin-top:3px!important;gap:0}.v3-live-hero[data-v3-rank]:not([data-v3-rank="NONE"]) .mkt-sakura-controls>button{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important;display:block;width:100%;border-radius:32px;overflow:hidden}.v3-live-start-art{display:block;width:100%;height:auto;border-radius:32px}
+.v3-live-meters{margin:0!important;padding:10px 10% 4px}.v3-live-meters .mkt-sakura-meters{gap:7%;align-items:start}.v3-live-mission{display:block;width:100%;padding:3px 3.2% 5px;border:0;background:none;margin:0!important}.v3-live-mission img{width:100%;display:block;height:auto}.v3-live-home .v3-gauge{max-width:180px;margin:auto}
