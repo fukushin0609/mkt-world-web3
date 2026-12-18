@@ -1572,7 +1572,7 @@ export default function App() {
     const gameLoginAttempt = useRef(0);
     const walletConnectingRef = useRef(false);
     const autoRestoreAttempt = useRef(false);
-    const gameServerUrl = 'https://mkt-world-test-server.onrender.com';
+    const gameServerUrl = 'https://mkt-world-fever-test.onrender.com';
 
 
     const [playerStats, setPlayerStats] = useState({
