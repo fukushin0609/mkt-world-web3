@@ -1,4 +1,5 @@
 import "./sakura-v3/shoes-v20.css";
+import myShoesBanner from "./myshoes-v4-banner.png";
 import SakuraGauge from './SakuraGauge.jsx';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
@@ -2950,7 +2951,7 @@ function syncSakuraLabelCanvas(event) {
         <button type="button" className="v3-live-notice" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
         <button type="button" className="v3-live-profile" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
         <button type="button" className="v3-live-settings" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
-      </header> : (      <header data-shoes-v20={activeTab === 'sneakers' ? 'yes' : undefined} className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
+      </header> : activeTab === 'sneakers' ? null : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           {/* Left: Brand & Player Level Pill */}
           <div className="flex items-center gap-2.5">
@@ -3044,7 +3045,7 @@ function syncSakuraLabelCanvas(event) {
       {/* ====================================================================
           MAIN CONTENT AREA (5 TABS)
           ==================================================================== */}
-      <main className={`relative z-10 max-w-4xl mx-auto px-4 pt-5 space-y-5 ${activeTab === 'home' ? 'v3-live-main' : ''}`}>
+      <main className={`relative z-10 max-w-4xl mx-auto px-4 pt-5 space-y-5 ${activeTab === 'home' ? 'v3-live-main' : activeTab === 'sneakers' ? 'myshoes-v206-main' : ''}`}>
         {/* ------------------------------------------------------------------
             TAB 1: HOME SCREEN
             ------------------------------------------------------------------ */}
@@ -3392,13 +3393,18 @@ routePoints={gpsSession.routePoints}
             ------------------------------------------------------------------ */}
         {activeTab === 'sneakers' && (
           <div className="premium-v1-page premium-v1-sneakers mkt-v20 space-y-3">
-            <img className="v20-banner" src={new URL('./sakura-v3/shoes-banner.webp', import.meta.url).href} alt="マイシューズ — あなただけの特別なシューズ" />
+            <div className="myshoes-v206-hero">
+              <img src={myShoesBanner} alt="マイシューズ — 育てて強くする あなただけの特別なシューズ" />
+              <button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)} />
+              <button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)} />
+              <button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)} />
+            </div>
 {/* MKT_NFT_EQUIP_UI */}
 {coreNftStatus === 'checking' && (
-  <p>Checking NFT ownership...</p>
+  <p role="status">NFTの所有権を確認中…</p>
 )}
 {coreNftStatus === 'error' && (
-  <p>NFT sync failed: {coreNftError}</p>
+  <p role="alert">NFTの所有権を確認できませんでした。再接続してください。 {coreNftError}</p>
 )}
 {coreNftStatus === 'verified' && ownedSneakers.map((shoe, index) => {
   const shoeProfile = (playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId);
@@ -3449,9 +3455,7 @@ routePoints={gpsSession.routePoints}
 
 
     <ShoeGrowth profile={shoeProfile} busy={profileBusy} balance={playerStats.mkwBalance} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)}/>
-    <p className="text-[#C75B91] bg-[#FCE7F3] rounded-lg px-3 py-2 text-center font-bold">
-      NFT OWNERSHIP VERIFIED
-    </p>
+
 
 <div className="bg-[#FFF5F8] rounded-2xl border border-[#F5B8D0] p-3 space-y-2">
 
