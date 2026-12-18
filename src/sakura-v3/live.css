@@ -635,3 +635,127 @@ html[data-mkt-compact="small"]
     padding:4px 6px!important;
   }
 }
+
+
+/* Sakura V9 refined frame */
+
+/* 枠内ラベルと元画像 */
+.mkt-v3 .v4-art-frame {
+  width:91%;
+  max-width:min(
+    365px,
+    calc(var(--mkt-view-height,100dvh) * .46)
+  );
+  box-sizing:border-box;
+  padding:6px;
+  margin:0 auto 5px;
+  border:2.5px solid
+    var(--rank-edge,#bfc3cc);
+  border-radius:17px;
+  background:linear-gradient(
+    160deg,#fff8fc,#fbe5ef
+  );
+  box-shadow:
+    0 3px 8px #ad66831a,
+    inset 0 0 0 1px #ffffffaa;
+}
+
+.mkt-v3 .v4-art-frame .v7-shoe-labels {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:4px;
+  padding:0 1px 5px;
+  width:100%;
+  box-sizing:border-box;
+}
+
+.mkt-v3 .v4-art-frame .v4-frame-pill {
+  position:static!important;
+  padding:5px 8px!important;
+  white-space:nowrap;
+  font-size:clamp(10px,2.7vw,13px)!important;
+}
+
+.mkt-v3 .v4-art-frame .v3-art-button {
+  width:100%!important;
+  max-width:none!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+
+.mkt-v3 .v4-art-frame .v3-art {
+  display:block;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  image-rendering:auto;
+  border:0!important;
+  border-radius:10px;
+  filter:none;
+  transform:none;
+}
+
+/* エナジー・耐久値周辺の桜 */
+.mkt-v3 .v3-live-meters {
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(
+      ellipse at 50% 50%,
+      #ffffff80,
+      transparent 72%
+    );
+  padding-top:5px;
+  padding-bottom:4px;
+}
+
+.mkt-v3 .v3-live-meters::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20viewBox%3D%220%200%20360%20145%22%3E%0A%20%3Cdefs%3E%0A%20%20%3ClinearGradient%20id%3D%22p%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23fffafd%22%2F%3E%0A%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23eaa2c5%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%20%3C%2Fdefs%3E%0A%20%3Cg%20fill%3D%22url%28%23p%29%22%20opacity%3D%22.85%22%3E%0A%20%20%3Cpath%20d%3D%22M0%20-9%20C-12%20-9%20-12%203%200%2012%0A%20%20C12%203%2012%20-9%200%20-9Z%22%0A%20%20transform%3D%22translate%2817%2020%29%20rotate%2835%29%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20-7%20C-9%20-7%20-9%203%200%209%0A%20%20C9%203%209%20-7%200%20-7Z%22%0A%20%20transform%3D%22translate%28341%2031%29%20rotate%28-30%29%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20-8%20C-10%20-8%20-10%203%200%2010%0A%20%20C10%203%2010%20-8%200%20-8Z%22%0A%20%20transform%3D%22translate%2824%20117%29%20rotate%28-40%29%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20-7%20C-9%20-7%20-9%203%200%209%0A%20%20C9%203%209%20-7%200%20-7Z%22%0A%20%20transform%3D%22translate%28335%20123%29%20rotate%2845%29%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20-6%20C-8%20-6%20-8%202%200%208%0A%20%20C8%202%208%20-6%200%20-6Z%22%0A%20%20transform%3D%22translate%28180%2013%29%20rotate%2855%29%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20-6%20C-8%20-6%20-8%202%200%208%0A%20%20C8%202%208%20-6%200%20-6Z%22%0A%20%20transform%3D%22translate%28177%20132%29%20rotate%28-35%29%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E");
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  background-position:center;
+}
+
+.mkt-v3 .v3-live-meters
+.mkt-sakura-meters {
+  position:relative;
+  z-index:1;
+}
+
+/* 表示領域別の自動調整 */
+html[data-mkt-compact="medium"]
+.mkt-v3 .v4-art-frame {
+  width:91%;
+  max-width:280px;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v4-art-frame {
+  width:84%;
+  max-width:238px;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v4-frame-pill {
+  font-size:9px!important;
+  padding:4px 6px!important;
+}
+
+@media(max-width:360px) {
+  .mkt-v3 .v4-art-frame {
+    padding:4px;
+  }
+  .mkt-v3 .v4-frame-pill {
+    font-size:10px!important;
+    padding:4px 6px!important;
+  }
+}

@@ -3122,8 +3122,8 @@ const startRealGpsWalk = async () => {
                 /* EQUIPPED SNEAKER VIEW (When real on-chain NFT is verified) */
                 <div className="v3-live-equipped">
 
-                  <div className="v7-shoe-labels"><span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span><span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">靴 Lv.{equippedSneaker.level} / 30</span></div>
-<div className="v4-art-frame">
+                  <div className="v4-art-frame">
+<div className="v7-shoe-labels"><span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span><span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">靴 Lv.{equippedSneaker.level} / 30</span></div>
                     <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
                       {equippedSneaker.image ? <img src={ownedDisplayArt(equippedSneaker, import.meta.env.BASE_URL)} className="v3-art" alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
                     </button>
