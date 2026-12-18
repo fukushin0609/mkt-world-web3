@@ -1231,3 +1231,216 @@ html[data-mkt-compact="small"]
   margin-top:8px!important;
   margin-bottom:5px!important;
 }
+
+/* Sakura V14 unified canvas */
+
+/* 桜背景は画面全体に1枚 */
+body:has(.v3-live-home) {
+  background:#fbe3ed
+    url("./sakura-background.jpg")
+    center top / cover no-repeat fixed!important;
+}
+
+body:has(.v3-live-home) #root {
+  background:transparent!important;
+}
+
+body:has(.v3-live-home) .v3-live-main,
+.mkt-v3.v3-live-home {
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  outline:none!important;
+}
+
+/* ヘッダー専用画像をホームで非表示 */
+body:has(.v3-live-home) .v3-live-header {
+  display:flex!important;
+  align-items:center;
+  justify-content:space-between;
+  gap:7px;
+  width:100%;
+  box-sizing:border-box;
+  padding:12px 10px!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  outline:none!important;
+  margin-bottom:0!important;
+  min-height:64px;
+}
+
+body:has(.v3-live-home)
+.v3-live-header > img {
+  display:none!important;
+}
+
+/* 既存ボタンと操作機能を再利用 */
+body:has(.v3-live-home)
+.v3-live-header button {
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  flex-shrink:0;
+  box-sizing:border-box;
+  cursor:pointer;
+}
+
+/* ロゴ */
+body:has(.v3-live-home) .v3-live-brand {
+  flex:1 1 auto;
+  width:auto!important;
+  min-width:0;
+  height:48px!important;
+  border:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  text-align:left;
+  padding:0 0 0 43px!important;
+}
+
+body:has(.v3-live-home) .v3-live-brand::before {
+  content:"";
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:36px;
+  height:36px;
+  border:1px solid #fff;
+  border-radius:50%;
+  background:#fff9fc url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23c44e85%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m3%206%205%205%204-8%204%208%205-5-2%2012H5Z%22%2F%3E%3Cpath%20d%3D%22M5%2021h14%22%2F%3E%3C%2Fsvg%3E")
+    center / 24px no-repeat;
+  box-shadow:0 0 8px #ffffffc0;
+}
+
+body:has(.v3-live-home) .v3-live-brand::after {
+  content:"MKT WORLD\A MOVE TO EARN";
+  white-space:pre;
+  display:block;
+  font-family:Georgia,serif;
+  font-weight:700;
+  font-size:clamp(13px,4.5vw,21px);
+  line-height:1.4;
+  letter-spacing:.015em;
+  color:#641333;
+}
+
+/* 通知・プロフィール・設定 */
+body:has(.v3-live-home)
+.v3-live-header button:not(.v3-live-brand) {
+  width:36px!important;
+  height:36px!important;
+  padding:0!important;
+  border:1px solid #ffffffed!important;
+  border-radius:50%;
+  background-color:#fff7fbd9!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:21px!important;
+  box-shadow:
+    0 0 7px #ffffffb0,
+    0 2px 5px #a86c881a!important;
+}
+
+body:has(.v3-live-home) .v3-live-notice {
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2378334f%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%208a6%206%200%200%200-12%200c0%207-3%207-3%209h18c0-2-3-2-3-9%22%2F%3E%3Cpath%20d%3D%22M10%2021h4%22%2F%3E%3C%2Fsvg%3E")!important;
+}
+
+body:has(.v3-live-home) .v3-live-profile {
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2378334f%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M4%2021v-2a8%208%200%200%201%2016%200v2%22%2F%3E%3C%2Fsvg%3E")!important;
+}
+
+body:has(.v3-live-home) .v3-live-settings {
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2378334f%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m9%203-1%203-3%201-2%203%202%202-1%203%203%203%203-1%202%204%203-2%201-3%203-1%202-3-2-2%201-3-3-3-3%201-2-3Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E")!important;
+}
+
+/* 不自然な境界線をなくす */
+.mkt-v3 .v4-player-strip {
+  background:transparent!important;
+  border:0!important;
+  outline:none!important;
+  box-shadow:none!important;
+  margin-top:10px!important;
+  margin-bottom:9px!important;
+}
+
+.mkt-v3 .v4-player-strip::before,
+.mkt-v3 .v4-player-strip::after {
+  content:none!important;
+}
+
+.mkt-v3 .v4-stat-chip {
+  border:1px solid #fff!important;
+  box-shadow:
+    0 0 7px #ffffff90,
+    0 2px 5px #b6789514!important;
+}
+
+/* 靴枠内の色ムラを抑える */
+.mkt-v3 .v4-art-frame {
+  background:#fff0f7!important;
+}
+
+.mkt-v3 .v4-art-frame .v7-shoe-labels {
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding:5px 7px 2px!important;
+}
+
+.mkt-v3 .v4-art-frame .v4-frame-pill {
+  background:#fff9fc!important;
+  box-shadow:0 1px 4px #ab6c8614!important;
+  opacity:1!important;
+}
+
+.mkt-v3 .v4-art-frame .v3-rank {
+  background:var(--rank-fill,#edf0f3)!important;
+  color:var(--rank-ink,#555963)!important;
+  border:1px solid
+    var(--rank-edge,#bfc3cc)!important;
+}
+
+.mkt-v3 .v4-art-frame .v3-art-button {
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+
+.mkt-v3 .v4-art-frame .v3-art {
+  background:transparent!important;
+  filter:none!important;
+  transform:none!important;
+  object-fit:contain;
+}
+
+/* 小型スマホ対応 */
+@media(max-width:360px) {
+  body:has(.v3-live-home) .v3-live-header {
+    gap:5px;
+    padding:8px!important;
+  }
+
+  body:has(.v3-live-home)
+  .v3-live-header button:not(.v3-live-brand) {
+    width:32px!important;
+    height:32px!important;
+    background-size:19px!important;
+  }
+
+  body:has(.v3-live-home) .v3-live-brand {
+    padding-left:37px!important;
+  }
+
+  body:has(.v3-live-home) .v3-live-brand::before {
+    width:31px;
+    height:31px;
+  }
+
+  .mkt-v3 .v4-player-strip {
+    margin-top:8px!important;
+  }
+}
