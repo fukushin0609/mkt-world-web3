@@ -1212,3 +1212,22 @@ html[data-mkt-compact="small"]
     padding:3px 6px!important;
   }
 }
+
+/* Sakura V13.1 header spacing */
+
+.mkt-v3 .v4-player-strip {
+  margin-top:12px!important;
+  margin-bottom:8px!important;
+}
+
+html[data-mkt-compact="medium"]
+.mkt-v3 .v4-player-strip {
+  margin-top:10px!important;
+  margin-bottom:6px!important;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v4-player-strip {
+  margin-top:8px!important;
+  margin-bottom:5px!important;
+}
