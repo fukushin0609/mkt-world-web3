@@ -3406,7 +3406,7 @@ routePoints={gpsSession.routePoints}
   return (
   <div key={shoe.nftId} className="v20-card" data-rarity={String(shoeProfile?.rarity || shoe.rarity).toLowerCase().replace(/[^a-z]/g,'')}>
     <div className="v20-showcase">
-      <div className="v20-art"><small>{equippedSneakerId === shoe.nftId ? '♛ 装備中' : '未装備'}</small><img src={ownedDisplayArt(shoe, import.meta.env.BASE_URL)} data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={shoe.name}/></div>
+      <div className="v20-art">{equippedSneakerId !== shoe.nftId && <small>未装備</small>}<img src={ownedDisplayArt(shoe, import.meta.env.BASE_URL)} data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={shoe.name}/></div>
       <div className="v20-info"><h2>{shoe.name}</h2><p><b>{shoeProfile?.rarity || shoe.rarity}</b> <b>Lv.{shoeProfile?.level ?? shoe.level}/30</b></p>
 <div className="flex items-center gap-3">
   <span className="text-sm font-semibold whitespace-nowrap">
