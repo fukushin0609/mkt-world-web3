@@ -1,3 +1,4 @@
+import "./sakura-v3/shoes-v20.css";
 import SakuraGauge from './SakuraGauge.jsx';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
@@ -2949,7 +2950,7 @@ function syncSakuraLabelCanvas(event) {
         <button type="button" className="v3-live-notice" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
         <button type="button" className="v3-live-profile" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
         <button type="button" className="v3-live-settings" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
-      </header> : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
+      </header> : (      <header data-shoes-v20={activeTab === 'sneakers' ? 'yes' : undefined} className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           {/* Left: Brand & Player Level Pill */}
           <div className="flex items-center gap-2.5">
@@ -3390,24 +3391,8 @@ routePoints={gpsSession.routePoints}
             TAB 2: SNEAKERS (COLLECTION, 100K CATALOG, UPGRADE, MINT, EVOLUTION)
             ------------------------------------------------------------------ */}
         {activeTab === 'sneakers' && (
-          <div className="premium-v1-page premium-v1-sneakers space-y-5">
-            <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#49333F]">マイシューズ & 育成システム</h2>
-                <p className="text-xs text-[#49333F]/70">
-                  所有シューズ: {ownedSneakers.length} 足 • レベル上限 Lv.100 • 進化・ミント・ジェム装着対応
-                </p>
-              </div>
-              <button
-                onClick={() => setShowCatalogModal(true)}
-                className="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#F9D5E5] to-[#E6D9FF] border border-[#EC78A7]/50 text-xs font-extrabold text-[#49333F] flex items-center gap-2 shadow-xs hover:brightness-95 transition"
-              >
-                <Sparkles className="w-4 h-4 text-[#EC78A7]" />
-                <span>100,000種デザイン図鑑を開く</span>
-              </button>
-            </div>
-
-
+          <div className="premium-v1-page premium-v1-sneakers mkt-v20 space-y-3">
+            <img className="v20-banner" src={new URL('./sakura-v3/shoes-banner.webp', import.meta.url).href} alt="マイシューズ — あなただけの特別なシューズ" />
 {/* MKT_NFT_EQUIP_UI */}
 {coreNftStatus === 'checking' && (
   <p>Checking NFT ownership...</p>
@@ -3417,18 +3402,43 @@ routePoints={gpsSession.routePoints}
 )}
 {coreNftStatus === 'verified' && ownedSneakers.map((shoe, index) => {
   const shoeProfile = (playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId);
+  const durability = shoe.durability ?? (ownedSneakers.length === 1 ? playerStats.serverShoeDurability : null);
   return (
-  <div key={shoe.nftId}
-    className="bg-white rounded-3xl p-5 border border-pink-200 shadow-md space-y-3">
-
-    <img src={ownedDisplayArt(shoe, import.meta.env.BASE_URL)} data-premium-art="owned"
-      loading={index === 0 ? 'eager' : 'lazy'}
-      decoding="async"
-      alt={shoe.name}
-      className="w-full rounded-2xl"
+  <div key={shoe.nftId} className="v20-card" data-rarity={String(shoeProfile?.rarity || shoe.rarity).toLowerCase().replace(/[^a-z]/g,'')}>
+    <div className="v20-showcase">
+      <div className="v20-art"><small>{equippedSneakerId === shoe.nftId ? '♛ 装備中' : '未装備'}</small><img src={ownedDisplayArt(shoe, import.meta.env.BASE_URL)} data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={shoe.name}/></div>
+      <div className="v20-info"><h2>{shoe.name}</h2><p><b>{shoeProfile?.rarity || shoe.rarity}</b> <b>Lv.{shoeProfile?.level ?? shoe.level}/30</b></p>
+<div className="flex items-center gap-3">
+  <span className="text-sm font-semibold whitespace-nowrap">
+    耐久値: {durability ?? '--'}/100
+  </span>
+  <div
+    className="flex-1 h-3 rounded-full bg-pink-100 overflow-hidden"
+    role="progressbar"
+    aria-label="シューズ耐久値"
+    aria-valuemin={0}
+    aria-valuemax={100}
+    aria-valuenow={durability ?? undefined}
+  >
+    <div
+      className="h-full rounded-full transition-all duration-500"
+      style={{
+        width: `${Math.max(0, Math.min(100, durability ?? 0))}%`,
+        backgroundColor:
+          durability == null
+            ? '#D1D5DB'
+            : durability > 50
+              ? '#F5A3C7'
+              : durability > 25
+                ? '#F5A3C7'
+                : '#F5A3C7'
+      }}
     />
+  </div>
+</div>
 
-    {/* MKT_EQUIPMENT_UI */}
+
+      </div></div>
     <ShoeEquipment
       items={[]}
       disabled={true}
@@ -3438,44 +3448,7 @@ routePoints={gpsSession.routePoints}
     </p>
 
 
-    <h2 className="text-xl font-bold">
-      {shoe.name}
-    </h2>
-
-    <p>{shoeProfile?.rarity || shoe.rarity} / Lv.{shoeProfile?.level ?? shoe.level}</p>
-    <ShoeGrowth profile={shoeProfile} busy={profileBusy} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)}/>
-
-
-<div className="flex items-center gap-3">
-  <span className="text-sm font-semibold whitespace-nowrap">
-    耐久値: {playerStats.serverShoeDurability ?? '--'}/100
-  </span>
-  <div
-    className="flex-1 h-3 rounded-full bg-pink-100 overflow-hidden"
-    role="progressbar"
-    aria-label="シューズ耐久値"
-    aria-valuemin={0}
-    aria-valuemax={100}
-    aria-valuenow={playerStats.serverShoeDurability ?? undefined}
-  >
-    <div
-      className="h-full rounded-full transition-all duration-500"
-      style={{
-        width: `${Math.max(0, Math.min(100, playerStats.serverShoeDurability ?? 0))}%`,
-        backgroundColor:
-          playerStats.serverShoeDurability == null
-            ? '#D1D5DB'
-            : playerStats.serverShoeDurability > 50
-              ? '#F5A3C7'
-              : playerStats.serverShoeDurability > 25
-                ? '#F5A3C7'
-                : '#F5A3C7'
-      }}
-    />
-  </div>
-</div>
-
-
+    <ShoeGrowth profile={shoeProfile} busy={profileBusy} balance={playerStats.mkwBalance} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)}/>
     <p className="text-[#C75B91] bg-[#FCE7F3] rounded-lg px-3 py-2 text-center font-bold">
       NFT OWNERSHIP VERIFIED
     </p>
@@ -3560,38 +3533,7 @@ routePoints={gpsSession.routePoints}
               </div>
             ) : null}
 
-            {/* Game System Specification Cards: Evolution, Minting, Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-white/90 rounded-3xl p-5 border border-[#F5B8D0]/70 space-y-2">
-                <div className="flex items-center gap-2 text-[#EC78A7] font-bold text-sm">
-                  <Sliders className="w-4 h-4" />
-                  <span>6大ステータス育成</span>
-                </div>
-                <p className="text-xs text-[#49333F]/75 leading-relaxed">
-                  Efficiency（MKW効率）、Luck（BOX発見率）、Comfort（特殊報酬）、Resilience（耐久軽減）、Agility（エナジー効率）、Charm（イベント性能）へ自由にポイントを配分可能。
-                </p>
-              </div>
-
-              <div className="bg-white/90 rounded-3xl p-5 border border-[#F5B8D0]/70 space-y-2">
-                <div className="flex items-center gap-2 text-[#EC78A7] font-bold text-sm">
-                  <Heart className="w-4 h-4" />
-                  <span>シューズミント (Lv.10+)</span>
-                </div>
-                <p className="text-xs text-[#49333F]/75 leading-relaxed">
-                  親シューズ2足（Lv.10以上・クールダウン48時間・最大7回）から両親のデザイン特性を継承した新シューズBOXを生成。無制限複製を防止するコスト逓増設計。
-                </p>
-              </div>
-
-              <div className="bg-white/90 rounded-3xl p-5 border border-[#D4AF37]/60 space-y-2">
-                <div className="flex items-center gap-2 text-[#B8860B] font-bold text-sm">
-                  <Crown className="w-4 h-4" />
-                  <span>段階的レアリティ進化</span>
-                </div>
-                <p className="text-xs text-[#49333F]/75 leading-relaxed">
-                  COMMON → UNCOMMON → RARE → SUPER RARE → LEGENDARY へ進化可能。進化時は元の特徴を継承しつつ24Kゴールド・天使の翼等の豪華外観へアップグレードされます。
-                </p>
-              </div>
-            </div>
+            <details className="v20-card"><summary>その他の機能</summary><button type="button" onClick={()=>setShowCatalogModal(true)}>デザイン図鑑を開く</button><p>ミント・進化などの追加機能は開発状況に応じて公開します。</p></details>
           </div>
         )}
 
