@@ -1572,7 +1572,7 @@ export default function App() {
     const gameLoginAttempt = useRef(0);
     const walletConnectingRef = useRef(false);
     const autoRestoreAttempt = useRef(false);
-    const gameServerUrl = 'https://mkt-world-spending-server.onrender.com';
+    const gameServerUrl = 'https://mkt-world-test-server.onrender.com';
 
 
     const [playerStats, setPlayerStats] = useState({
@@ -1847,7 +1847,7 @@ const [gpsSession, setGpsSession] = useState({
 
         if (previousSession?.token) {
             gameApi(
-                previousSession.url || gameServerUrl,
+                gameServerUrl,
                 '/auth/logout',
                 {},
                 previousSession.token
@@ -1921,6 +1921,7 @@ const [gpsSession, setGpsSession] = useState({
             ? result.state.shoes[0].durability
             : null,
         mkwBalance: result.state.mkwBalance,
+        fever: result.state.fever ?? null,
         todayMkw: result.state.todayMKW,
         dailyLimitMKW: result.state.dailyLimitMKW,
         testRewardsEnabled: result.state.testRewardsEnabled,
@@ -2164,7 +2165,7 @@ const [gpsSession, setGpsSession] = useState({
           totalDistanceKm:state.totalMeters/1000,todayDistanceKm:state.todayMeters/1000,
           streakDays:state.streakDays,level:state.level,exp:state.exp,
           serverShoeDurability:state.shoes.length===1?state.shoes[0].durability:null,
-          mkwBalance:state.mkwBalance,todayMkw:state.todayMKW,dailyLimitMKW:state.dailyLimitMKW,
+          fever:state.fever ?? null,mkwBalance:state.mkwBalance,todayMkw:state.todayMKW,dailyLimitMKW:state.dailyLimitMKW,
           testRewardsEnabled:state.testRewardsEnabled
         }));
         setSyncStatus('ok');
@@ -2448,6 +2449,7 @@ const startRealGpsWalk = async () => {
                 maxEnergy: result.maxEnergy,
                 level: result.level,
         totalDistanceKm: result.totalMeters / 1000,
+        fever: result.fever ?? prev.fever,
         todayMkw:
           Number.isFinite(result.todayMKW) &&
           result.todayMKW >= 0
@@ -2717,6 +2719,7 @@ const startRealGpsWalk = async () => {
           maxEnergy: result.maxEnergy,
           level: result.level,
         totalDistanceKm: result.totalMeters / 1000,
+        fever: result.fever ?? prev.fever,
         todayMkw:
           Number.isFinite(result.todayMKW) &&
           result.todayMKW >= 0
@@ -3182,7 +3185,7 @@ onClick={() => {
 <div className="v3-live-meters"><div className="mkt-sakura-meters">
 <div><SakuraV3Gauge label="エナジー" value={playerStats.currentEnergy} max={playerStats.maxEnergy} energy />
 {walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && <button type="button" onClick={()=>setShowSettingsModal(true)} className="text-xs text-rose-600 underline">同期を確認</button>}</div>
-<SakuraV3Gauge label="耐久値" value={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} max={100}/></div></div>
+<SakuraV3Gauge label="耐久値" value={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} max={100}/><SakuraV3Gauge label="フィーバー" value={playerStats.fever?.active?100:playerStats.fever?.percent} max={100} fever multiplier={playerStats.fever?.multiplier} active={playerStats.fever?.active}/></div></div>
 <button type="button" className="v3-live-mission" onClick={()=>setActiveTab('mission')}><img src={sakuraMission} alt="今月のミッション 今日もコツコツ歩行"/></button>
 
             {/* REAL GPS LIVE TELEMETRY PANEL (When GPS Walk is Active) */}
@@ -3223,6 +3226,7 @@ routePoints={gpsSession.routePoints}
     totalBalance={playerStats.mkwBalance}
     todayMkw={playerStats.todayMkw}
     todayLimit={playerStats.dailyLimitMKW}
+    fever={playerStats.fever}
     durability={playerStats.serverShoeDurability}
     shoe={equippedSneaker ? {
       ...equippedSneaker,

@@ -4,11 +4,11 @@ import header from './header.webp';
 import start from './start.webp';
 import mission from './mission.webp';
 const colors={COMMON:['#bfc3cc','#fafbfc','#edf0f3','#555963'],UNCOMMON:['#80c6a1','#f5fff9','#e0f4e9','#28794d'],RARE:['#79a9e6','#f5faff','#e4eeff','#3265ae'],'SUPER RARE':['#b68be2','#fcf7ff','#f1e3ff','#8143b7'],LEGENDARY:['#d9b455','#fffbed','#fff0bd','#8b681a']};
-export function SakuraV3Gauge({label,value,max,energy=false}) {
- const uid=useId().replace(/[^a-zA-Z0-9_-]/g,''); const [deep,mid,light,track]=energy?['#c53678','#ed6ea8','#ffd2e6','#efd1df']:['#8650bc','#bc86e3','#eed5ff','#e7d7f1'];
+export function SakuraV3Gauge({label,value,max,energy=false,fever=false,active=false,multiplier}) {
+ const uid=useId().replace(/[^a-zA-Z0-9_-]/g,''); const [deep,mid,light,track]=fever?['#d97535','#f4a361','#ffe1b9','#f5dfcf']:energy?['#c53678','#ed6ea8','#ffd2e6','#efd1df']:['#8650bc','#bc86e3','#eed5ff','#e7d7f1'];
  const valid=value!=null&&max!=null&&value!==''&&max!==''&&Number.isFinite(Number(value))&&Number.isFinite(Number(max))&&Number(max)>0;
  const pc=valid?Math.min(100,Math.max(0,100*Number(value)/Number(max))):0; const a=pc/100*2*Math.PI; const x=80+62*Math.sin(a),y=80-62*Math.cos(a); const url=n=>`url(#${uid}-${n})`; const id=n=>`${uid}-${n}`; const fmt=n=>energy?Number(n).toFixed(2):String(n);
- return <div className="v3-gauge" role="img" aria-label={`${label} ${valid?`${fmt(value)} / ${fmt(max)}`:'未取得'}`}><svg viewBox="0 0 160 160" aria-hidden="true"><defs>
+ return <div className={`v3-gauge ${fever&&active?"mkt-fever-glow":""}`} role="img" aria-label={`${label} ${valid?`${fmt(value)} / ${fmt(max)}`:'未取得'}`}><svg viewBox="0 0 160 160" aria-hidden="true"><defs>
  <linearGradient id={id('outer')} x1="0%" y1="0%" x2="80%" y2="100%"><stop stopColor="#fff"/><stop offset=".36" stopColor={light}/><stop offset=".65" stopColor={mid}/><stop offset="1" stopColor="#fff8fc"/></linearGradient>
  <linearGradient id={id('gem')} x1="15%" y1="0%" x2="80%" y2="100%"><stop stopColor="#fff3fb"/><stop offset=".16" stopColor={light}/><stop offset=".40" stopColor={mid}/><stop offset=".70" stopColor={deep}/><stop offset=".92" stopColor={mid}/><stop offset="1" stopColor={light}/></linearGradient>
  <radialGradient id={id('face')} cx="38%" cy="25%" r="80%"><stop stopColor="#fffefd"/><stop offset=".7" stopColor="#fff4fa"/><stop offset="1" stopColor={light} stopOpacity=".75"/></radialGradient>
@@ -16,7 +16,7 @@ export function SakuraV3Gauge({label,value,max,energy=false}) {
  <filter id={id('soft')} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter></defs>
  <circle cx="80" cy="83" r="69" fill={mid} opacity=".24" filter={url('soft')}/><circle cx="80" cy="80" r="73" fill={url('face')} stroke={url('outer')} strokeWidth="3"/><circle cx="80" cy="80" r="69.5" fill="none" stroke="#fff" strokeWidth="1.2" opacity=".95"/><circle cx="80" cy="80" r="62" fill="none" stroke={track} strokeWidth="12"/>
  {pc>0&&<><circle cx="80" cy="80" r="62" fill="none" stroke={url('gem')} strokeWidth="12" strokeLinecap="round" pathLength="100" strokeDasharray={`${pc} 100`} transform="rotate(-90 80 80)"/></>}
- {valid&&<circle cx={x} cy={y} r="6" fill={url('pearl')} stroke="#fff" strokeWidth="1.1"/>}</svg><div className="v3-val"><small>{energy?'ϟ':'◇'} {label}</small><strong>{valid?fmt(value):'—'}<span> / {valid?fmt(max):'—'}</span></strong></div></div>
+ {valid&&<circle cx={x} cy={y} r="6" fill={url('pearl')} stroke="#fff" strokeWidth="1.1"/>}</svg><div className="v3-val"><small>{fever?<svg viewBox="0 0 16 16" style={{width:'1em',height:'1em',display:'inline',verticalAlign:'middle'}} fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M8 1 C10 5 15 7 13 11 C11 16 2 15 2 9 C2 6 5 4 5 3 C4 7 7 8 8 1 Z M7 8 C3 12 7 15 9 12 C10 10 8 9 7 8 Z"/></svg>:energy?'ϟ':'◇'} {label}</small><strong>{fever&&active?`×${Number(multiplier??1).toFixed(2)}`:valid?fmt(value):'—'}<span>{fever?(active?'':'%'):` / ${valid?fmt(max):'—'}`}</span></strong></div></div>
 }
 // Presentation only. Supply existing app data and existing authorized handlers.
 export default function SakuraV3Home({shoe,energy,maxEnergy,durability,maxDurability,canStart=false,onStart,onShoe,onMission,onNotifications,onProfile,onSettings,headerSlot,lockedSlot,children}){

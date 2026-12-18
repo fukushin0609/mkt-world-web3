@@ -242,7 +242,7 @@ function useWalkingViewport() {
 
 export default function WalkingScreen({ routePoints = [],
   sessionId, earnedMkw, energyNow, energyMax, elapsedSeconds, speedKmh,
-  steps, distanceKm, totalBalance, todayMkw, todayLimit, durability,
+  steps, distanceKm, totalBalance, todayMkw, todayLimit, durability, fever,
   shoe, paused=false, busy=false, soundEnabled=true, targetKm=2,
   targetSpeedLabel, onPause, onFinish, onMap, statusMessage, gpsAccuracy, gpsSignalAt
 }) {
@@ -326,6 +326,44 @@ const [rewardSoundEnabled,setRewardSoundEnabled] =
       );
     } catch {}
   },[rewardSoundEnabled]);
+  // MKT_FEVER_EFFECT_V182
+  const feverWasActive = useRef(Boolean(fever?.active));
+  useEffect(() => {
+    const active = Boolean(fever?.active);
+    const rising = active && !feverWasActive.current;
+    feverWasActive.current = active;
+    if (!rising || !soundEnabled || !rewardSoundEnabled) return;
+
+    let ctx;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      ctx = new AudioCtx();
+      if (ctx.state !== 'running') {
+        void ctx.close().catch(() => {});
+        return;
+      }
+      const start = ctx.currentTime;
+      [523.25,659.25,783.99,1046.5].forEach((hz,i)=>{
+        const osc=ctx.createOscillator();
+        const gain=ctx.createGain();
+        const t=start+i*0.09;
+        osc.type='sine';
+        osc.frequency.value=hz;
+        gain.gain.setValueAtTime(0.001,t);
+        gain.gain.exponentialRampToValueAtTime(0.09,t+0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001,t+0.23);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t+0.25);
+        if(i===3) osc.onended=()=>void ctx.close().catch(()=>{});
+      });
+    } catch {
+      if(ctx) void ctx.close().catch(()=>{});
+    }
+  },[fever?.active,soundEnabled,rewardSoundEnabled]);
+
 
   const earnings=useHappyReward(
     sessionId,earnedMkw,
@@ -502,7 +540,7 @@ const image=ownedDisplayArt(shoe, import.meta.env.BASE_URL) || shoe?.imageUrl;
 
 <div className="mw-summary mw-panel"><img className="mw-mini-coin" src={walkingCoin} alt=""/><div><div className="mw-summary-line"><span>本日の獲得</span><strong>{number(todayMkw)} / {number(todayLimit,0)} MKW</strong><span>{finite(todayMkw)&&finite(todayLimit)?percent(todayMkw,todayLimit)+'%':'—'}</span></div><Bar value={todayMkw} max={todayLimit} label="本日の獲得"/></div></div>
       <div className="mw-summary mw-panel mw-dura"><Icon name="shoe" size={25}/><span>シューズ耐久値</span><Bar value={durability} max={100} gold label="シューズ耐久値"/><strong>{number(durability,0)}/100</strong></div>
-      <div className="mw-controls"><button type="button" className="mw-round" onClick={()=>setMapOpen(true)} disabled={busy}><svg width="27" height="27"
+      <div className={`mw-summary mw-panel ${fever?.active?'mkt-fever-glow':''}`} style={{color:'#a65b31'}}><svg width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M8 1 C10 5 15 7 13 11 C11 16 2 15 2 9 C2 6 5 4 5 3 C4 7 7 8 8 1 Z M7 8 C3 12 7 15 9 12 C10 10 8 9 7 8 Z"/></svg><div style={{flex:1}}><div className="mw-summary-line"><span>{fever?.active?`FEVER TIME! ×${Number(fever.multiplier??1).toFixed(2)}`:'フィーバー'}</span><strong>{fever?.active?`${fever.remaining} / 2`:fever?`${fever.percent}%`:'—'}</strong></div><div style={{height:7,borderRadius:8,background:'#f4dfd2',overflow:'hidden'}}><div style={{height:'100%',width:`${fever?.active?fever.remaining*50:fever?.percent??0}%`,background:'linear-gradient(90deg,#ffd5a4,#ed8748)',transition:'width .3s'}}/></div></div></div><div className="mw-controls"><button type="button" className="mw-round" onClick={()=>setMapOpen(true)} disabled={busy}><svg width="27" height="27"
       viewBox="0 0 32 32"
       fill="none" stroke="currentColor"
       strokeWidth="1.8"
