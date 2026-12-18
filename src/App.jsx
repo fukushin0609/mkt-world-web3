@@ -1,5 +1,6 @@
 import "./sakura-v3/shoes-v20.css";
-import myShoesBanner from "./myshoes-v4-banner.png";
+import myShoesBanner from "./myshoes-v219-banner.png";
+import myShoesForge from "./myshoes-v219-forge.png";
 import SakuraGauge from './SakuraGauge.jsx';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
@@ -3395,9 +3396,9 @@ routePoints={gpsSession.routePoints}
           <div className="premium-v1-page premium-v1-sneakers mkt-v20 space-y-3">
             <div className="myshoes-v206-hero">
               <img src={myShoesBanner} alt="マイシューズ — 育てて強くする あなただけの特別なシューズ" />
-              <button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)} />
-              <button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)} />
-              <button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)} />
+              <button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
+              <button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
+              <button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
             </div>
 {/* MKT_NFT_EQUIP_UI */}
 {coreNftStatus === 'checking' && (
@@ -3449,17 +3450,15 @@ routePoints={gpsSession.routePoints}
       items={[]}
       disabled={true}
     />
-    <p className="text-[10px] text-center text-[#945677]">
-      装備機能は開発中です
-    </p>
+    <ShoeGrowth profile={shoeProfile} busy={profileBusy} balance={playerStats.mkwBalance} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)} mode="stats"/>
+    <section className="v219-forge" aria-label="シューズを強化する">
+      <img className="v219-forgeart" src={myShoesForge} alt="" />
+      <div className="v219-controls">
+        <ShoeGrowth profile={shoeProfile} busy={profileBusy} balance={playerStats.mkwBalance} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)} mode="upgrade"/>
+<div className="v219-repairbox">
+<div className="v219-repairvalues">
 
-
-    <ShoeGrowth profile={shoeProfile} busy={profileBusy} balance={playerStats.mkwBalance} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)}/>
-
-
-<div className="bg-[#FFF5F8] rounded-2xl border border-[#F5B8D0] p-3 space-y-2">
-
-  <div className="flex justify-between text-xs">
+  <div className="v219-moneyrow">
     <span>MKW残高</span>
     <span className="font-bold">
       {Number.isFinite(playerStats.mkwBalance)
@@ -3468,7 +3467,7 @@ routePoints={gpsSession.routePoints}
     </span>
   </div>
 
-  <div className="flex justify-between text-xs">
+  <div className="v219-moneyrow">
     <span>修理費用</span>
     <span className="font-bold text-[#C75B91]">
       {Number.isInteger(playerStats.serverShoeDurability)
@@ -3477,6 +3476,7 @@ routePoints={gpsSession.routePoints}
     </span>
   </div>
 
+</div>
   <button
     type="button"
     onClick={handleShoeRepair}
@@ -3489,7 +3489,7 @@ routePoints={gpsSession.routePoints}
       playerStats.mkwBalance <
         (100 - playerStats.serverShoeDurability) * 0.5
     }
-    className="w-full rounded-xl bg-[#F5A3C7] text-[#793C5A] font-bold py-3 disabled:opacity-50"
+    className="v219-repair"
   >
     {repairBusy
       ? '修理中...'
@@ -3498,11 +3498,7 @@ routePoints={gpsSession.routePoints}
         : 'シューズを修理する'}
   </button>
 
-  {repairMessage && (
-    <p className="text-xs text-center text-[#C75B91]">
-      {repairMessage}
-    </p>
-  )}
+
 </div>
 
 
@@ -3511,10 +3507,17 @@ routePoints={gpsSession.routePoints}
         equippedSneakerId === shoe.nftId
           ? null : shoe.nftId
       )}
-      className="w-full rounded-full bg-[#EC78A7] text-white p-3 font-bold">
+      type="button" className="v219-jewel v219-equip">
       {equippedSneakerId === shoe.nftId
         ? '装備解除' : 'シューズを装備する'}
     </button>
+      </div>
+    </section>
+  {repairMessage && (
+    <p className="text-xs text-center text-[#C75B91]">
+      {repairMessage}
+    </p>
+  )}
   </div>
   );
 })}
@@ -3537,7 +3540,7 @@ routePoints={gpsSession.routePoints}
               </div>
             ) : null}
 
-            <details className="v20-card"><summary>その他の機能</summary><button type="button" onClick={()=>setShowCatalogModal(true)}>デザイン図鑑を開く</button><p>ミント・進化などの追加機能は開発状況に応じて公開します。</p></details>
+            <details className="v20-card v219-hidden" hidden><summary>その他の機能</summary><button type="button" onClick={()=>setShowCatalogModal(true)}>デザイン図鑑を開く</button><p>ミント・進化などの追加機能は開発状況に応じて公開します。</p></details>
           </div>
         )}
 
