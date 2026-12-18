@@ -1287,3 +1287,91 @@ html[data-mkt-compact="small"]
   [data-mkt-home="true"] .v3-live-header button:not(.v3-live-brand) { flex-basis:30px; width:30px!important; height:30px!important; }
   .v3-live-header button:not(.v3-live-brand) svg { width:18px; height:18px; }
 }
+
+/* Sakura V16 premium crown */
+
+/* ブランドロゴのみ変更 */
+[data-mkt-home="true"] .v15-logo {
+  background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0AviewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%0A%3ClinearGradient%20id%3D%22gold%22%0Ax1%3D%220%22%20y1%3D%220%22%20x2%3D%22.85%22%20y2%3D%221%22%3E%0A%3Cstop%20stop-color%3D%22%23fff9df%22%2F%3E%0A%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%23e8bf72%22%2F%3E%0A%3Cstop%20offset%3D%22.38%22%20stop-color%3D%22%23b98539%22%2F%3E%0A%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23f9df9d%22%2F%3E%0A%3Cstop%20offset%3D%22.78%22%20stop-color%3D%22%23c99448%22%2F%3E%0A%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff0bd%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%0A%3CradialGradient%20id%3D%22face%22%0Acx%3D%22.28%22%20cy%3D%22.22%22%20r%3D%22.95%22%3E%0A%3Cstop%20stop-color%3D%22%23fffdf8%22%2F%3E%0A%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23fce5ef%22%2F%3E%0A%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff8f4%22%2F%3E%0A%3C%2FradialGradient%3E%0A%0A%3ClinearGradient%20id%3D%22crown%22%20x2%3D%22.7%22%20y2%3D%221%22%3E%0A%3Cstop%20stop-color%3D%22%23ee75aa%22%2F%3E%0A%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cc367b%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%0A%3C%2Fdefs%3E%0A%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2248%22%0Afill%3D%22%23fff9eb%22%20opacity%3D%22.9%22%2F%3E%0A%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2245.5%22%0Afill%3D%22url%28%23gold%29%22%2F%3E%0A%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2241%22%0Afill%3D%22url%28%23face%29%22%0Astroke%3D%22%23fff5db%22%20stroke-width%3D%221.5%22%2F%3E%0A%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2244.5%22%0Afill%3D%22none%22%20stroke%3D%22%23fff%22%0Astroke-width%3D%221%22%20opacity%3D%22.8%22%2F%3E%0A%0A%3Cpath%20d%3D%22M24%2034%0AL39%2044%20L50%2025%20L61%2044%0AL76%2034%20L68%2062%20H32%20Z%22%0Afill%3D%22none%22%0Astroke%3D%22url%28%23crown%29%22%0Astroke-width%3D%224.5%22%0Astroke-linejoin%3D%22round%22%0Astroke-linecap%3D%22round%22%2F%3E%0A%0A%3Cpath%20d%3D%22M33%2071%20H67%22%0Astroke%3D%22%23d74787%22%0Astroke-width%3D%224.5%22%0Astroke-linecap%3D%22round%22%2F%3E%0A%0A%3Cpath%20d%3D%22M17%2030%0AQ26%2012%2046%208%22%0Astroke%3D%22%23fff%22%0Astroke-width%3D%222%22%0Astroke-linecap%3D%22round%22%0Afill%3D%22none%22%0Aopacity%3D%22.85%22%2F%3E%0A%0A%3C%2Fsvg%3E")
+    center / contain no-repeat!important;
+  border:0!important;
+  border-radius:50%;
+  box-shadow:
+    0 0 5px #ffffffed,
+    0 0 10px #ffffff80!important;
+  aspect-ratio:1;
+  box-sizing:border-box;
+}
+
+[data-mkt-home="true"] .v15-logo svg {
+  visibility:hidden!important;
+}
+
+/* COMMONと靴Lvのサイズを完全統一 */
+.mkt-v3 .v4-art-frame .v7-shoe-labels {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:5px!important;
+}
+
+.mkt-v3 .v4-art-frame
+.v7-shoe-labels .v4-frame-pill {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  position:static!important;
+  box-sizing:border-box!important;
+  flex:0 0 46%!important;
+  width:46%!important;
+  max-width:104px!important;
+  min-width:0!important;
+  height:27px!important;
+  min-height:27px!important;
+  margin:0!important;
+  padding:0 4px!important;
+  border-width:1px!important;
+  border-radius:999px!important;
+  font-size:clamp(10px,2.7vw,13px)!important;
+  font-weight:700!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  box-shadow:0 1px 4px #a66b8618!important;
+}
+
+/* レア度固有色を維持 */
+.mkt-v3 .v4-art-frame
+.v7-shoe-labels .v3-rank {
+  background:var(--rank-fill,#edf0f3)!important;
+  color:var(--rank-ink,#555963)!important;
+  border-color:var(--rank-edge,#bfc3cc)!important;
+}
+
+/* レベル表示は上品な白ピンク */
+.mkt-v3 .v4-art-frame
+.v7-shoe-labels .v4-shoe-level {
+  background:#fff9fc!important;
+  color:#641333!important;
+  border-color:#fff!important;
+}
+
+/* 小型スマホ自動調整 */
+@media(max-width:360px) {
+  .mkt-v3 .v4-art-frame
+  .v7-shoe-labels .v4-frame-pill {
+    max-width:96px!important;
+    height:25px!important;
+    min-height:25px!important;
+    font-size:10px!important;
+  }
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v4-art-frame
+.v7-shoe-labels .v4-frame-pill {
+  height:24px!important;
+  min-height:24px!important;
+  font-size:9px!important;
+}
