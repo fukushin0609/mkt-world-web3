@@ -1107,3 +1107,108 @@ html[data-mkt-compact="small"]
   }
 
 }
+
+/* Sakura V13 balanced shoe frame */
+
+/* 枠を広げ、画像の拡大は控えめにする */
+.mkt-v3 .v4-art-frame {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  width:96%!important;
+  max-width:min(
+    383px,
+    calc(var(--mkt-view-height,100dvh) * .483)
+  )!important;
+  box-sizing:border-box;
+  padding:0!important;
+  margin:0 auto 5px;
+  overflow:hidden;
+}
+
+/* ラベル専用スペースを確保 */
+.mkt-v3 .v4-art-frame .v7-shoe-labels {
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  z-index:4;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-shrink:0;
+  box-sizing:border-box;
+  width:100%;
+  padding:5px 7px 2px!important;
+  margin:0!important;
+  gap:5px;
+  background:transparent!important;
+}
+
+/* ラベルが画像へ重ならない配置 */
+.mkt-v3 .v4-art-frame .v4-frame-pill {
+  position:static!important;
+  flex-shrink:0;
+  white-space:nowrap;
+  padding:4px 8px!important;
+  font-size:clamp(10px,2.7vw,13px)!important;
+}
+
+/* 元画像の縦横比と画質を維持 */
+.mkt-v3 .v4-art-frame .v3-art-button {
+  position:relative!important;
+  display:block;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+
+.mkt-v3 .v4-art-frame .v3-art {
+  display:block;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  image-rendering:auto;
+  filter:none!important;
+  transform:none!important;
+  border:0!important;
+}
+
+/* Phantomなど表示領域が狭い環境 */
+html[data-mkt-compact="medium"]
+.mkt-v3 .v4-art-frame {
+  width:96%!important;
+  max-width:294px!important;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v4-art-frame {
+  width:89%!important;
+  max-width:250px!important;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v4-art-frame .v7-shoe-labels {
+  padding:3px 5px 1px!important;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v4-art-frame .v4-frame-pill {
+  font-size:9px!important;
+  padding:3px 5px!important;
+}
+
+@media(max-width:360px) {
+  .mkt-v3 .v4-art-frame .v7-shoe-labels {
+    padding:4px 5px 2px!important;
+  }
+  .mkt-v3 .v4-art-frame .v4-frame-pill {
+    font-size:10px!important;
+    padding:3px 6px!important;
+  }
+}
