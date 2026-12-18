@@ -216,3 +216,136 @@
 .myshoes-v206-main .v219-repair:disabled{cursor:not-allowed}
 .myshoes-v206-main .v219-controls button:focus-visible{outline:2px solid #9c1550;outline-offset:2px}
 .myshoes-v206-main .v219-controls button:not(:disabled):active{transform:translateY(1px)}
+
+/* V22.1 approved color balance */
+
+.myshoes-v206-main,
+.myshoes-v206-main .mkt-v20.premium-v1-sneakers {
+  background: #f3cfe1 !important;
+  color: #921044 !important;
+}
+
+.myshoes-v206-main .myshoes-v206-hero {
+  background: #f3cfe1;
+}
+
+.myshoes-v206-main .myshoes-v206-hero > img {
+  opacity: 1;
+  filter: contrast(1.09) saturate(1.15) brightness(.965) !important;
+  image-rendering: auto;
+}
+
+.myshoes-v206-main .myshoes-v206-hero::after {
+  height: 2.5%;
+  background: linear-gradient(transparent,#f3cfe1);
+}
+
+.myshoes-v206-main .mkt-v20 .v20-card {
+  background: #fbedf5 !important;
+  border-color: #e9bcd3 !important;
+  box-shadow: 0 2px 8px #9a285512 !important;
+}
+
+.myshoes-v206-main .mkt-v20 .v20-art {
+  background: #f4c9df !important;
+}
+
+.myshoes-v206-main .mkt-v20 .v20-art img {
+  opacity: 1;
+  filter: contrast(1.065) saturate(1.10) brightness(.98) !important;
+  image-rendering: auto;
+}
+
+.myshoes-v206-main .mkt-v20 .v20-info h2,
+.myshoes-v206-main .mkt-v20 .v20-growth h3,
+.myshoes-v206-main .mkt-equipment-header {
+  color: #a80a4b !important;
+}
+
+.myshoes-v206-main .v20-info b:not(:first-child) {
+  background: #f7deec;
+  border-color: #e6b9d0;
+}
+
+.myshoes-v206-main .mkt-v20 .v20-card > .v20-growth,
+.myshoes-v206-main .mkt-v20 .mkt-equipment {
+  border-top-color: #e3b9cf !important;
+}
+
+.myshoes-v206-main .mkt-equipment-slot[aria-label$="未装備"] .mkt-equipment-icon {
+  background: #f6deeb !important;
+  border-color: #d39ab9 !important;
+  color: #c64b83 !important;
+}
+
+.myshoes-v206-main .mkt-equipment-name {
+  color: #86415e;
+}
+
+.myshoes-v206-main [role="progressbar"][aria-label="シューズ耐久値"] {
+  background: #ecc3d7 !important;
+}
+
+.myshoes-v206-main [role="progressbar"][aria-label="シューズ耐久値"] > div {
+  background: linear-gradient(90deg,#ec88b4,#e670a5) !important;
+}
+
+.myshoes-v206-main .v20-stats > div {
+  border-color: #f5e0ec !important;
+}
+
+.myshoes-v206-main .v20-stats > div:nth-child(1),
+.myshoes-v206-main .v20-stats > div:nth-child(6) {
+  background: #fae9cc !important;
+}
+
+.myshoes-v206-main .v20-stats > div:nth-child(2) {
+  background: #dcebd4 !important;
+}
+
+.myshoes-v206-main .v20-stats > div:nth-child(3) {
+  background: #f3cfe1 !important;
+}
+
+.myshoes-v206-main .v20-stats > div:nth-child(4) {
+  background: #e8d8f4 !important;
+}
+
+.myshoes-v206-main .v20-stats > div:nth-child(5) {
+  background: #d7e8f8 !important;
+}
+
+.myshoes-v206-main .v219-forgeart {
+  filter: contrast(1.055) saturate(1.09) brightness(.985) !important;
+  image-rendering: auto;
+}
+
+.myshoes-v206-main .v219-moneycards > div {
+  background: #f9e0ec;
+}
+
+.myshoes-v206-main .v219-repairbox {
+  background: #f5d5e5;
+}
+
+.myshoes-v206-main .myshoes-v206-hero > button {
+  background: #fff !important;
+  color: #28232a;
+  filter: none !important;
+  opacity: 1;
+}
+
+nav:has([data-mkt-nav="sneakers"][aria-current="page"]) {
+  background: #fbedf5 !important;
+  border-top-color: #e7c4d7 !important;
+  backdrop-filter: none !important;
+}
+
+nav:has([data-mkt-nav="sneakers"][aria-current="page"]) button {
+  color: #916179 !important;
+}
+
+nav [data-mkt-nav="sneakers"][aria-current="page"] {
+  background: #f2bed8 !important;
+  color: #a92865 !important;
+}
