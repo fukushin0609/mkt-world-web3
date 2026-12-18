@@ -1232,215 +1232,58 @@ html[data-mkt-compact="small"]
   margin-bottom:5px!important;
 }
 
-/* Sakura V14 unified canvas */
-
-/* 桜背景は画面全体に1枚 */
-body:has(.v3-live-home) {
-  background:#fbe3ed
-    url("./sakura-background.jpg")
-    center top / cover no-repeat fixed!important;
+/* Sakura V15 verified source repair */
+[data-mkt-home="true"] { background:#fbe3ed url('./sakura-background.jpg') center top / cover no-repeat fixed!important; }
+[data-mkt-home="true"] .v15-ambient { display:none!important; }
+[data-mkt-home="true"] .v3-live-main,
+[data-mkt-home="true"] .v3-live-home { background:transparent!important; border:0!important; box-shadow:none!important; }
+[data-mkt-home="true"] .v3-live-header {
+  position:relative!important; inset:auto!important; transform:none!important;
+  display:flex!important; align-items:center; gap:8px; width:100%; max-width:440px;
+  box-sizing:border-box; min-height:64px; padding:10px 12px!important;
+  margin:0 auto!important; background:transparent!important; border:0!important;
+  box-shadow:none!important; z-index:11;
 }
-
-body:has(.v3-live-home) #root {
-  background:transparent!important;
+[data-mkt-home="true"] .v3-live-header button {
+  position:relative!important; inset:auto!important; transform:none!important;
+  display:grid; place-items:center; box-sizing:border-box; color:#78334f;
 }
-
-body:has(.v3-live-home) .v3-live-main,
-.mkt-v3.v3-live-home {
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-  outline:none!important;
+[data-mkt-home="true"] .v3-live-header .v3-live-brand {
+  display:flex!important; flex:1 1 auto; min-width:0; width:auto!important; height:auto!important;
+  gap:7px; padding:0!important; border:0!important; background:none!important; text-align:left;
 }
-
-/* ヘッダー専用画像をホームで非表示 */
-body:has(.v3-live-home) .v3-live-header {
-  display:flex!important;
-  align-items:center;
-  justify-content:space-between;
-  gap:7px;
-  width:100%;
-  box-sizing:border-box;
-  padding:12px 10px!important;
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-  outline:none!important;
-  margin-bottom:0!important;
-  min-height:64px;
+.v15-logo { flex:0 0 40px; height:40px; display:grid; place-items:center; border-radius:50%;
+  color:#d45490; background:linear-gradient(145deg,#fff,#ffe4f1); border:1px solid white; box-shadow:0 0 8px #fff; }
+.v15-logo svg { width:26px; height:26px; }
+.v15-brand-copy { display:grid; gap:3px; min-width:0; }
+.v15-brand-copy strong { font:bold clamp(13px,4.5vw,23px)/1.1 Georgia,serif; color:#641333; white-space:nowrap; }
+.v15-brand-copy small { font-size:clamp(8px,2.3vw,11px); letter-spacing:.16em; font-weight:700; color:#d34f87; white-space:nowrap; }
+[data-mkt-home="true"] .v3-live-header button:not(.v3-live-brand) {
+  flex:0 0 36px; width:36px!important; height:36px!important; padding:0!important;
+  border:1px solid white!important; border-radius:50%; background:linear-gradient(145deg,#fff,#fce3ee)!important;
+  box-shadow:0 0 7px #ffffffb0,0 2px 5px #a66b8620!important;
 }
-
-body:has(.v3-live-home)
-.v3-live-header > img {
-  display:none!important;
-}
-
-/* 既存ボタンと操作機能を再利用 */
-body:has(.v3-live-home)
-.v3-live-header button {
-  position:relative!important;
-  inset:auto!important;
-  top:auto!important;
-  left:auto!important;
-  right:auto!important;
-  flex-shrink:0;
-  box-sizing:border-box;
-  cursor:pointer;
-}
-
-/* ロゴ */
-body:has(.v3-live-home) .v3-live-brand {
-  flex:1 1 auto;
-  width:auto!important;
-  min-width:0;
-  height:48px!important;
-  border:0!important;
-  box-shadow:none!important;
-  background:transparent!important;
-  text-align:left;
-  padding:0 0 0 43px!important;
-}
-
-body:has(.v3-live-home) .v3-live-brand::before {
-  content:"";
-  position:absolute;
-  left:0;
-  top:50%;
-  transform:translateY(-50%);
-  width:36px;
-  height:36px;
-  border:1px solid #fff;
-  border-radius:50%;
-  background:#fff9fc url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23c44e85%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m3%206%205%205%204-8%204%208%205-5-2%2012H5Z%22%2F%3E%3Cpath%20d%3D%22M5%2021h14%22%2F%3E%3C%2Fsvg%3E")
-    center / 24px no-repeat;
-  box-shadow:0 0 8px #ffffffc0;
-}
-
-body:has(.v3-live-home) .v3-live-brand::after {
-  content:"MKT WORLD\A MOVE TO EARN";
-  white-space:pre;
-  display:block;
-  font-family:Georgia,serif;
-  font-weight:700;
-  font-size:clamp(13px,4.5vw,21px);
-  line-height:1.4;
-  letter-spacing:.015em;
-  color:#641333;
-}
-
-/* 通知・プロフィール・設定 */
-body:has(.v3-live-home)
-.v3-live-header button:not(.v3-live-brand) {
-  width:36px!important;
-  height:36px!important;
-  padding:0!important;
-  border:1px solid #ffffffed!important;
-  border-radius:50%;
-  background-color:#fff7fbd9!important;
-  background-repeat:no-repeat!important;
-  background-position:center!important;
-  background-size:21px!important;
-  box-shadow:
-    0 0 7px #ffffffb0,
-    0 2px 5px #a86c881a!important;
-}
-
-body:has(.v3-live-home) .v3-live-notice {
-  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2378334f%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%208a6%206%200%200%200-12%200c0%207-3%207-3%209h18c0-2-3-2-3-9%22%2F%3E%3Cpath%20d%3D%22M10%2021h4%22%2F%3E%3C%2Fsvg%3E")!important;
-}
-
-body:has(.v3-live-home) .v3-live-profile {
-  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2378334f%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M4%2021v-2a8%208%200%200%201%2016%200v2%22%2F%3E%3C%2Fsvg%3E")!important;
-}
-
-body:has(.v3-live-home) .v3-live-settings {
-  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2378334f%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m9%203-1%203-3%201-2%203%202%202-1%203%203%203%203-1%202%204%203-2%201-3%203-1%202-3-2-2%201-3-3-3-3%201-2-3Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E")!important;
-}
-
-/* 不自然な境界線をなくす */
-.mkt-v3 .v4-player-strip {
-  background:transparent!important;
-  border:0!important;
-  outline:none!important;
-  box-shadow:none!important;
-  margin-top:10px!important;
-  margin-bottom:9px!important;
-}
-
-.mkt-v3 .v4-player-strip::before,
-.mkt-v3 .v4-player-strip::after {
-  content:none!important;
-}
-
-.mkt-v3 .v4-stat-chip {
-  border:1px solid #fff!important;
-  box-shadow:
-    0 0 7px #ffffff90,
-    0 2px 5px #b6789514!important;
-}
-
-/* 靴枠内の色ムラを抑える */
-.mkt-v3 .v4-art-frame {
-  background:#fff0f7!important;
-}
-
+.v3-live-header button:not(.v3-live-brand) svg { width:21px; height:21px; }
+.mkt-v3 .v4-player-strip { background:transparent!important; border:0!important; box-shadow:none!important; margin-top:10px!important; margin-bottom:9px!important; }
+.mkt-v3 .v4-stat-chip { border:1px solid white!important; box-shadow:0 0 7px #ffffffb0,inset 0 1px 2px white!important; }
+.mkt-v3 .v3-live-hero { background:#fff0f526!important; border:1.5px solid white!important; box-shadow:0 0 8px #fff, inset 0 0 10px #ffffff80!important; }
+.mkt-v3 .v3-live-hero > .pointer-events-none { display:none!important; }
+.mkt-v3 .v4-art-frame { background:#fff0f7!important; gap:0!important; }
 .mkt-v3 .v4-art-frame .v7-shoe-labels {
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-  padding:5px 7px 2px!important;
+  position:relative!important; inset:auto!important; margin:0!important; padding:5px 7px 3px!important;
+  background:var(--v15-art-edge,#fceaf3)!important; border:0!important; box-shadow:none!important;
 }
-
-.mkt-v3 .v4-art-frame .v4-frame-pill {
-  background:#fff9fc!important;
-  box-shadow:0 1px 4px #ab6c8614!important;
-  opacity:1!important;
-}
-
-.mkt-v3 .v4-art-frame .v3-rank {
-  background:var(--rank-fill,#edf0f3)!important;
-  color:var(--rank-ink,#555963)!important;
-  border:1px solid
-    var(--rank-edge,#bfc3cc)!important;
-}
-
-.mkt-v3 .v4-art-frame .v3-art-button {
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-}
-
-.mkt-v3 .v4-art-frame .v3-art {
-  background:transparent!important;
-  filter:none!important;
-  transform:none!important;
-  object-fit:contain;
-}
-
-/* 小型スマホ対応 */
+.mkt-v3 .v7-shoe-labels::before,.mkt-v3 .v7-shoe-labels::after { content:none!important; }
+.mkt-v3 .v4-art-frame .v4-frame-pill { background:#fff9fc!important; border:1px solid white!important; box-shadow:0 1px 4px #a66b8618!important; }
+.mkt-v3 .v4-art-frame .v3-rank { background:var(--rank-fill,#edf0f3)!important; color:var(--rank-ink,#555963)!important; border:1px solid var(--rank-edge,#bfc3cc)!important; }
+.mkt-v3 .v4-art-frame .v3-art-button { display:block!important; background:transparent!important; padding:0!important; margin:0!important; border:0!important; border-radius:0!important; box-shadow:none!important; }
+.mkt-v3 .v3-live-hero .v4-art-frame .v3-art { display:block!important; width:100%!important; height:auto!important; aspect-ratio:auto!important; margin:0!important; border:0!important; border-radius:0!important; background:transparent!important; object-fit:contain!important; filter:none!important; transform:none!important; }
+.mkt-v3 .v3-live-meters { background:transparent!important; }
+[data-mkt-home="true"] nav[aria-label="Main Navigation"] { border:1px solid #fff!important; border-radius:22px 22px 0 0; background:#fff7fbed!important; }
 @media(max-width:360px) {
-  body:has(.v3-live-home) .v3-live-header {
-    gap:5px;
-    padding:8px!important;
-  }
-
-  body:has(.v3-live-home)
-  .v3-live-header button:not(.v3-live-brand) {
-    width:32px!important;
-    height:32px!important;
-    background-size:19px!important;
-  }
-
-  body:has(.v3-live-home) .v3-live-brand {
-    padding-left:37px!important;
-  }
-
-  body:has(.v3-live-home) .v3-live-brand::before {
-    width:31px;
-    height:31px;
-  }
-
-  .mkt-v3 .v4-player-strip {
-    margin-top:8px!important;
-  }
+  [data-mkt-home="true"] .v3-live-header { gap:5px; padding:8px!important; }
+  .v15-logo { flex-basis:32px; height:32px; }
+  .v15-logo svg { width:22px; height:22px; }
+  [data-mkt-home="true"] .v3-live-header button:not(.v3-live-brand) { flex-basis:30px; width:30px!important; height:30px!important; }
+  .v3-live-header button:not(.v3-live-brand) svg { width:18px; height:18px; }
 }

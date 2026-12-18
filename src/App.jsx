@@ -2,7 +2,6 @@ import SakuraGauge from './SakuraGauge.jsx';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
 import './sakura-v3/live.css';
-import sakuraHeader from './sakura-v3/header.webp';
 import sakuraStart from './sakura-v3/start.webp';
 import sakuraMission from './sakura-v3/mission.webp';
 import { exhibitionIds } from './mkt-rotation.mjs';
@@ -2878,13 +2877,35 @@ const startRealGpsWalk = async () => {
   // --------------------------------------------------------------------------
   // G. RENDER HELPERS & SUB-VIEWS
   // --------------------------------------------------------------------------
+function syncSakuraLabelCanvas(event) {
+  const img = event.currentTarget;
+  const frame = img.closest('.v4-art-frame');
+  if (!frame) return;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    if (!ctx || !img.naturalWidth) return;
+    ctx.drawImage(img, 0, 0, img.naturalWidth, 1, 0, 0, 64, 1);
+    const pixels = ctx.getImageData(0, 0, 64, 1).data;
+    const stops = Array.from({length:64}, (_, i) => {
+      const j = i * 4;
+      return `rgba(${pixels[j]},${pixels[j+1]},${pixels[j+2]},${pixels[j+3]/255}) ${i/63*100}%`;
+    });
+    frame.style.setProperty('--v15-art-edge', `linear-gradient(90deg,${stops.join(',')})`);
+  } catch {
+    frame.style.removeProperty('--v15-art-edge');
+  }
+}
+
   const formatAddress = (addr) => (addr ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : '未接続');
 
   return (
-    <div className="min-h-screen bg-[#FFF5F8] text-[#49333F] font-sans antialiased selection:bg-[#F5B8D0] selection:text-[#49333F] pb-24">
+    <div data-mkt-home={activeTab === 'home' ? 'true' : 'false'} className="min-h-screen bg-[#FFF5F8] text-[#49333F] font-sans antialiased selection:bg-[#F5B8D0] selection:text-[#49333F] pb-24">
       {/* Subtle Ambient Background Gradient */}
       <div
-        className="fixed inset-0 pointer-events-none z-0 opacity-70"
+        className="v15-ambient fixed inset-0 pointer-events-none z-0 opacity-70"
         style={{
           background:
             'radial-gradient(circle at 15% 10%, #F9D5E5 0%, transparent 42%), radial-gradient(circle at 85% 20%, #E6D9FF 0%, transparent 38%), radial-gradient(circle at 50% 90%, #D5F5E3 0%, transparent 45%)',
@@ -2921,11 +2942,10 @@ const startRealGpsWalk = async () => {
           TOP HEADER BAR (User Profile, Balances, Energy, Notifications, Settings)
           ==================================================================== */}
       {activeTab === 'home' ? <header className="v3-live-header">
-        <img src={sakuraHeader} alt="MKT WORLD MOVE TO EARN" />
-        <button type="button" className="v3-live-brand" aria-label="ホーム" onClick={()=>setActiveTab('home')}/>
-        <button type="button" className="v3-live-notice" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}/>
-        <button type="button" className="v3-live-profile" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}/>
-        <button type="button" className="v3-live-settings" aria-label="設定" onClick={()=>setShowSettingsModal(true)}/>
+        <button type="button" className="v3-live-brand" aria-label="ホーム" onClick={()=>setActiveTab('home')}><span className="v15-logo"><Crown aria-hidden="true"/></span><span className="v15-brand-copy"><strong>MKT WORLD</strong><small>MOVE TO EARN</small></span></button>
+        <button type="button" className="v3-live-notice" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
+        <button type="button" className="v3-live-profile" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
+        <button type="button" className="v3-live-settings" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
       </header> : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           {/* Left: Brand & Player Level Pill */}
@@ -3122,10 +3142,10 @@ const startRealGpsWalk = async () => {
                 /* EQUIPPED SNEAKER VIEW (When real on-chain NFT is verified) */
                 <div className="v3-live-equipped">
 
-                  <div className="v4-art-frame">
+                  <div className="v4-art-frame" key={equippedSneaker.image || "fallback"}>
 <div className="v7-shoe-labels"><span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span><span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">Lv.{equippedSneaker.level} / 30</span></div>
                     <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
-                      {equippedSneaker.image ? <img src={ownedDisplayArt(equippedSneaker, import.meta.env.BASE_URL)} className="v3-art" alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
+                      {equippedSneaker.image ? <img src={ownedDisplayArt(equippedSneaker, import.meta.env.BASE_URL)} className="v3-art" onLoad={syncSakuraLabelCanvas} alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
                     </button>
                   </div>
 
