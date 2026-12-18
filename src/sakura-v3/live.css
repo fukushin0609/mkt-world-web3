@@ -242,3 +242,162 @@ html[data-mkt-compact="small"]
     font-size:11px!important;
   }
 }
+
+
+/* Sakura V7 premium home */
+
+.mkt-v3 .v4-player-strip {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin:4px 3.5% 6px!important;
+}
+
+.mkt-v3 .v4-stat-chip {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:4px;
+  min-width:0;
+  padding:8px 3px;
+  border:1px solid #fff;
+  border-radius:16px;
+  background:linear-gradient(145deg,#fffafd,#f9dbe9);
+  box-shadow:0 2px 5px #ad67831c,inset 0 0 0 1px #dfb8cd88;
+  font-size:clamp(10px,2.7vw,12px);
+}
+
+.mkt-v3 .v4-stat-chip:nth-child(2) {
+  background:linear-gradient(145deg,#fffaff,#e9dff8);
+  color:#8766aa;
+}
+
+.mkt-v3 .v4-stat-chip:nth-child(3) {
+  background:linear-gradient(145deg,#fffdf8,#f8e0ec);
+}
+
+.mkt-v3 .v7-stat-label {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  font-weight:600;
+}
+
+.mkt-v3 .v7-stat-label svg {
+  width:14px;
+  height:14px;
+  flex-shrink:0;
+}
+
+.mkt-v3 .v4-stat-chip b {
+  font-size:clamp(13px,3.8vw,18px);
+  color:#641333;
+  letter-spacing:-.025em;
+}
+
+.mkt-v3 .v4-art-frame {
+  position:relative;
+  width:85%;
+  max-width:min(340px,calc(var(--mkt-view-height,100dvh) * .43));
+  box-sizing:border-box;
+  margin:0 auto 5px;
+  padding:6px;
+  overflow:hidden;
+  border:1.5px solid var(--rank-edge,#bfc3cc);
+  border-radius:16px;
+  background:#fff1f7;
+  box-shadow:0 3px 7px #a45e7c15;
+}
+
+.mkt-v3 .v7-shoe-labels {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  padding:0 1px 5px;
+}
+
+.mkt-v3 .v7-shoe-labels .v4-frame-pill {
+  position:static;
+  padding:4px 7px!important;
+  font-size:clamp(9px,2.6vw,12px)!important;
+  white-space:nowrap;
+  box-shadow:none;
+}
+
+.mkt-v3 .v7-shoe-labels .v3-rank {
+  background:var(--rank-fill,#edf0f3);
+  color:var(--rank-ink,#555963);
+  border-color:var(--rank-edge,#bfc3cc);
+}
+
+.mkt-v3 .v4-art-frame .v3-art-button {
+  width:100%!important;
+  max-width:none!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+
+.mkt-v3 .v4-art-frame .v3-art {
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:8px;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+}
+
+.mkt-v3 .v5-home-equipment {
+  margin:5px auto!important;
+}
+
+.mkt-v3 .v3-live-start-art {
+  border-radius:999px;
+  display:block;
+}
+
+.mkt-v3 .v3-live-hero .mkt-sakura-controls>button {
+  overflow:hidden;
+  border-radius:999px;
+}
+
+html[data-mkt-compact="medium"]
+.mkt-v3 .v4-art-frame {
+  max-width:260px;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v4-art-frame {
+  width:78%;
+  max-width:220px;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v4-stat-chip {
+  padding:5px 2px;
+  gap:2px;
+}
+
+@media(max-width:360px) {
+  .mkt-v3 .v4-player-strip {
+    gap:4px;
+    margin-inline:2%!important;
+  }
+
+  .mkt-v3 .v7-stat-label {
+    gap:2px;
+    font-size:10px;
+  }
+
+  .mkt-v3 .v7-stat-label svg {
+    width:12px;
+    height:12px;
+  }
+
+  .mkt-v3 .v4-stat-chip b {
+    font-size:13px;
+  }
+}

@@ -3027,7 +3027,12 @@ const startRealGpsWalk = async () => {
         {activeTab === 'home' && (
           <div className="mkt-sakura-home v3-live-home mkt-v3 space-y-5">
             {/* CENTER STAGE: EQUIPPED SNEAKER OR MANDATORY MARKETPLACE GATE */}
-            <section data-v3-rank={equippedSneaker?.rarity || "NONE"} className="mkt-sakura-hero v3-live-hero bg-white/95 backdrop-blur-xl rounded-[32px] p-4 sm:p-6 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] relative overflow-hidden">
+            {equippedSneaker && (<div className="v4-player-strip" aria-label="プレイヤー進捗">
+                    <span className="v4-stat-chip"><span className="v7-stat-label"><Footprints aria-hidden="true"/>累計距離</span><b>{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? playerStats.totalDistanceKm.toFixed(3) : '—'} km</b></span>
+                    <span className="v4-stat-chip"><span className="v7-stat-label"><Clock aria-hidden="true"/>継続日数</span><b>{gameSession && Number.isFinite(playerStats.streakDays) ? playerStats.streakDays : '—'} 日</b></span>
+                    <span className="v4-stat-chip"><span className="v7-stat-label"><Star aria-hidden="true"/>プレイヤー</span><b>Lv.{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? Math.floor(playerStats.totalDistanceKm / 2) + 1 : '—'}</b></span>
+                  </div>)}
+<section data-v3-rank={equippedSneaker?.rarity || "NONE"} className="mkt-sakura-hero v3-live-hero bg-white/95 backdrop-blur-xl rounded-[32px] p-4 sm:p-6 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] relative overflow-hidden">
               {/* Subtle Pearl Shimmer Corner */}
               <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-gradient-to-br from-[#F9D5E5]/60 to-[#E6D9FF]/40 blur-2xl pointer-events-none" />
 
@@ -3116,25 +3121,21 @@ const startRealGpsWalk = async () => {
               ) : (
                 /* EQUIPPED SNEAKER VIEW (When real on-chain NFT is verified) */
                 <div className="v3-live-equipped">
-                  <div className="v4-player-strip" aria-label="プレイヤー進捗">
-                    <span className="v4-stat-chip">累計 <b>{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? playerStats.totalDistanceKm.toFixed(3) : '—'} km</b></span>
-                    <span className="v4-stat-chip">継続 <b>{gameSession && Number.isFinite(playerStats.streakDays) ? playerStats.streakDays : '—'} 日</b></span>
-                    <span className="v4-stat-chip">プレイヤー <b>Lv.{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? Math.floor(playerStats.totalDistanceKm / 2) + 1 : '—'}</b></span>
-                  </div>
+
                   <div className="v4-art-frame">
-                    <span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span>
-                    <span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">Lv.{equippedSneaker.level} / 30</span>
+<div className="v7-shoe-labels"><span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span><span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">靴 Lv.{equippedSneaker.level} / 30</span></div>
                     <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
                       {equippedSneaker.image ? <img src={ownedDisplayArt(equippedSneaker, import.meta.env.BASE_URL)} className="v3-art" alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
                     </button>
                   </div>
-                  <div className="v5-home-equipment">
-  <ShoeEquipment items={[]} disabled={true}/>
-</div>
+
 <button type="button" className="v3-live-name-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
                     <h2 className="v3-name">{String(equippedSneaker.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
                     <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>
+<div className="v5-home-equipment">
+  <ShoeEquipment items={[]} disabled={true}/>
+</div>
                 </div>
               )}
 <div className="relative z-10 mt-3 space-y-3 mkt-sakura-controls"><button
