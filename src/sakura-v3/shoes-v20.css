@@ -128,3 +128,55 @@
 .myshoes-v206-main .mkt-v20 .mkt-equipment-slot[aria-label$="未装備"] small{display:block;}
 .myshoes-v206-main .mkt-v20 .mkt-equipment-icon{height:clamp(42px,12cqw,82px)!important;}
 @container (max-width:340px){.myshoes-v206-main .mkt-v20 .v20-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.myshoes-v206-main .mkt-v20 .v20-upgrade{grid-template-columns:repeat(2,minmax(0,1fr));}.myshoes-v206-main .mkt-v20 .v20-upgrade button{grid-column:1/-1;}}
+
+
+/* V20.8 My Shoes compact refinement */
+
+.myshoes-v206-main .mkt-v20 .v20-art {
+  background: #f9e5ee !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.myshoes-v206-main .mkt-v20 .v20-art img {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.myshoes-v206-main .mkt-v20
+.mkt-equipment-slot[aria-label$="未装備"] small {
+  display: none !important;
+}
+
+.myshoes-v206-main .mkt-v20 .mkt-equipment {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.myshoes-v206-main .mkt-v20 .mkt-equipment-slot {
+  gap: 2px !important;
+}
+
+.myshoes-v206-main .mkt-v20
+.mkt-equipment + p {
+  margin: 3px 0 0 !important;
+  padding: 0 !important;
+  line-height: 1.3 !important;
+}
+
+.myshoes-v206-main .mkt-v20
+.mkt-equipment + p + .v20-growth {
+  margin-top: 3px !important;
+  padding-top: 5px !important;
+}
