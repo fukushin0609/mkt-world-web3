@@ -3116,13 +3116,18 @@ const startRealGpsWalk = async () => {
               ) : (
                 /* EQUIPPED SNEAKER VIEW (When real on-chain NFT is verified) */
                 <div className="v3-live-equipped">
-                  <div className="v3-meta">
-                    <span className="v3-pill v3-rank">{equippedSneaker.rarity}</span>
-                    <div className="v4-compact-stats" aria-label="プレイヤー進捗"><span>累計 <b>{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? playerStats.totalDistanceKm.toFixed(3) : '—'} km</b></span><span>連続 <b>{gameSession && Number.isFinite(playerStats.streakDays) ? playerStats.streakDays : '—'} 日</b></span><span>プレイヤー <b>Lv.{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? Math.floor(playerStats.totalDistanceKm / 2) + 1 : '—'}</b></span></div><span className="v3-pill v4-shoe-level">Lv.{equippedSneaker.level} / 30</span>
+                  <div className="v4-player-strip" aria-label="プレイヤー進捗">
+                    <span className="v4-stat-chip">累計 <b>{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? playerStats.totalDistanceKm.toFixed(3) : '—'} km</b></span>
+                    <span className="v4-stat-chip">継続 <b>{gameSession && Number.isFinite(playerStats.streakDays) ? playerStats.streakDays : '—'} 日</b></span>
+                    <span className="v4-stat-chip">プレイヤー <b>Lv.{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? Math.floor(playerStats.totalDistanceKm / 2) + 1 : '—'}</b></span>
                   </div>
-                  <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
-                    {equippedSneaker.image ? <img src={ownedDisplayArt(equippedSneaker, import.meta.env.BASE_URL)} className="v3-art" alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
-                  </button>
+                  <div className="v4-art-frame">
+                    <span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span>
+                    <span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">Lv.{equippedSneaker.level} / 30</span>
+                    <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
+                      {equippedSneaker.image ? <img src={ownedDisplayArt(equippedSneaker, import.meta.env.BASE_URL)} className="v3-art" alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
+                    </button>
+                  </div>
                   <div className="v5-home-equipment">
   <ShoeEquipment items={[]} disabled={true}/>
 </div>
