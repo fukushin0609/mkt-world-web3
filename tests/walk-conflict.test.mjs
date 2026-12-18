@@ -10,7 +10,7 @@ import {
 } from '../src/game-walk-recovery.js';
 
 const url=
-  'https://mkt-world-spending-server.onrender.com';
+  'https://mkt-world-fever-test.onrender.com';
 
 test('Known sequence conflict permits recovery',()=>{
   assert.equal(

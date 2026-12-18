@@ -1,3 +1,4 @@
+import resultArtV19 from './sakura-v3/result-v19.webp';
 import walkingBackground from './sakura-v3/walking-v17-background.jpg';
 import walkingCoin from './sakura-v3/walking-v17-coin.svg';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
@@ -1080,7 +1081,7 @@ const EXTRA_CSS=`
 .mw-result button{border:1px solid var(--wt-accent);border-radius:22px;background:var(--wt-panel);color:var(--wt-ink);padding:12px 18px;min-height:44px}
 .mw-hp{flex-shrink:0}.mw-hp>span:first-child{color:#d86f8e;font-size:21px;line-height:1}.mw-hp .mw-track>div{background:linear-gradient(#f2b0c0,#cf627e)!important}.mw-result{position:fixed;inset:0;z-index:1100;overflow:auto;background:var(--wt-bg);color:var(--wt-ink);font:14px system-ui,sans-serif;padding:16px}.mw-result-inner{max-width:500px;margin:auto;display:grid;gap:12px;padding-bottom:24px}.mw-result h2,.mw-result p{margin:0;text-align:center}.mw-result-card{border:1px solid var(--wt-accent);border-radius:22px;background:var(--wt-panel);padding:14px;text-align:center}.mw-result-card strong{display:block;font:italic bold 27px Georgia,serif;margin-top:5px}.mw-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mw-result-actions{display:flex;gap:8px;flex-wrap:wrap}.mw-result-actions button{flex:1}.mw-result-history{display:grid;gap:8px}.mw-result-history article{border-bottom:1px solid var(--wt-accent);padding:8px;text-align:left}.mw-result .mw-map-overlay{z-index:1200}
 `;
-export function WalkResult({result,onClose}){
+export function WalkResult({result,onClose,fever}){
  const [map,setMap]=useState(false),[historyOpen,setHistoryOpen]=useState(false),[msg,setMsg]=useState('');
  const key=result.owner?'mkt-walk-history-v1:'+result.owner:null;
  const [history,setHistory]=useState([]);
@@ -1089,13 +1090,20 @@ export function WalkResult({result,onClose}){
  const fields=[['歩行距離',number(result.km,3)+' km'],['経過時間',timeLabel(result.elapsed)],['歩数',finite(result.steps)?Math.floor(result.steps).toLocaleString('ja-JP'):'計測なし'],['平均速度（有効区間）',number(result.speed,1)+' km/h'],['消費エナジー',number(result.energy,2)+' E']];
  const shareText=['MKT WORLD | WALK COMPLETE','今回の獲得: '+number(result.reward,2)+' MKW',...fields.map(([a,b])=>a+': '+b)].join('\n');
  async function share(){try{if(navigator.share){await navigator.share({title:'MKT WORLD',text:shareText});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareText);setMsg('結果をコピーしました。');}else{setMsg('共有非対応です。下の結果テキストをコピーしてください。');}}catch(e){if(e?.name!=='AbortError')setMsg('共有できませんでした。結果テキストをコピーしてください。');}}
- return <section className="mw-result" style={{'--wt-bg':palette[2],'--wt-panel':palette[3],'--wt-accent':palette[4],'--wt-ink':palette[5]}}><style>{EXTRA_CSS}</style><div className="mw-result-inner">
- <h2>🏆 WALK COMPLETE</h2><p>お疲れさまでした！</p><div className="mw-result-card">今回の獲得報酬（残高増加分）<strong>{finite(result.reward)?'+'+number(result.reward,2):'—'} MKW</strong></div>
- <div className="mw-result-grid">{fields.map(([label,value])=><div key={label} className="mw-result-card">{label}<strong>{value}</strong></div>)}</div>
- <button type="button" disabled={!result.route.length} onClick={()=>setMap(true)}>MAP：直近のGPSルート（最大121点）</button>
- <button type="button" onClick={()=>setHistoryOpen(v=>!v)} aria-expanded={historyOpen}>歩行履歴（この端末・最大50件）</button>
+ const pct=finite(fever?.percent)?Math.min(100,fever.percent):null;
+ const liveFever=fever?.active?100:pct;
+ const display=[finite(result.reward)?'+'+number(result.reward,2)+' MKW':'— MKW',...fields.map(f=>f[1]),fever?.active?'100%':pct===null?'—':`${pct}%`];
+ return <section className="mw-result mw-result-v19" style={{'--wt-bg':palette[2],'--wt-panel':palette[3],'--wt-accent':palette[4],'--wt-ink':palette[5]}}> <style>{EXTRA_CSS}</style><style>{RESULT_V19_CSS}</style><div className="mw-result-inner"><div className="rv19-art" aria-label="歩行結果">
+ <img className="rv19-bg" src={resultArtV19} alt="桜の歩行完了画面"/>
+ {display.map((v,i)=><div key={i} className={'rv19-value rv19-v'+i} aria-label={(i===0?'今回の獲得報酬':i===6?'現在のフィーバー蓄積率':fields[i-1][0])+': '+v}>{v}</div>)}
+ <div className="rv19-track" role="progressbar" aria-label="フィーバー蓄積率" aria-valuemin={0} aria-valuemax={100} aria-valuenow={liveFever??undefined}><span style={{width:`${liveFever??0}%`}}/></div>
+ <button className="rv19-map" type="button" disabled={!result.route?.length} onClick={()=>setMap(true)} aria-label="GPSルートを表示"/>
+ <button className="rv19-share" type="button" onClick={share} aria-label="結果を共有"/>
+ <button className="rv19-home" type="button" onClick={onClose} aria-label="ホームへ戻る"/>
+ <button className="rv19-history" type="button" onClick={()=>setHistoryOpen(v=>!v)} aria-expanded={historyOpen} aria-label="歩行履歴"/>
+ </div>
  {historyOpen&&<div className="mw-result-card mw-result-history">{history.length?history.map(r=><article key={r.id}>{new Date(r.at).toLocaleString('ja-JP')}<br/>{number(r.km,3)} km ・ {number(r.reward,2)} MKW</article>):'履歴なし'}</div>}
- <div className="mw-result-actions"><button type="button" onClick={share}>結果を共有</button><button type="button" onClick={onClose}>完了</button></div>
+
  {msg&&<><p role="status">{msg}</p><textarea readOnly value={shareText} aria-label="共有用テキスト" rows={7}/></>}
  </div>{map&&<WalkingMap routePoints={result.route} onClose={()=>setMap(false)}/>}</section>;
 }
@@ -1133,4 +1141,27 @@ const WALK_V17_CSS = `
 .mw-walking .mw-controls .mw-round{aspect-ratio:1;height:auto;min-height:44px}
 .mw-walking[data-walk-theme="pink"] .mw-controls .mw-pause{background:linear-gradient(145deg,#ffb6d0,#d7417e 55%,#a82d65);border:2px solid #fff;color:white;box-shadow:0 0 0 2px #e2abc4,0 0 13px #fff,0 5px 12px #a64a7044}
 @container(max-height:620px){.mw-walking .mw-v3-top{min-height:96px}.mw-walking .mw-v3-reward{min-height:75px}.mw-walking .mw-shell{gap:6px}}
+`;
+
+const RESULT_V19_CSS = `
+.mw-result.mw-result-v19{padding:0;background:#fce3ed;color:#8e164e;overflow:auto;overscroll-behavior:contain}
+.mw-result-v19 .mw-result-inner{max-width:500px;width:100%;gap:8px;padding:0 0 env(safe-area-inset-bottom);margin:0 auto}
+.rv19-art{position:relative;width:100%;aspect-ratio:709/1536;container-type:inline-size;isolation:isolate}
+.rv19-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.rv19-value{position:absolute;display:flex;align-items:center;justify-content:center;color:#a71958;font:bold italic 7.1cqw Georgia,serif;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.rv19-v0{left:33%;top:20.9%;width:49%;height:4.8%;font-size:8cqw}
+.rv19-v1{left:8%;top:33.3%;width:39%;height:4.2%}
+.rv19-v2{left:55%;top:33.3%;width:37%;height:4.2%}
+.rv19-v3{left:8%;top:42.8%;width:39%;height:4.2%}
+.rv19-v4{left:55%;top:43%;width:37%;height:4.2%;font-size:6.7cqw}
+.rv19-v5{left:8%;top:52.7%;width:39%;height:4.2%}
+.rv19-v6{left:55%;top:51.7%;width:37%;height:3.4%;font-size:6.4cqw}
+.rv19-track{position:absolute;left:56.3%;top:55.2%;width:33.8%;height:1.3%;border-radius:99px;background:#ded6da;overflow:hidden;box-shadow:inset 0 1px 3px #8a6c7c55}
+.rv19-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ffc578,#ee884d)}
+.mw-result-v19 .rv19-art button{position:absolute;background:transparent;border:0;padding:0;min-height:0;border-radius:12px;box-shadow:none;cursor:pointer;touch-action:manipulation}
+.mw-result-v19 .rv19-art button:focus-visible{outline:3px solid #a71958;outline-offset:2px}
+.mw-result-v19 .rv19-art button:active{background:#ffffff40}
+.mw-result-v19 .rv19-art button:disabled{background:#ffffff70;cursor:default}
+.rv19-map{left:5.5%;top:59%;width:44%;height:12.3%}.rv19-share{left:4.5%;top:82%;width:44%;height:5.8%}.rv19-home{left:50%;top:82%;width:45%;height:5.8%}.rv19-history{left:10%;top:89.4%;width:80%;height:5.1%}
+.mw-result-v19 .mw-result-history{margin:0 12px;background:#fff8fc}.mw-result-v19 textarea{margin:0 12px}
 `;
