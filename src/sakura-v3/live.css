@@ -401,3 +401,237 @@ html[data-mkt-compact="small"]
     font-size:13px;
   }
 }
+
+
+/* Sakura V8 elegant home */
+
+.mkt-v3.v3-live-home {
+  background:
+    radial-gradient(
+      ellipse at 50% 38%,
+      #fff5fa 0%,
+      transparent 65%
+    );
+}
+
+.mkt-v3 .v3-live-hero {
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  padding:10px 10px 6px!important;
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      #fffafc 0%,
+      #fbe2ee 42%,
+      transparent 72%
+    ),
+    linear-gradient(
+      145deg,
+      #f6c4dc,
+      #fff0f7 48%,
+      #efb6d2
+    )!important;
+  border:1.5px solid #fff8fc!important;
+  box-shadow:
+    inset 0 0 15px #ffffff88,
+    0 3px 12px #c97c9e25!important;
+}
+
+/* 装飾は画像とは別レイヤー */
+.mkt-v3 .v3-live-hero::before {
+  content:""!important;
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  inset:0;
+  background:
+    radial-gradient(
+      circle at 8% 24%,
+      #ffffffdd 0 2px,
+      transparent 10px
+    ),
+    radial-gradient(
+      circle at 91% 36%,
+      #ffffffaa 0 2px,
+      transparent 9px
+    ),
+    radial-gradient(
+      circle at 24% 82%,
+      #ffffff99 0 2px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 78% 12%,
+      #ffffffcc 0 2px,
+      transparent 9px
+    ),
+    radial-gradient(
+      circle at 50% 34%,
+      transparent 35%,
+      #ffffff77 35.4%,
+      transparent 36%
+    );
+}
+
+.mkt-v3 .v3-live-hero::after {
+  content:""!important;
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  inset:0;
+  opacity:.65;
+  background:
+    radial-gradient(
+      ellipse 13px 6px at 7% 16%,
+      #fff1f8 90%,transparent
+    ),
+    radial-gradient(
+      ellipse 8px 16px at 93% 19%,
+      #fff5fa 90%,transparent
+    ),
+    radial-gradient(
+      ellipse 14px 7px at 8% 68%,
+      #fff8fc 90%,transparent
+    ),
+    radial-gradient(
+      ellipse 9px 15px at 92% 77%,
+      #ffe8f3 90%,transparent
+    );
+}
+
+/* レア度と靴レベル */
+.mkt-v3 .v3-live-equipped > .v7-shoe-labels {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:85%;
+  max-width:min(
+    340px,
+    calc(var(--mkt-view-height,100dvh) * .43)
+  );
+  box-sizing:border-box;
+  margin:0 auto 5px;
+  padding:0;
+}
+
+.mkt-v3 .v7-shoe-labels .v4-frame-pill {
+  position:static!important;
+  border-radius:999px;
+  padding:5px 9px!important;
+  font-size:clamp(10px,2.7vw,13px)!important;
+  box-shadow:0 2px 5px #a45e7c18;
+}
+
+.mkt-v3 .v7-shoe-labels .v3-rank {
+  background:var(--rank-fill,#edf0f3);
+  color:var(--rank-ink,#555963);
+  border-color:var(--rank-edge,#bfc3cc);
+}
+
+/* シューズの元画像をそのまま表示 */
+.mkt-v3 .v4-art-frame {
+  width:85%;
+  padding:0;
+  margin:0 auto 4px;
+  border:0;
+  border-radius:15px;
+  background:transparent;
+  box-shadow:none;
+  overflow:visible;
+}
+
+.mkt-v3 .v4-art-frame .v3-art-button {
+  display:block;
+  width:100%!important;
+  max-width:none!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border-radius:15px;
+  overflow:hidden;
+  border:1px solid
+    var(--rank-edge,#bfc3cc)!important;
+}
+
+.mkt-v3 .v4-art-frame .v3-art {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:980/615;
+  object-fit:contain;
+  image-rendering:auto;
+  border:0!important;
+  border-radius:14px;
+  filter:none;
+  transform:none;
+}
+
+/* シューズ名・ID */
+.mkt-v3 .v3-live-name-button h2 {
+  font-size:clamp(22px,5.8vw,29px)!important;
+  margin:5px 0 1px!important;
+  line-height:1.1;
+}
+
+.mkt-v3 .v3-live-name-button .v3-id {
+  margin:2px 0 3px;
+  line-height:1.2;
+}
+
+/* STARTの余白をコンパクトに */
+.mkt-v3 .v3-live-hero .mkt-sakura-controls {
+  margin-top:4px!important;
+}
+
+.mkt-v3 .v3-live-hero
+.mkt-sakura-controls > button {
+  width:94%!important;
+  margin-inline:auto!important;
+}
+
+.mkt-v3 .v3-live-start-art {
+  display:block;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+}
+
+/* 円形ゲージとミッション */
+.mkt-v3 .v3-live-meters {
+  padding:3px 12% 1px;
+}
+
+.mkt-v3 .v3-live-mission {
+  margin:0!important;
+  padding-top:3px;
+}
+
+/* 実際の表示領域に応じて調整 */
+html[data-mkt-compact="medium"]
+.mkt-v3 .v3-live-equipped > .v7-shoe-labels {
+  max-width:260px;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v3-live-equipped > .v7-shoe-labels {
+  width:78%;
+  max-width:220px;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v7-shoe-labels .v4-frame-pill {
+  font-size:9px!important;
+  padding:4px 6px!important;
+}
+
+html[data-mkt-compact="small"]
+.mkt-v3 .v3-live-hero {
+  padding:5px 7px!important;
+}
+
+@media(max-width:360px) {
+  .mkt-v3 .v7-shoe-labels .v4-frame-pill {
+    font-size:10px!important;
+    padding:4px 6px!important;
+  }
+}
