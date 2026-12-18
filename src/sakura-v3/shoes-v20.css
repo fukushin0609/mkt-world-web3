@@ -39,3 +39,64 @@
 .mkt-v20 .v20-upgrade{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:5px;align-items:center;font-size:10px;font-weight:700}
 .mkt-v20 .v20-upgrade strong{font-size:clamp(11px,3.2vw,16px)}
 .mkt-v20 .v20-upgrade button{grid-column:auto;background:linear-gradient(#ff91bd,#f50065);border:1px solid white;border-radius:22px;padding:10px 3px;font-size:clamp(11px,3.2vw,15px);font-weight:900}
+
+/* V20.6 layout fix */
+
+.mkt-v20.premium-v1-sneakers {
+  width: calc(100% + 24px) !important;
+  max-width: none !important;
+  margin: 0 -12px !important;
+  padding: 0 5px 10px !important;
+  box-sizing: border-box !important;
+  gap: 5px !important;
+  background: #fce2ee !important;
+  overflow-x: clip;
+}
+
+.mkt-v20 .v20-banner {
+  display: block !important;
+  width: calc(100% + 10px) !important;
+  max-width: none !important;
+  height: auto !important;
+  margin: 0 -5px !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  mask-image: none !important;
+}
+
+.mkt-v20 .v20-card,
+.mkt-v20 .v20-growth {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  border-radius: 17px !important;
+}
+
+.mkt-v20 .v20-card > * + * {
+  margin-top: 5px !important;
+}
+
+.mkt-v20 .v20-showcase {
+  gap: 7px !important;
+}
+
+.mkt-v20 .mkt-equipment {
+  padding-top: 5px !important;
+}
+
+.mkt-v20 .mkt-equipment-slots {
+  gap: 5px !important;
+}
+
+.mkt-v20 .mkt-equipment-icon {
+  height: clamp(42px, 12vw, 55px) !important;
+}
+
+.mkt-v20 .v20-stats {
+  gap: 4px !important;
+}
+
+.mkt-v20 .v20-stats > div {
+  padding: 5px !important;
+}
