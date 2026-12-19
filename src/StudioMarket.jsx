@@ -1,4 +1,8 @@
 import {
+ readDiskMarket,
+ clearDiskMarket
+} from './mkt-market-disk.mjs';
+import {
  loadStaticMarket,
  readStaticMarket
 } from './mkt-static-market.mjs';
@@ -42,21 +46,47 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
  );
  const [marketError,setMarketError]=useState('');
  const [marketBusy,setMarketBusy]=useState(false);
+ const [readyKey,setReadyKey]=useState(null);
+ const [publishedKey,setPublishedKey]=useState(cacheKey);
+ const [staticReady,setStaticReady]=useState(false);
+
+ useEffect(()=>{
+  let active=true;
+
+  Promise.allSettled([
+   loadStaticMarket(
+    `${import.meta.env.BASE_URL}mkt-studio-preview/generated.json`
+   ),
+   loadStaticMarket(
+    `${import.meta.env.BASE_URL}mkt-manual-shoes/catalog.json`
+   )
+  ]).then(()=>{
+   if(active)setStaticReady(true);
+  });
+
+  return()=>{active=false};
+ },[]);
 
  useEffect(()=>{
   let active=true;
   let controller;
 
   setMarketError('');
+  setReadyKey(null);
+  setPublishedKey(cacheKey);
 
   if(!studioSession?.wallet||!studioUrl){
    clearMarketCache();
    setPublished([]);
    setMarketBusy(false);
+   setReadyKey(cacheKey);
    return;
   }
 
-  setPublished(readMarketCache(cacheKey));
+  const memory=readMarketCache(cacheKey);
+  setPublished(memory);
+
+  if(memory.length)setReadyKey(cacheKey);
 
   async function refresh(){
    controller?.abort();
@@ -77,6 +107,8 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
      setPublished(old=>
       sameMarket(old,list)?old:list
      );
+     setPublishedKey(cacheKey);
+     setReadyKey(cacheKey);
      setDetail(old=>
       old?.livePublished
        ?list.find(x=>x.id===old.id)||null
@@ -87,6 +119,7 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
     if(active&&!current.signal.aborted){
      clearMarketCache();
      setPublished([]);
+     setReadyKey(cacheKey);
      setMarketError(
       '公開一覧の取得失敗: '+e.message
      );
@@ -97,9 +130,27 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
    }
   }
 
-  refresh();
+  let invalidated=false;
+
+  async function restore(){
+   const saved=await readDiskMarket(cacheKey);
+
+   if(!active||invalidated)return;
+
+   if(saved!==null&&!memory.length){
+    setPublished(saved);
+    setPublishedKey(cacheKey);
+    setReadyKey(cacheKey);
+   }
+
+   refresh();
+  }
+
+  restore();
 
   const publicationChanged=()=>{
+   invalidated=true;
+   setReadyKey(null);
    clearMarketCache();
    setPublished([]);
    refresh();
@@ -129,10 +180,31 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
  const offset=(hour*10)%Math.max(1,normal.length);
  const display=[...normal.slice(offset),...normal.slice(0,offset)].slice(0,39);
  if(rare.length)display.push(rare[hour%rare.length]);
- const items=[...published,...manual,...display].filter(s=>(rank==='ALL'||rank===s.rank)&&(type==='ALL'||type===s.type));
+ const visiblePublished=
+  publishedKey===cacheKey?published:[];
+
+ const items=[...visiblePublished,...manual,...display].filter(s=>(rank==='ALL'||rank===s.rank)&&(type==='ALL'||type===s.type));
  const url=s=>s.livePublished?s.image:s.id.startsWith("manual-")?`${import.meta.env.BASE_URL}mkt-manual-shoes/${s.file}`:`${import.meta.env.BASE_URL}mkt-studio-preview/${s.id}.webp`;
+ if(!staticReady||readyKey!==cacheKey)
+  return <section
+   className="studio-market"
+   aria-busy="true"
+  >
+   <header>
+    <h2>シューズマーケット</h2>
+    <p role="status">シューズを準備しています…</p>
+   </header>
+   <div className="studio-grid">
+    {[0,1,2,3].map(i=><div
+     key={i}
+     className="mkt-market-placeholder"
+     aria-hidden="true"
+    />)}
+   </div>
+  </section>;
+
  return <section className="studio-market" aria-label="シューズマーケット">
- <header><h2>シューズマーケット</h2><p>新デザイン展示（毎時更新・売却ではありません） · {pool.length+manual.length+published.length}足 / 1,000種類目標</p><small>画像確認版・NFT未発行・売買未開放。タイプは仮設定です。</small></header>
+ <header><h2>シューズマーケット</h2><p>新デザイン展示（毎時更新・売却ではありません） · {pool.length+manual.length+visiblePublished.length}足 / 1,000種類目標</p><small>画像確認版・NFT未発行・売買未開放。タイプは仮設定です。</small></header>
  {marketBusy&&!published.length&&<span role="status" style={{position:'absolute',width:1,height:1,overflow:'hidden'}}>公開シューズ取得中</span>}
  {marketError&&<p role="alert">{marketError}</p>}
  <div className="studio-filters"><label>レアリティ<select value={rank} onChange={e=>setRank(e.target.value)}><option value="ALL">すべて</option>{ranks.map(r=><option key={r}>{r}</option>)}</select></label><label>タイプ<select value={type} onChange={e=>setType(e.target.value)}><option value="ALL">すべて</option>{types.map(t=><option key={t}>{t}</option>)}</select></label></div>

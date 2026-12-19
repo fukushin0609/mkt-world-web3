@@ -1,3 +1,7 @@
+import {
+ writeDiskMarket,
+ clearDiskMarket
+} from './mkt-market-disk.mjs';
 import {loadLiveMarket} from './mkt-live-market.mjs';
 
 import {
@@ -67,9 +71,15 @@ export function preloadMarket({
    ?previous:items;
 
   writeMarketCache(key,result);
+  await writeDiskMarket(key,result);
   completed.set(key,Date.now());
 
   return result;
+ }).catch(async e=>{
+  if(/^(HTTP_401|HTTP_403|LOGIN_REQUIRED)$/.test(e.message))
+   await clearDiskMarket();
+
+  throw e;
  }).finally(()=>{
   clearTimeout(timer);
 

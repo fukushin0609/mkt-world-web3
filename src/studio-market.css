@@ -1,1 +1,13 @@
 .studio-market{color:#49333f;display:grid;gap:12px;min-width:0}.studio-market header,.studio-filters,.studio-grid article{background:#fff9fc;border:1px solid #edc4d6;border-radius:20px;padding:14px;min-width:0}.studio-market h2{font-size:20px;font-weight:800;margin:0 0 6px}.studio-market p,.studio-market small{font-size:12px;line-height:1.5}.studio-filters,.studio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.studio-filters label{font-size:12px;min-width:0}.studio-filters select{width:100%;display:block;background:#fff0f6;border:1px solid #edc4d6;border-radius:12px;padding:8px;font-size:12px}.studio-grid article{padding:10px;display:flex;flex-direction:column;gap:7px}.studio-grid img,.studio-overlay img{width:100%;height:auto;object-fit:contain;border-radius:12px;display:block}.studio-grid h3{font-weight:800;font-size:14px;overflow-wrap:anywhere}.studio-rank{font-size:10px;font-weight:800;align-self:flex-start;padding:3px 8px;background:#f1e3e9;border-radius:999px}.studio-rank.rank-1{background:#d3f6e5}.studio-rank.rank-2{background:#d9edff}.studio-rank.rank-3{background:#ead9ff}.studio-rank.rank-4{background:#fff0bd}.studio-market button{background:#d96b98;color:white;border-radius:999px;padding:9px;font-size:12px;font-weight:700;margin-top:auto}.studio-overlay{position:fixed;inset:0;z-index:10000;background:#39263188;display:grid;place-items:center;padding:18px}.studio-overlay>div{background:white;padding:18px;border-radius:24px;width:min(100%,440px);max-height:85vh;overflow:auto;display:grid;gap:10px}
+
+/* MKT MARKET V17.6 */
+.mkt-market-placeholder{
+ min-height:220px;
+ border:1px solid rgba(190,135,165,.18);
+ border-radius:20px;
+ background:linear-gradient(
+  145deg,
+  rgba(255,255,255,.85),
+  rgba(247,225,238,.65)
+ );
+}
