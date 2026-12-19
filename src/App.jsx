@@ -3499,8 +3499,8 @@ routePoints={gpsSession.routePoints}
             ------------------------------------------------------------------ */}
         {activeTab === 'sneakers' && (
           <div className="premium-v1-page premium-v1-sneakers mkt-v20 space-y-3">
-            <div className="myshoes-v206-hero">
-              <img src={myShoesBanner} alt="マイシューズ — 育てて強くする あなただけの特別なシューズ" />
+            <div className="mkt-shoe-tools-v198">
+
               <button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
               <button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
               <button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>

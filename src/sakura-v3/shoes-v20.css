@@ -425,3 +425,70 @@ nav [data-mkt-nav="sneakers"][aria-current="page"] {
   display: block;
   font-size: 10px;
 }
+
+
+/* V19.8 compact shoe header */
+.myshoes-v206-main .premium-v1-sneakers {
+  padding-top: 6px !important;
+}
+
+.myshoes-v206-main .mkt-shoe-tools-v198 {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px !important;
+  padding: 0;
+  background: transparent;
+}
+
+.myshoes-v206-main .mkt-shoe-tools-v198 button {
+  display: grid;
+  place-items: center;
+  position: static;
+  transform: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #e9bfd2;
+  border-radius: 50%;
+  background: #fff8fc;
+  color: #a43c67;
+}
+
+.myshoes-v206-main .mkt-shoe-tools-v198 svg {
+  width: 19px;
+  height: 19px;
+}
+
+.myshoes-v206-main .mkt-shoe-switcher-v197 {
+  width: 100% !important;
+  box-sizing: border-box;
+  margin: 0 0 6px !important;
+  padding: 5px 10px !important;
+  grid-template-columns: 38px minmax(0,1fr) 38px;
+  min-height: 50px;
+  border-radius: 20px;
+  background: #fff5fa;
+}
+
+.myshoes-v206-main .mkt-shoe-switcher-v197 button {
+  width: 38px;
+  height: 38px;
+  font-size: 26px;
+}
+
+.myshoes-v206-main .mkt-shoe-switcher-v197 strong {
+  font-size: 16px;
+}
+
+.myshoes-v206-main .mkt-shoe-switcher-v197 small {
+  font-size: 11px;
+}
+
+.myshoes-v206-main .mkt-v20 .v20-card {
+  width: 100% !important;
+  box-sizing: border-box;
+  margin-inline: 0 !important;
+  margin-top: 0 !important;
+}
