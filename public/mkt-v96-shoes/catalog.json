@@ -1,0 +1,62 @@
+[
+  {
+    "path": "mkt-v96-shoes/sakura-canvas.png",
+    "name": "Sakura Canvas",
+    "rank": "COMMON",
+    "shape": "low-cut"
+  },
+  {
+    "path": "mkt-v96-shoes/air-knit-slip.png",
+    "name": "Air Knit Slip",
+    "rank": "UNCOMMON",
+    "shape": "knit"
+  },
+  {
+    "path": "mkt-v96-shoes/speed-racer.png",
+    "name": "Speed Racer",
+    "rank": "RARE",
+    "shape": "racing"
+  },
+  {
+    "path": "mkt-v96-shoes/trail-hiker.png",
+    "name": "Trail Hiker",
+    "rank": "RARE",
+    "shape": "trail"
+  },
+  {
+    "path": "mkt-v96-shoes/cyber-high.png",
+    "name": "Cyber High",
+    "rank": "SUPER RARE",
+    "shape": "high-cut"
+  },
+  {
+    "path": "mkt-v96-shoes/roller-blade.png",
+    "name": "Roller Blade",
+    "rank": "SUPER RARE",
+    "shape": "roller"
+  },
+  {
+    "path": "mkt-v96-shoes/luxe-chunky.png",
+    "name": "Luxe Chunky",
+    "rank": "SUPER RARE",
+    "shape": "chunky"
+  },
+  {
+    "path": "mkt-v96-shoes/angel-wing.png",
+    "name": "Angel Wing",
+    "rank": "LEGENDARY",
+    "shape": "wing"
+  },
+  {
+    "path": "mkt-v96-shoes/blade-runner.png",
+    "name": "Blade Runner",
+    "rank": "LEGENDARY",
+    "shape": "armor"
+  },
+  {
+    "path": "mkt-v96-shoes/royal-sandal.png",
+    "name": "Royal Sandal",
+    "rank": "LEGENDARY",
+    "shape": "sandal"
+  }
+]
