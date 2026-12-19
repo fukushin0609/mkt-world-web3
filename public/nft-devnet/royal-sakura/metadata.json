@@ -1,0 +1,29 @@
+{
+  "name": "Royal Sakura",
+  "symbol": "MKT",
+  "description": "MKT WORLD Legendary Walker - Devnet Test NFT",
+  "image": "https://mkt-world-studio-test.onrender.com/nft-devnet/royal-sakura/image.webp",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "LEGENDARY"
+    },
+    {
+      "trait_type": "Type",
+      "value": "WALKER"
+    },
+    {
+      "trait_type": "Network",
+      "value": "Devnet"
+    }
+  ],
+  "properties": {
+    "category": "image",
+    "files": [
+      {
+        "uri": "https://mkt-world-studio-test.onrender.com/nft-devnet/royal-sakura/image.webp",
+        "type": "image/webp"
+      }
+    ]
+  }
+}
