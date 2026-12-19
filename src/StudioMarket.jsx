@@ -1,3 +1,9 @@
+import {
+ marketKey,
+ readMarketCache,
+ writeMarketCache,
+ clearMarketCache
+} from './mkt-market-cache.mjs';
 import {loadLiveMarket} from './mkt-live-market.mjs';
 import MktShoeStudio from './MktShoeStudio.jsx';
 import React, {useState,useEffect} from 'react';
@@ -14,7 +20,13 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
  const [manual,setManual]=useState([]);
  useEffect(()=>{let live=true;fetch(`${import.meta.env.BASE_URL}mkt-manual-shoes/catalog.json`).then(r=>{if(!r.ok)throw Error();return r.json()}).then(a=>{if(live&&Array.isArray(a))setManual(a.filter(x=>/^manual-[a-f0-9]{20}$/.test(x.id)&&ranks.includes(x.rank)&&types.includes(x.type)&&typeof x.name==='string'&&/^[a-f0-9]{20}\.(png|jpg|webp)$/.test(x.file))) }).catch(()=>{});return()=>{live=false}},[]);
 
- const [published,setPublished]=useState([]);
+ const cacheKey=marketKey(
+  studioUrl,studioSession?.wallet
+ );
+ const [published,setPublished]=useState(
+  ()=>studioSession?.wallet
+   ?readMarketCache(cacheKey):[]
+ );
  const [marketError,setMarketError]=useState('');
  const [marketBusy,setMarketBusy]=useState(false);
 
@@ -22,13 +34,16 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
   let active=true;
   let controller;
 
-  setPublished([]);
   setMarketError('');
 
   if(!studioSession?.wallet||!studioUrl){
+   clearMarketCache();
+   setPublished([]);
    setMarketBusy(false);
    return;
   }
+
+  setPublished(readMarketCache(cacheKey));
 
   async function refresh(){
    controller?.abort();
@@ -46,6 +61,7 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
     });
 
     if(active&&!current.signal.aborted){
+     writeMarketCache(cacheKey,list);
      setPublished(list);
      setDetail(old=>
       old?.livePublished?null:old
@@ -53,6 +69,7 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
     }
    }catch(e){
     if(active&&!current.signal.aborted){
+     clearMarketCache();
      setPublished([]);
      setMarketError(
       '公開一覧の取得失敗: '+e.message
@@ -66,8 +83,15 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
 
   refresh();
 
+  const publicationChanged=()=>{
+   clearMarketCache();
+   setPublished([]);
+   refresh();
+  };
+
   window.addEventListener(
-   'mkt:studio-publication',refresh
+   'mkt:studio-publication',
+   publicationChanged
   );
 
   const timer=setInterval(refresh,60000);
@@ -77,10 +101,11 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
    controller?.abort();
    clearInterval(timer);
    window.removeEventListener(
-    'mkt:studio-publication',refresh
+    'mkt:studio-publication',
+    publicationChanged
    );
   };
- },[studioSession?.wallet,studioUrl]);
+ },[studioSession?.wallet,studioUrl,cacheKey]);
 
  const pool=[...studioShoes,...extra];
 
