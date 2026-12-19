@@ -20,6 +20,7 @@ import { exhibitionIds } from './mkt-rotation.mjs';
 import { approvedShoeImage, rotationBucket, uniqueExhibitionIds } from './mkt-approved-shoes.mjs';
 import { shoeSvg as mktShoeArt } from './mkt-sneaker-art.mjs';
 import ApprovedMarket from "./ApprovedMarket.jsx";
+import MktShoeStudio from "./MktShoeStudio.jsx";
 import {useContext as usePremiumContext} from 'react';
 import {PremiumGachaConnection} from './premium-gacha-connection.js';
 import ShoeEquipment from "./ShoeEquipment.jsx";
@@ -4613,6 +4614,14 @@ routePoints={gpsSession.routePoints}
             )}
 
             <div className="mkt-sakura-wallet-setting"><p>ウォレット接続状況：{walletState.connected ? formatAddress(walletState.publicKey) : '未接続'}</p><button type="button" onClick={()=>{setShowSettingsModal(false);setShowOnboardingModal(true);}}>接続・アカウント管理</button></div>
+            <MktShoeStudio
+              key={gameSession?.wallet || 'guest'}
+              session={gameSession}
+              getAuth={()=>gameSessionRef.current}
+              serverUrl={gameServerUrl}
+              settingsEntry={true}
+            />
+
             {/* Language Selector */}
             <div className="space-y-1.5">
               <label className="text-xs font-extrabold flex items-center gap-1.5">

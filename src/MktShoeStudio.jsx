@@ -24,12 +24,13 @@ const types=[
 ];
 
 export default function MktShoeStudio({
- session,getAuth,serverUrl
+ session,getAuth,serverUrl,settingsEntry=false
 }){
  const wallet=session?.wallet;
  const expires=session?.expires;
 
  const [access,setAccess]=useState(null);
+ const [studioOpen,setStudioOpen]=useState(false);
  const [status,setStatus]=useState(null);
  const [tab,setTab]=useState('create');
  const [rank,setRank]=useState('RARE');
@@ -77,6 +78,7 @@ export default function MktShoeStudio({
   let live=true;
 
   setAccess(null);
+  setStudioOpen(false);
   setStatus(null);
   setDraft(null);
   setName('');
@@ -210,8 +212,29 @@ export default function MktShoeStudio({
   access.expires!==expires||
   Date.now()>=expires)return null;
 
+ if(settingsEntry&&!studioOpen)
+  return <button
+   type="button"
+   className="mkt-admin-studio-entry"
+   onClick={()=>setStudioOpen(true)}
+  >
+   <span className="mkt-admin-studio-crown">♛</span>
+   <span className="mkt-admin-studio-text">
+    <small>管理者専用</small>
+    <strong>SHOE STUDIO</strong>
+    <small>新規制作・保存・出品管理</small>
+   </span>
+   <span aria-hidden="true">›</span>
+  </button>;
+
  return <details className="mkt-factory" open>
   <summary>SHOE STUDIO</summary>
+  {settingsEntry&&<button
+   type="button"
+   className="mkt-admin-studio-back"
+   disabled={busy}
+   onClick={()=>setStudioOpen(false)}
+  >← 設定に戻る</button>}
 
   <header className="mkt-factory-header">
    <small>✦ MKT WORLD ✦</small>

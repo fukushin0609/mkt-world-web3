@@ -11,7 +11,6 @@ import {
  readMarketCache,
  clearMarketCache
 } from './mkt-market-cache.mjs';
-import MktShoeStudio from './MktShoeStudio.jsx';
 import React, {useState,useEffect} from 'react';
 import { studioShoes, ranks, types } from './studio-market.mjs';
 import './studio-market.css';
@@ -133,7 +132,6 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
  const items=[...published,...manual,...display].filter(s=>(rank==='ALL'||rank===s.rank)&&(type==='ALL'||type===s.type));
  const url=s=>s.livePublished?s.image:s.id.startsWith("manual-")?`${import.meta.env.BASE_URL}mkt-manual-shoes/${s.file}`:`${import.meta.env.BASE_URL}mkt-studio-preview/${s.id}.webp`;
  return <section className="studio-market" aria-label="シューズマーケット">
- <MktShoeStudio session={studioSession} getAuth={studioGetAuth} serverUrl={studioUrl}/>
  <header><h2>シューズマーケット</h2><p>新デザイン展示（毎時更新・売却ではありません） · {pool.length+manual.length+published.length}足 / 1,000種類目標</p><small>画像確認版・NFT未発行・売買未開放。タイプは仮設定です。</small></header>
  {marketBusy&&!published.length&&<span role="status" style={{position:'absolute',width:1,height:1,overflow:'hidden'}}>公開シューズ取得中</span>}
  {marketError&&<p role="alert">{marketError}</p>}

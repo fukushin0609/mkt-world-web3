@@ -326,3 +326,65 @@ button[aria-pressed=true]{
   padding: 10px !important;
   white-space: normal !important;
 }
+
+/* MKT ADMIN STUDIO V17.4 */
+.mkt-admin-studio-entry{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ width:100%;
+ padding:14px;
+ border:1px solid #e5b6ce;
+ border-radius:18px;
+ background:linear-gradient(135deg,#fff7fb,#f7dfed);
+ color:#8d416b;
+ text-align:left;
+ cursor:pointer;
+ box-sizing:border-box;
+}
+
+.mkt-admin-studio-crown{
+ display:grid;
+ place-items:center;
+ flex-shrink:0;
+ width:44px;
+ height:44px;
+ border-radius:14px;
+ background:#fff8ed;
+ border:1px solid #ead5ae;
+ color:#b18a48;
+ font-size:27px;
+}
+
+.mkt-admin-studio-text{
+ display:flex;
+ flex-direction:column;
+ flex:1;
+ min-width:0;
+ gap:4px;
+}
+
+.mkt-admin-studio-text strong{
+ font-size:15px;
+ font-weight:800;
+ letter-spacing:1px;
+}
+
+.mkt-admin-studio-text small{
+ font-size:10px;
+ color:#a3768d;
+}
+
+.mkt-admin-studio-back{
+ margin:10px 0;
+ padding:10px;
+ border:1px solid #e5b6ce;
+ border-radius:12px;
+ background:#fff7fb;
+ color:#8d416b;
+ font-weight:700;
+}
+
+.mkt-admin-studio-back:disabled{
+ opacity:.5;
+}
