@@ -1441,6 +1441,7 @@ export default function App() {
   // MKT_CORE_NFT_SYNC
   const [coreNftStatus, setCoreNftStatus] = useState('idle');
   const [coreNftError, setCoreNftError] = useState('');
+  const [coreNftRetry,setCoreNftRetry]=useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -1453,6 +1454,7 @@ export default function App() {
     }
 
     setCoreNftStatus('checking');
+    setCoreNftError('');
 
     async function syncCoreNFT() {
       if (typeof globalThis.global === 'undefined') {
@@ -1465,7 +1467,29 @@ export default function App() {
 
         const umi = createUmi('https://api.devnet.solana.com').use(mplCore());
 
-        const asset = await fetchAsset(umi, publicKey('GHJ8B4HPV1ngE9RvEVsHcf8Bmq4uJREVvfxd8xMKdugH'));
+        let asset;
+        let lastError;
+
+        for(let attempt=0;attempt<3;attempt++){
+          if(cancelled)return;
+
+          try{
+            asset=await fetchAsset(
+              umi,
+              publicKey('GHJ8B4HPV1ngE9RvEVsHcf8Bmq4uJREVvfxd8xMKdugH')
+            );
+            break;
+          }catch(error){
+            lastError=error;
+            if(attempt<2){
+              await new Promise(resolve=>
+                setTimeout(resolve,1000*(attempt+1))
+              );
+            }
+          }
+        }
+
+        if(!asset)throw lastError||Error('NFT_FETCH_FAILED');
 
         if (cancelled) return;
 
@@ -1507,7 +1531,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [walletState.connected, walletState.publicKey, network]);
+  }, [walletState.connected, walletState.publicKey, network,coreNftRetry]);
 
   const [equippedSneakerId, setEquippedSneakerId] = useState(null);
 
@@ -3120,7 +3144,21 @@ function syncSakuraLabelCanvas(event) {
                 <div className="text-center max-w-lg mx-auto py-4 space-y-5 relative z-10">
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF5F8] border border-[#F5B8D0] text-xs font-bold text-[#EC78A7]">
                     <Lock className="w-3.5 h-3.5" />
-                    <span>NFTシューズ未所有 • プレイ開始前ロック中</span>
+                    <span>{
+  coreNftStatus==='checking'
+   ?'NFT所有権を確認中'
+   :coreNftStatus==='error'
+   ?'NFT確認に失敗しました'
+   :ownedSneakers.length>0
+   ?'NFTシューズ未装備'
+   :!walletState.connected
+   ?'ウォレット未接続'
+   :network!=='devnet'
+   ?'Devnetへの接続が必要です'
+   :coreNftStatus==='not-owned'
+   ?'対象NFTシューズ未所有'
+   :'NFT所有権の確認待ち'
+ }</span>
                   </div>
 
                   {/* Silhouette Preview Frame (Explicitly labeled as unowned silhouette) */}
@@ -3136,12 +3174,47 @@ function syncSakuraLabelCanvas(event) {
 
                   <div className="space-y-2">
                     <h1 className="text-xl sm:text-2xl font-extrabold text-[#49333F]">
-                      {t.buyPrompt}
+                      {ownedSneakers.length>0
+                       ?'シューズを装備してください'
+                       :coreNftStatus==='checking'
+                       ?'シューズを確認しています'
+                       :coreNftStatus==='error'
+                       ?'NFTの確認に失敗しました'
+                       :t.buyPrompt}
                     </h1>
                     <p className="text-xs sm:text-sm text-[#49333F]/75 leading-relaxed">
-                      {t.buyPromptSub}
+                      {ownedSneakers.length>0
+                       ?'マイシューズから装備できます。'
+                       :coreNftStatus==='checking'
+                       ?'所有権確認が完了するまでお待ちください。'
+                       :coreNftStatus==='error'
+                       ?'通信状況を確認して再取得してください。'
+                       :t.buyPromptSub}
                     </p>
                   </div>
+
+                  {ownedSneakers.length>0&&(
+                    <button
+                      type="button"
+                      onClick={()=>setActiveTab('sneakers')}
+                      className="w-full px-5 py-3 rounded-full bg-[#EC78A7] text-white font-bold text-sm"
+                    >
+                      マイシューズから装備する
+                    </button>
+                  )}
+
+                  {walletState.connected&&
+                   network==='devnet'&&
+                   coreNftStatus!=='checking'&&
+                   ownedSneakers.length===0&&(
+                    <button
+                      type="button"
+                      onClick={()=>setCoreNftRetry(n=>n+1)}
+                      className="w-full px-5 py-3 rounded-full border border-[#EC78A7] bg-white text-[#C75B91] font-bold text-sm"
+                    >
+                      NFTシューズを再確認
+                    </button>
+                  )}
 
                   {/* Step Checklist Pill Bar */}
                   <div className="flex flex-wrap items-center justify-center gap-2 text-[11px]">
@@ -3186,16 +3259,7 @@ function syncSakuraLabelCanvas(event) {
                     </button>
                   </div>
 
-                  {/* Quick Access to 100,000 Design Catalog */}
-                  <div className="pt-2">
-                    <button
-                      onClick={() => setShowCatalogModal(true)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EC78A7] hover:underline"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>100,000種類のプロシージャルNFTデザインカタログを閲覧する</span>
-                    </button>
-                  </div>
+
                 </div>
               ) : (
                 /* EQUIPPED SNEAKER VIEW (When real on-chain NFT is verified) */
