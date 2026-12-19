@@ -1437,6 +1437,11 @@ export default function App() {
 
   // User Inventory State (Starts strictly empty: 0 sneakers, 0 boxes, 0 badges, 0 gems)
   const [ownedSneakers, setOwnedSneakers] = useState([]);
+  const [myShoePage, setMyShoePage] = useState(0);
+  const myShoeIndex = Math.min(
+    myShoePage, Math.max(0, ownedSneakers.length - 1)
+  );
+
 
   // MKT_CORE_NFT_SYNC
   const [coreNftStatus, setCoreNftStatus] = useState('idle');
@@ -3507,7 +3512,29 @@ routePoints={gpsSession.routePoints}
 {coreNftStatus === 'error' && (
   <p role="alert">NFTの所有権を確認できませんでした。再接続してください。 {coreNftError}</p>
 )}
+
+{coreNftStatus === 'verified' && ownedSneakers.length > 0 && (
+  <div className="mkt-shoe-switcher-v197">
+    <button type="button" aria-label="前のシューズ"
+      disabled={ownedSneakers.length < 2}
+      onClick={() => setMyShoePage(
+        (myShoeIndex + ownedSneakers.length - 1)
+        % ownedSneakers.length
+      )}>‹</button>
+    <div>
+      <strong>{myShoeIndex + 1} / {ownedSneakers.length}</strong>
+      <small>所有シューズ</small>
+    </div>
+    <button type="button" aria-label="次のシューズ"
+      disabled={ownedSneakers.length < 2}
+      onClick={() => setMyShoePage(
+        (myShoeIndex + 1) % ownedSneakers.length
+      )}>›</button>
+  </div>
+)}
 {coreNftStatus === 'verified' && ownedSneakers.map((shoe, index) => {
+  if (index !== myShoeIndex) return null;
+
   const shoeProfile = (playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId);
   const durability = shoe.durability ?? (ownedSneakers.length === 1 ? playerStats.serverShoeDurability : null);
   return (

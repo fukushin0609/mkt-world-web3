@@ -387,3 +387,41 @@ nav [data-mkt-nav="sneakers"][aria-current="page"] {
 .myshoes-v206-main .v219-equip {
   height: 8.8cqw;
 }
+
+
+/* V19.7 My Shoes selector */
+.mkt-shoe-switcher-v197 {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 12px;
+  padding: 5px 10px;
+  border: 1px solid #e6b1c9;
+  border-radius: 22px;
+  background: #fff0f7;
+  color: #ad245e;
+  text-align: center;
+}
+.mkt-shoe-switcher-v197 button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e2a1bf;
+  border-radius: 50%;
+  background: linear-gradient(#fff8fc,#f4c3da);
+  color: #b62e69;
+  font-size: 30px;
+  line-height: 1;
+  padding: 0;
+}
+.mkt-shoe-switcher-v197 button:disabled {
+  opacity: .35;
+}
+.mkt-shoe-switcher-v197 strong {
+  display: block;
+  font-size: 16px;
+}
+.mkt-shoe-switcher-v197 small {
+  display: block;
+  font-size: 10px;
+}
