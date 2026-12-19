@@ -1,10 +1,16 @@
 import {
+ loadStaticMarket,
+ readStaticMarket
+} from './mkt-static-market.mjs';
+import {
+ preloadMarket,
+ sameMarket
+} from './mkt-market-preload.mjs';
+import {
  marketKey,
  readMarketCache,
- writeMarketCache,
  clearMarketCache
 } from './mkt-market-cache.mjs';
-import {loadLiveMarket} from './mkt-live-market.mjs';
 import MktShoeStudio from './MktShoeStudio.jsx';
 import React, {useState,useEffect} from 'react';
 import { studioShoes, ranks, types } from './studio-market.mjs';
@@ -14,11 +20,19 @@ import {marketArt,marketPriceLabel} from './market-rarity.mjs';
 export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
  const [rank,setRank]=useState('ALL'), [type,setType]=useState('ALL'), [detail,setDetail]=useState(null);
  // MKT_AUTO_ART_V1
- const [extra,setExtra]=useState([]),[hour,setHour]=useState(Math.floor(Date.now()/3600000));
- useEffect(()=>{let live=true; fetch(`${import.meta.env.BASE_URL}mkt-studio-preview/generated.json`).then(r=>{if(!r.ok)throw Error();return r.json()}).then(a=>{if(live&&Array.isArray(a))setExtra(a.filter(x=>/^ai-[0-9a-f]{20}$/.test(x.id)&&ranks.includes(x.rank)&&types.includes(x.type))) }).catch(()=>{});const timer=setInterval(()=>setHour(Math.floor(Date.now()/3600000)),30000);return()=>{live=false;clearInterval(timer)}},[]);
+ const [extra,setExtra]=useState(()=>
+ readStaticMarket(
+  `${import.meta.env.BASE_URL}mkt-studio-preview/generated.json`
+ ).filter(x=>/^ai-[0-9a-f]{20}$/.test(x.id)&&ranks.includes(x.rank)&&types.includes(x.type))
+),[hour,setHour]=useState(Math.floor(Date.now()/3600000));
+ useEffect(()=>{let live=true; loadStaticMarket(`${import.meta.env.BASE_URL}mkt-studio-preview/generated.json`).then(a=>{if(live&&Array.isArray(a))setExtra(a.filter(x=>/^ai-[0-9a-f]{20}$/.test(x.id)&&ranks.includes(x.rank)&&types.includes(x.type))) }).catch(()=>{});const timer=setInterval(()=>setHour(Math.floor(Date.now()/3600000)),30000);return()=>{live=false;clearInterval(timer)}},[]);
  // MKT_MANUAL_ART_V1
- const [manual,setManual]=useState([]);
- useEffect(()=>{let live=true;fetch(`${import.meta.env.BASE_URL}mkt-manual-shoes/catalog.json`).then(r=>{if(!r.ok)throw Error();return r.json()}).then(a=>{if(live&&Array.isArray(a))setManual(a.filter(x=>/^manual-[a-f0-9]{20}$/.test(x.id)&&ranks.includes(x.rank)&&types.includes(x.type)&&typeof x.name==='string'&&/^[a-f0-9]{20}\.(png|jpg|webp)$/.test(x.file))) }).catch(()=>{});return()=>{live=false}},[]);
+ const [manual,setManual]=useState(()=>
+ readStaticMarket(
+  `${import.meta.env.BASE_URL}mkt-manual-shoes/catalog.json`
+ ).filter(x=>/^manual-[a-f0-9]{20}$/.test(x.id)&&ranks.includes(x.rank)&&types.includes(x.type)&&typeof x.name==='string'&&/^[a-f0-9]{20}\.(png|jpg|webp)$/.test(x.file))
+);
+ useEffect(()=>{let live=true;loadStaticMarket(`${import.meta.env.BASE_URL}mkt-manual-shoes/catalog.json`).then(a=>{if(live&&Array.isArray(a))setManual(a.filter(x=>/^manual-[a-f0-9]{20}$/.test(x.id)&&ranks.includes(x.rank)&&types.includes(x.type)&&typeof x.name==='string'&&/^[a-f0-9]{20}\.(png|jpg|webp)$/.test(x.file))) }).catch(()=>{});return()=>{live=false}},[]);
 
  const cacheKey=marketKey(
   studioUrl,studioSession?.wallet
@@ -54,17 +68,20 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
    setMarketError('');
 
    try{
-    const list=await loadLiveMarket({
+    const list=await preloadMarket({
      serverUrl:studioUrl,
-     getAuth:studioGetAuth,
-     signal:current.signal
+     wallet:studioSession.wallet,
+     getAuth:studioGetAuth
     });
 
     if(active&&!current.signal.aborted){
-     writeMarketCache(cacheKey,list);
-     setPublished(list);
+     setPublished(old=>
+      sameMarket(old,list)?old:list
+     );
      setDetail(old=>
-      old?.livePublished?null:old
+      old?.livePublished
+       ?list.find(x=>x.id===old.id)||null
+       :old
      );
     }
    }catch(e){
@@ -118,7 +135,7 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
  return <section className="studio-market" aria-label="シューズマーケット">
  <MktShoeStudio session={studioSession} getAuth={studioGetAuth} serverUrl={studioUrl}/>
  <header><h2>シューズマーケット</h2><p>新デザイン展示（毎時更新・売却ではありません） · {pool.length+manual.length+published.length}足 / 1,000種類目標</p><small>画像確認版・NFT未発行・売買未開放。タイプは仮設定です。</small></header>
- {marketBusy&&<p>公開シューズ取得中…</p>}
+ {marketBusy&&!published.length&&<span role="status" style={{position:'absolute',width:1,height:1,overflow:'hidden'}}>公開シューズ取得中</span>}
  {marketError&&<p role="alert">{marketError}</p>}
  <div className="studio-filters"><label>レアリティ<select value={rank} onChange={e=>setRank(e.target.value)}><option value="ALL">すべて</option>{ranks.map(r=><option key={r}>{r}</option>)}</select></label><label>タイプ<select value={type} onChange={e=>setType(e.target.value)}><option value="ALL">すべて</option>{types.map(t=><option key={t}>{t}</option>)}</select></label></div>
  <div className="studio-grid">{items.map(s=><article className={'rarity-card rarity-'+ranks.indexOf(s.rank)} key={s.id}><span className={'studio-rank rank-'+ranks.indexOf(s.rank)}>{s.rank}</span><div className="rarity-art"><img src={s.livePublished?s.image:marketArt(s.id,url(s),import.meta.env.BASE_URL)} alt={s.name} width="980" height="615" loading="lazy"/></div><h3>{s.name}</h3><small>{s.type} · シューズ単体</small><div className="rarity-purchase"><span className="rarity-price"><i aria-hidden="true" className="rarity-sol"/> {marketPriceLabel}</span><button type="button" onClick={()=>setDetail(s)}>購入詳細</button></div></article>)}</div>

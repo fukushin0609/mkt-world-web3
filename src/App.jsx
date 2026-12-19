@@ -1,3 +1,12 @@
+import {
+ preloadMarket as mktPreloadMarket
+} from './mkt-market-preload.mjs';
+import {
+ warmStaticMarket
+} from './mkt-static-market.mjs';
+import {
+ useEffect as useMktMarketEffect
+} from 'react';
 import "./sakura-v3/shoes-v20.css";
 import myShoesBanner from "./myshoes-v219-banner.png";
 import myShoesForge from "./myshoes-v219-forge.png";
@@ -1576,6 +1585,49 @@ export default function App() {
     const walletConnectingRef = useRef(false);
     const autoRestoreAttempt = useRef(false);
     const gameServerUrl = 'https://mkt-world-fever-test.onrender.com';
+
+    // MKT_MARKET_WARMUP_V1731
+    useMktMarketEffect(()=>{
+      warmStaticMarket(import.meta.env.BASE_URL);
+    },[]);
+
+    useMktMarketEffect(()=>{
+      if(!gameSession?.wallet)return;
+
+      let active=true;
+
+      const refresh=()=>{
+        if(!active)return;
+
+        const auth=gameSessionRef.current;
+
+        if(auth?.wallet!==gameSession.wallet)
+          return;
+
+        mktPreloadMarket({
+          serverUrl:gameServerUrl,
+          wallet:gameSession.wallet,
+          getAuth:()=>gameSessionRef.current
+        }).catch(()=>{});
+      };
+
+      refresh();
+
+      const timer=setInterval(refresh,60000);
+
+      window.addEventListener(
+        'mkt:studio-publication',refresh
+      );
+
+      return ()=>{
+        active=false;
+        clearInterval(timer);
+        window.removeEventListener(
+          'mkt:studio-publication',refresh
+        );
+      };
+    },[gameSession?.wallet,gameSession?.token,gameServerUrl]);
+
 
 
     const [playerStats, setPlayerStats] = useState({
