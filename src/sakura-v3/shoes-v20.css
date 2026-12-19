@@ -354,11 +354,11 @@ nav [data-mkt-nav="sneakers"][aria-current="page"] {
 /* V18.0 character tone */
 
 .myshoes-v206-main .myshoes-v206-hero > img {
-  filter: contrast(1.015) saturate(1.12) brightness(.94) !important;
+  filter: contrast(1.00) saturate(1.08) brightness(.89) !important;
   opacity: 1 !important;
 }
 
 .myshoes-v206-main .v219-forgeart {
-  filter: contrast(1.015) saturate(1.12) brightness(.94) !important;
+  filter: contrast(1.00) saturate(1.08) brightness(.89) !important;
   opacity: 1 !important;
 }
