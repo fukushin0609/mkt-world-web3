@@ -3500,6 +3500,29 @@ routePoints={gpsSession.routePoints}
         {activeTab === 'sneakers' && (
           <div className="premium-v1-page premium-v1-sneakers mkt-v20 space-y-3">
             <div className="mkt-shoe-tools-v198">
+  <div className="mkt-v134-logo" role="img" aria-label="My Shoes">
+    <svg viewBox="0 0 210 65" aria-hidden="true">
+      <defs>
+        <linearGradient id="mkt-v134-rose" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#c74b7c"/>
+          <stop offset="100%" stopColor="#8d1748"/>
+        </linearGradient>
+      </defs>
+      <text x="12" y="38"
+        fontFamily="Georgia,serif"
+        fontWeight="bold"
+        fontStyle="italic"
+        fontSize="32"
+        fill="url(#mkt-v134-rose)"
+        stroke="#fff0f7"
+        strokeWidth="2.5"
+        paintOrder="stroke">My Shoes</text>
+      <path d="M169 5 Q169 15 178 16 Q169 17 169 27 Q168 17 159 16 Q168 15 169 5" fill="#c67599"/>
+      <path d="M182 23 Q182 28 188 29 Q182 30 182 36 Q181 30 176 29 Q181 28 182 23" fill="#d692af"/>
+      <path d="M17 48 Q75 58 153 46" fill="none" stroke="#ce83a5" strokeWidth="1.5" strokeLinecap="round"/>
+    </svg>
+  </div>
+
 
               <button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
               <button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
@@ -3572,7 +3595,15 @@ routePoints={gpsSession.routePoints}
 </div>
 
 
-      </div></div>
+      <div className="mkt-v134-equip"><button
+      onClick={() => saveEquippedSneaker(
+        equippedSneakerId === shoe.nftId
+          ? null : shoe.nftId
+      )}
+      type="button" className="v219-jewel v219-equip">
+      {equippedSneakerId === shoe.nftId
+        ? '装備解除' : 'シューズを装備する'}
+    </button></div></div></div>
     <ShoeEquipment
       items={[]}
       disabled={true}
@@ -3629,15 +3660,6 @@ routePoints={gpsSession.routePoints}
 </div>
 
 
-    <button
-      onClick={() => saveEquippedSneaker(
-        equippedSneakerId === shoe.nftId
-          ? null : shoe.nftId
-      )}
-      type="button" className="v219-jewel v219-equip">
-      {equippedSneakerId === shoe.nftId
-        ? '装備解除' : 'シューズを装備する'}
-    </button>
       </div>
     </section>
   {repairMessage && (
