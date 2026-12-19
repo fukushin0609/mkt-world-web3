@@ -674,3 +674,174 @@ button:focus-visible {
   white-space:nowrap !important;
   font-weight:800 !important;
 }
+
+
+/* MKT_V135_COMPACT_LAYOUT */
+
+/* 最初のキャラクター入りヘッダー */
+.myshoes-v206-main .mkt-v135-header {
+  width:100%;
+  display:flex;
+  justify-content:center;
+  margin:0 0 4px !important;
+  padding:0;
+}
+
+.myshoes-v206-main .mkt-v135-hero {
+  width:82%;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:visible !important;
+}
+
+.myshoes-v206-main .mkt-v135-hero > img {
+  width:100% !important;
+  height:auto !important;
+  object-fit:contain !important;
+  display:block !important;
+}
+
+.myshoes-v206-main .mkt-v135-hero::after {
+  display:none !important;
+}
+
+.myshoes-v206-main .mkt-v135-hero > button {
+  min-width:24px;
+  min-height:24px;
+}
+
+/* シューズ画像と切り替えを一体化 */
+.myshoes-v206-main .mkt-v135-art-column {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+  width:100%;
+}
+
+.myshoes-v206-main
+.mkt-v135-art-column .mkt-shoe-switcher-v197 {
+  display:grid !important;
+  grid-template-columns:28px minmax(0,1fr) 28px;
+  gap:3px !important;
+  width:100% !important;
+  min-height:0 !important;
+  padding:0 !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+}
+
+.myshoes-v206-main
+.mkt-v135-art-column .mkt-shoe-switcher-v197 button {
+  width:28px !important;
+  height:28px !important;
+  font-size:23px !important;
+  border:1px solid #dc9fbd !important;
+  background:linear-gradient(#fff7fb,#f2bfd8);
+  box-shadow:inset 0 0 0 1px #fff8fc;
+}
+
+.myshoes-v206-main
+.mkt-v135-art-column .mkt-shoe-switcher-v197 strong {
+  font-size:14px !important;
+  font-weight:850 !important;
+}
+
+.myshoes-v206-main
+.mkt-v135-art-column .mkt-shoe-switcher-v197 small {
+  display:none !important;
+}
+
+/* 装備ボタンを上品な光沢デザインへ */
+.myshoes-v206-main .mkt-v134-equip
+button.v219-equip {
+  border:1.5px solid #d692b3 !important;
+  border-radius:999px !important;
+  min-height:34px !important;
+  padding:7px 5px !important;
+  background:linear-gradient(
+    180deg,#fff9fc,#f9dfec
+  ) !important;
+  box-shadow:
+    inset 0 0 0 2px #fff7fb,
+    0 2px 4px #b8547920 !important;
+  color:#ad3569 !important;
+  font-weight:800 !important;
+  letter-spacing:.06em;
+  text-shadow:none !important;
+}
+
+.myshoes-v206-main .mkt-v134-equip
+button.v219-equip[data-equipped="no"] {
+  background:linear-gradient(
+    180deg,#f7b5d3,#df679d
+  ) !important;
+  color:#fff !important;
+  text-shadow:0 1px 1px #a8366a !important;
+}
+
+/* 修理とレベルアップの枠を統一 */
+.myshoes-v206-main .v219-repair {
+  border:1px solid #d6a14b !important;
+  border-radius:999px !important;
+  background:linear-gradient(
+    180deg,
+    #fbc4df,
+    #f68cbb 20%,
+    #e45394 54%,
+    #ed78ad 88%,
+    #f9b0d2
+  ) !important;
+  box-shadow:
+    inset 0 0 0 2px #fff0b5,
+    inset 0 0 0 4px #f9c5a2,
+    0 2px 3px #a94e6730 !important;
+  color:#fff !important;
+  font-size:3.5cqw !important;
+  font-weight:800 !important;
+  text-shadow:0 1px 1px #a8366a !important;
+  height:90% !important;
+  line-height:1.2 !important;
+  white-space:nowrap !important;
+}
+
+.myshoes-v206-main .v219-repair:disabled {
+  background:linear-gradient(
+    #f9c6df,#e88db6
+  ) !important;
+  cursor:not-allowed;
+  opacity:.85 !important;
+}
+
+/* ステータス：各色に合わせた可愛い光沢枠 */
+.myshoes-v206-main .mkt-v20 .v20-stats > div {
+  border:1.5px solid var(--stat-border) !important;
+  border-radius:14px !important;
+  box-shadow:
+    inset 0 0 0 2px #ffffff80,
+    0 2px 4px #b65a8012 !important;
+  background-image:linear-gradient(
+    160deg,#ffffff40,transparent 60%
+  ) !important;
+}
+
+.myshoes-v206-main .v20-stats > div:nth-child(1) {
+  --stat-border:#e0c38b;
+}
+.myshoes-v206-main .v20-stats > div:nth-child(2) {
+  --stat-border:#a9c79b;
+}
+.myshoes-v206-main .v20-stats > div:nth-child(3) {
+  --stat-border:#dba2be;
+}
+.myshoes-v206-main .v20-stats > div:nth-child(4) {
+  --stat-border:#c5abdf;
+}
+.myshoes-v206-main .v20-stats > div:nth-child(5) {
+  --stat-border:#9ebfdf;
+}
+.myshoes-v206-main .v20-stats > div:nth-child(6) {
+  --stat-border:#e0c38b;
+}

@@ -3499,35 +3499,18 @@ routePoints={gpsSession.routePoints}
             ------------------------------------------------------------------ */}
         {activeTab === 'sneakers' && (
           <div className="premium-v1-page premium-v1-sneakers mkt-v20 space-y-3">
-            <div className="mkt-shoe-tools-v198">
-  <div className="mkt-v134-logo" role="img" aria-label="My Shoes">
-    <svg viewBox="0 0 210 65" aria-hidden="true">
-      <defs>
-        <linearGradient id="mkt-v134-rose" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#c74b7c"/>
-          <stop offset="100%" stopColor="#8d1748"/>
-        </linearGradient>
-      </defs>
-      <text x="12" y="38"
-        fontFamily="Georgia,serif"
-        fontWeight="bold"
-        fontStyle="italic"
-        fontSize="32"
-        fill="url(#mkt-v134-rose)"
-        stroke="#fff0f7"
-        strokeWidth="2.5"
-        paintOrder="stroke">My Shoes</text>
-      <path d="M169 5 Q169 15 178 16 Q169 17 169 27 Q168 17 159 16 Q168 15 169 5" fill="#c67599"/>
-      <path d="M182 23 Q182 28 188 29 Q182 30 182 36 Q181 30 176 29 Q181 28 182 23" fill="#d692af"/>
-      <path d="M17 48 Q75 58 153 46" fill="none" stroke="#ce83a5" strokeWidth="1.5" strokeLinecap="round"/>
-    </svg>
-  </div>
 
-
-              <button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
-              <button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
-              <button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
-            </div>
+    <div className="mkt-v135-header">
+      <div className="myshoes-v206-hero mkt-v135-hero">
+        <img
+          src={new URL('./myshoes-v219-banner.png',import.meta.url).href}
+          alt="My Shoes"
+        />
+        <button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
+<button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
+<button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
+      </div>
+    </div>
 {/* MKT_NFT_EQUIP_UI */}
 {coreNftStatus === 'checking' && (
   <p role="status">NFTの所有権を確認中…</p>
@@ -3536,7 +3519,18 @@ routePoints={gpsSession.routePoints}
   <p role="alert">NFTの所有権を確認できませんでした。再接続してください。 {coreNftError}</p>
 )}
 
-{coreNftStatus === 'verified' && ownedSneakers.length > 0 && (
+
+{coreNftStatus === 'verified' && ownedSneakers.map((shoe, index) => {
+  if (index !== myShoeIndex) return null;
+
+  const shoeProfile = (playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId);
+  const durability = shoe.durability ?? (ownedSneakers.length === 1 ? playerStats.serverShoeDurability : null);
+  return (
+  <div key={shoe.nftId} className="v20-card" data-rarity={String(shoeProfile?.rarity || shoe.rarity).toLowerCase().replace(/[^a-z]/g,'')}>
+    <div className="v20-showcase">
+
+    <div className="mkt-v135-art-column">
+      {coreNftStatus === 'verified' && ownedSneakers.length > 0 && (
   <div className="mkt-shoe-switcher-v197">
     <button type="button" aria-label="前のシューズ"
       disabled={ownedSneakers.length < 2}
@@ -3555,15 +3549,8 @@ routePoints={gpsSession.routePoints}
       )}>›</button>
   </div>
 )}
-{coreNftStatus === 'verified' && ownedSneakers.map((shoe, index) => {
-  if (index !== myShoeIndex) return null;
-
-  const shoeProfile = (playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId);
-  const durability = shoe.durability ?? (ownedSneakers.length === 1 ? playerStats.serverShoeDurability : null);
-  return (
-  <div key={shoe.nftId} className="v20-card" data-rarity={String(shoeProfile?.rarity || shoe.rarity).toLowerCase().replace(/[^a-z]/g,'')}>
-    <div className="v20-showcase">
       <div className="v20-art">{equippedSneakerId !== shoe.nftId && <small>未装備</small>}<img src={ownedDisplayArt(shoe, import.meta.env.BASE_URL)} data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={shoe.name}/></div>
+    </div>
       <div className="v20-info mkt-balanced-info"><h2>{shoe.name}</h2><p><b>{shoeProfile?.rarity || shoe.rarity}</b> <b>Lv.{shoeProfile?.level ?? shoe.level}/30</b></p>
 <div className="flex items-center gap-3">
   <span className="text-sm font-semibold whitespace-nowrap">
@@ -3600,7 +3587,7 @@ routePoints={gpsSession.routePoints}
         equippedSneakerId === shoe.nftId
           ? null : shoe.nftId
       )}
-      type="button" className="v219-jewel v219-equip">
+      type="button" className="v219-jewel v219-equip" data-equipped={equippedSneakerId === shoe.nftId ? "yes" : "no"}>
       {equippedSneakerId === shoe.nftId
         ? '装備解除' : 'シューズを装備する'}
     </button></div></div></div>
@@ -3653,7 +3640,7 @@ routePoints={gpsSession.routePoints}
       ? '修理中...'
       : playerStats.serverShoeDurability === 100
         ? '修理不要'
-        : 'シューズを修理する'}
+        : '修理'}
   </button>
 
 
