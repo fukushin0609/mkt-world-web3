@@ -103,12 +103,28 @@ export default function MktPublishedShoes({
    if(r.id!==id||r.verified!==true||
       r.published!==true||
       typeof r.image!=='string'||
-      !r.image.startsWith('data:image/png;base64,'))
+      !(
+       r.image.startsWith('data:image/png;base64,') ||
+       r.image.startsWith('data:image/webp;base64,')
+      ))
     throw Error('Invalid image');
 
    if(current())setPreview(r);
   });
  }
+
+ useEffect(()=>{
+  if(!session?.wallet||!serverUrl)return;
+
+  const refresh=()=>load(0);
+  window.addEventListener(
+   'mkt:studio-publication',refresh
+  );
+
+  return ()=>window.removeEventListener(
+   'mkt:studio-publication',refresh
+  );
+ },[session?.wallet,serverUrl,getAuth]);
 
  return <section className="mkt-published-shoes">
   <h3>NEW COLLECTION</h3>

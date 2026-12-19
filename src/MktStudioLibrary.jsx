@@ -105,10 +105,19 @@ export default function MktStudioLibrary({request}){
       r.published!==published)
     throw Error('Publication failed');
 
-   if(active.current)
+   if(active.current){
+    setPreview(old=>old?{
+     ...old,published
+    }:old);
+
     setPublicationMessage(published?
      '公開設定を保存しました':
      '非公開設定を保存しました');
+
+    window.dispatchEvent(
+     new Event('mkt:studio-publication')
+    );
+   }
 
   }catch(e){
    if(active.current)
@@ -166,6 +175,10 @@ export default function MktStudioLibrary({request}){
     <img src={preview.image} alt={preview.name}/>
     <strong>{preview.name}</strong>
     <span>{preview.type}</span>
+    {typeof preview.published==='boolean'&&
+     <small>
+      {preview.published?'公開済み':'非公開'}
+     </small>}
     <div className="mkt-publication-actions">
      <button type="button"
       className="mkt-publish-button"

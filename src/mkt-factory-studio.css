@@ -284,3 +284,45 @@ button[aria-pressed=true]{
 .mkt-factory .mkt-factory-status:empty{
  display:none!important;
 }
+
+/* V16.9 compact verified shoe preview */
+.mkt-library-preview,
+.mkt-published-preview {
+  gap: 10px !important;
+  padding: 12px !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+.mkt-library-preview img,
+.mkt-published-preview img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 3 / 2 !important;
+  object-fit: contain !important;
+  margin: 4px auto !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+}
+
+.mkt-published-shoes {
+  margin: 10px 0 !important;
+  padding: 12px !important;
+  border-radius: 18px !important;
+}
+
+.mkt-published-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px !important;
+}
+
+.mkt-published-grid button {
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 10px !important;
+  white-space: normal !important;
+}
