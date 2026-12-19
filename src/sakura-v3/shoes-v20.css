@@ -492,3 +492,63 @@ nav [data-mkt-nav="sneakers"][aria-current="page"] {
   margin-inline: 0 !important;
   margin-top: 0 !important;
 }
+
+
+/* MKT_BALANCED_SHOE_INFO */
+
+.mkt-v20 .v20-info.mkt-balanced-info {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: clamp(7px, 2vw, 12px) !important;
+  min-width: 0 !important;
+}
+
+.mkt-v20 .v20-info.mkt-balanced-info h2 {
+  text-align: left !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  overflow-wrap: anywhere;
+}
+
+.mkt-v20 .v20-info.mkt-balanced-info > p {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.mkt-v20 .v20-info.mkt-balanced-info > p > b {
+  margin: 0 !important;
+}
+
+.mkt-v20 .mkt-balanced-info .flex.items-center.gap-3 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  width: 100% !important;
+  gap: 5px !important;
+}
+
+.mkt-v20 .mkt-balanced-info
+.flex.items-center.gap-3 > span {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+}
+
+.mkt-v20 .mkt-balanced-info .mkt-dura-value {
+  font-weight: 800 !important;
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.mkt-v20 .mkt-balanced-info
+.flex.items-center.gap-3 > .flex-1 {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+}
