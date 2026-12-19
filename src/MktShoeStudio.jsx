@@ -31,5 +31,49 @@ export default function MktShoeStudio({session,getAuth,serverUrl}){
  async function load(e){const f=e.target.files?.[0];if(!f)return;setBusy(true);try{if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>8*1024*1024)throw Error('PNG/JPG/WebP・8MB以下を選択してください');const bmp=await createImageBitmap(f);try{const c=document.createElement('canvas');const scale=Math.min(1,2048/Math.max(bmp.width,bmp.height));c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale));const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bmp,0,0,c.width,c.height);update('image',c.toDataURL('image/png'));setMsg('画像読み込み成功')}finally{bmp.close()}}catch(err){setMsg(err.message)}finally{setBusy(false)}}
  function save(){if(!d.name.trim()||!d.image){setMsg('名前と画像が必要です');return}try{localStorage.setItem(key,JSON.stringify(d));setMsg('この端末に下書きを保存しました')}catch{setMsg('保存容量不足または保存不可')}}
  if(!access||access.wallet!==wallet||access.expires!==expires||Date.now()>=expires)return null;
- return <details style={{margin:'12px 0',padding:14,border:'1px solid #d99abd',borderRadius:18,background:'#fff0f7',color:'#57354b'}}><summary style={{fontWeight:800,cursor:'pointer'}}>MKT SHOE STUDIO · 開発プレビュー</summary><p>管理者専用・テスト保存（永続保存未保証・公開なし）</p><div style={{display:'grid',gap:10}}><label>シューズ画像<input type="file" accept="image/png,image/jpeg,image/webp" onChange={load}/></label><div style={{border:'2px solid '+colors[ranks.indexOf(d.rank)],borderRadius:16,padding:12,textAlign:'center',background:'#fff'}}><strong style={{color:colors[ranks.indexOf(d.rank)]}}>{d.rank}</strong>{d.image?<img src={d.image} alt="制作プレビュー" style={{display:'block',width:'100%',height:'auto',maxHeight:360,objectFit:'contain',filter}}/>:<p>画像を選択してください</p>}</div><label>既存シューズ素材<select disabled={busy} defaultValue="" onChange={e=>{if(e.target.value)choose(e.target.value)}}><option value="">素材を選択</option>{assets.map((a,i)=><option key={a} value={a}>{i+1} · {a.split('/').pop()}</option>)}</select></label><button type="button" disabled={busy} onClick={()=>{if(!qualityPool(assets).length){setMsg('高品質承認済み素材が未登録です。画像を手動選択してください。');return;}choose(pickQualityAsset(assets));setFx({h:0,s:100,b:100,c:100})}}>承認済み素材を選択</button>{[['h','色相',0,360],['s','彩度',0,200],['b','明るさ',50,150],['c','コントラスト',50,150]].map(([k,label,min,max])=><label key={k}>{label}：{fx[k]}<input type="range" min={min} max={max} value={fx[k]} onChange={e=>setFx(v=>({...v,[k]:Number(e.target.value)}))}/></label>)}<button type="button" onClick={reset}>色調リセット</button><button type="button" disabled={busy||!d.image} onClick={()=>bake(false)}>編集を画像に反映</button><button type="button" disabled={busy||!d.image} onClick={()=>bake(true)}>PNG保存</button><p>下書き保存前に「編集を画像に反映」を押してください。</p><label>名前<input maxLength={80} value={d.name} onChange={e=>update('name',e.target.value)}/></label><label>レア度<select value={d.rank} onChange={e=>update('rank',e.target.value)}>{ranks.map(r=><option key={r}>{r}</option>)}</select></label><label>タイプ<select value={d.type} onChange={e=>update('type',e.target.value)}>{types.map(t=><option key={t}>{t}</option>)}</select></label><button type="button" disabled={busy} onClick={save}>下書き保存</button><button type="button" onClick={()=>{if(confirm('下書きを削除しますか？')){try{localStorage.removeItem(key);setD(blank);setMsg('削除しました')}catch{setMsg('削除できませんでした')}}}}>下書き削除</button><button type="button" disabled={busy||!d.image||!d.name.trim()} onClick={()=>bake('server')}>サーバーへテスト保存</button><p role="status">{msg}</p><MktStudioLibrary request={request}/></div></details>
+ return <details style={{margin:'12px 0',padding:14,border:'1px solid #d99abd',borderRadius:18,background:'#fff0f7',color:'#57354b'}}><summary style={{fontWeight:800,cursor:'pointer'}}>MKT SHOE STUDIO · 開発プレビュー</summary><p>管理者専用・テスト保存（永続保存未保証・公開なし）</p><div style={{display:'grid',gap:10}}><label>シューズ画像<input type="file" accept="image/png,image/jpeg,image/webp" onChange={load}/></label><div style={{border:'2px solid '+colors[ranks.indexOf(d.rank)],borderRadius:16,padding:12,textAlign:'center',background:'#fff'}}><strong style={{color:colors[ranks.indexOf(d.rank)]}}>{d.rank}</strong>{d.image?<img src={d.image} alt="制作プレビュー" style={{display:'block',width:'100%',height:'auto',maxHeight:360,objectFit:'contain',filter}}/>:<p>画像を選択してください</p>}</div><label>既存シューズ素材<select disabled={busy} defaultValue="" onChange={e=>{if(e.target.value)choose(e.target.value)}}><option value="">素材を選択</option>{assets.map((a,i)=><option key={a} value={a}>{i+1} · {a.split('/').pop()}</option>)}</select>
+{/* MKT_V128_IMPORT */}
+<div style={{
+  padding:12,
+  marginTop:10,
+  border:'1px solid #a855d8',
+  borderRadius:14,
+  background:'rgba(168,85,216,0.08)'
+}}>
+  <div style={{
+    color:'#a855d8',
+    fontWeight:800,
+    marginBottom:8
+  }}>
+    SUPER RARE · PREMIUM
+  </div>
+  <img
+    src={`${import.meta.env.BASE_URL}mkt-studio-manual/super-rare-v126.webp`}
+    alt="SUPER RARE V12.6"
+    style={{
+      width:'100%',
+      height:'auto',
+      display:'block',
+      borderRadius:10
+    }}
+  />
+  <a
+    href={`${import.meta.env.BASE_URL}mkt-studio-manual/super-rare-v126.webp`}
+    download="MKT-SUPER-RARE.webp"
+    style={{
+      display:'block',
+      textAlign:'center',
+      padding:10,
+      marginTop:8,
+      borderRadius:10,
+      background:'#9344ce',
+      color:'#fff',
+      fontWeight:700,
+      textDecoration:'none'
+    }}
+  >
+    高品質原画を保存
+  </a>
+</div>
+</label><button type="button" disabled={busy} onClick={()=>{if(!qualityPool(assets).length){setMsg('高品質承認済み素材が未登録です。画像を手動選択してください。');return;}choose(pickQualityAsset(assets));setFx({h:0,s:100,b:100,c:100})}}>承認済み素材を選択</button>{[['h','色相',0,360],['s','彩度',0,200],['b','明るさ',50,150],['c','コントラスト',50,150]].map(([k,label,min,max])=><label key={k}>{label}：{fx[k]}<input type="range" min={min} max={max} value={fx[k]} onChange={e=>setFx(v=>({...v,[k]:Number(e.target.value)}))}/></label>)}<button type="button" onClick={reset}>色調リセット</button><button type="button" disabled={busy||!d.image} onClick={()=>bake(false)}>編集を画像に反映</button><button type="button" disabled={busy||!d.image} onClick={()=>bake(true)}>PNG保存</button><p>下書き保存前に「編集を画像に反映」を押してください。</p><label>名前<input maxLength={80} value={d.name} onChange={e=>update('name',e.target.value)}/></label><label>レア度<select value={d.rank} onChange={e=>update('rank',e.target.value)}>{ranks.map(r=><option key={r}>{r}</option>)}</select></label><label>タイプ<select value={d.type} onChange={e=>update('type',e.target.value)}>{types.map(t=><option key={t}>{t}</option>)}</select></label><button type="button" disabled={busy} onClick={save}>下書き保存</button><button type="button" onClick={()=>{if(confirm('下書きを削除しますか？')){try{localStorage.removeItem(key);setD(blank);setMsg('削除しました')}catch{setMsg('削除できませんでした')}}}}>下書き削除</button><button type="button" disabled={busy||!d.image||!d.name.trim()} onClick={()=>bake('server')}>サーバーへテスト保存</button><p role="status">{msg}</p><MktStudioLibrary request={request}/></div></details>
 }
