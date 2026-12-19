@@ -3685,7 +3685,7 @@ routePoints={gpsSession.routePoints}
 </section>
 </div>)}
         {activeTab === 'market' && (
-          <ApprovedMarket>
+          <ApprovedMarket studioSession={gameSession} studioGetAuth={()=>gameSessionRef.current} studioUrl={gameServerUrl}>
           <div className="space-y-5">
 
             {/* Marketplace Header & Smart Contract Transparency Banner */}
