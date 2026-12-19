@@ -1467,53 +1467,36 @@ export default function App() {
 
         const umi = createUmi('https://api.devnet.solana.com').use(mplCore());
 
-        let asset;
-        let lastError;
 
-        for(let attempt=0;attempt<3;attempt++){
-          if(cancelled)return;
-
-          try{
-            asset=await fetchAsset(
-              umi,
-              publicKey('GHJ8B4HPV1ngE9RvEVsHcf8Bmq4uJREVvfxd8xMKdugH')
-            );
-            break;
-          }catch(error){
-            lastError=error;
-            if(attempt<2){
-              await new Promise(resolve=>
-                setTimeout(resolve,1000*(attempt+1))
-              );
-            }
-          }
-        }
-
-        if(!asset)throw lastError||Error('NFT_FETCH_FAILED');
+        const registry = {"GHJ8B4HPV1ngE9RvEVsHcf8Bmq4uJREVvfxd8xMKdugH": {"rarity": "COMMON", "formattedId": "#00001", "image": "https://raw.githubusercontent.com/fukushin0609/mkt-world-nft-assets/main/00001.png"}, "AhfcABLLQhn3R72qkMz5Bm8P6iujMNMu3X4yoHpdfyma": {"rarity": "LEGENDARY", "formattedId": "#00002", "image": "https://mkt-world-studio-test.onrender.com/nft-devnet/royal-sakura/image.webp"}};
+        const assets = await Promise.all(
+          Object.keys(registry).map(id =>
+            fetchAsset(umi, publicKey(id))
+          )
+        );
 
         if (cancelled) return;
 
-        const valid =
+        const shoes = assets.filter(asset =>
           String(asset.owner) === String(walletState.publicKey) &&
-          asset.updateAuthority.type === 'Collection' &&
-          String(asset.updateAuthority.address) === '8hymp84YW9uTaBrWFTBdXB4gRSR6jaLNho9LovLJAHCM';
+          asset.updateAuthority?.type === 'Collection' &&
+          String(asset.updateAuthority.address) ===
+            '8hymp84YW9uTaBrWFTBdXB4gRSR6jaLNho9LovLJAHCM'
+        ).map(asset => ({
+          nftId: String(asset.publicKey),
+          name: asset.name,
+          ...registry[String(asset.publicKey)],
+          level: 1,
+          type: 'Walker',
+          durability: 100
+        }));
 
-        if (!valid) {
-          setOwnedSneakers([]);
+        setOwnedSneakers(shoes);
+
+        if (!shoes.length) {
           setCoreNftStatus('not-owned');
           return;
         }
-
-        setOwnedSneakers([{
-          nftId: String(asset.publicKey),
-          name: asset.name,
-          rarity: 'COMMON',
-          level: 1,
-          formattedId: '#00001',
-          type: 'Walker',
-          durability: 100,
-          image: 'https://raw.githubusercontent.com/fukushin0609/mkt-world-nft-assets/main/00001.png'
-        }]);
 
         setCoreNftStatus('verified');
       } catch (error) {
