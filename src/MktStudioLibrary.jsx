@@ -63,7 +63,10 @@ export default function MktStudioLibrary({request}){
 
    if(r.id!==id||r.verified!==true||
       typeof r.image!=='string'||
-      !r.image.startsWith('data:image/png;base64,'))
+      !(
+       r.image.startsWith('data:image/png;base64,') ||
+       r.image.startsWith('data:image/webp;base64,')
+      ))
     throw Error('Verification failed');
 
    if(active.current)setPreview(r);
