@@ -1,4 +1,3 @@
-import MktPublishedShoes from './MktPublishedShoes.jsx';
 // MKT SHOES RESTORE v1
 import React, {useState} from 'react';
 import {Footprints, Gift, Gem, Sparkles, Tag, Link, Crown, Grid, Heart} from 'lucide-react';
@@ -27,11 +26,7 @@ export default function ApprovedMarket({children,studioSession,studioGetAuth,stu
   {isParts&&<div className="amkt-heading"><span>{isParts?<Sparkles size={28}/>:<Footprints size={28}/>}</span><h2>{isParts?'パーツマーケット':'シューズマーケット'}</h2></div>}
   {isParts&&<p className="amkt-notice">{isParts?'シューズと別売りの装飾パーツです。':'シューズ本体のみ。装飾パーツは別売りです。'}<br/>新デザイン展示・売買未開放（実資金を送らないでください）</p>}
   {!isParts?<>
-   <MktPublishedShoes
-    session={studioSession}
-    getAuth={studioGetAuth}
-    serverUrl={studioUrl}
-   />
+
    <StudioMarket
     studioSession={studioSession}
     studioGetAuth={studioGetAuth}
