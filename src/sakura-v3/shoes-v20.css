@@ -349,3 +349,16 @@ nav [data-mkt-nav="sneakers"][aria-current="page"] {
   background: #f2bed8 !important;
   color: #a92865 !important;
 }
+
+
+/* V18.0 character tone */
+
+.myshoes-v206-main .myshoes-v206-hero > img {
+  filter: contrast(1.015) saturate(1.12) brightness(.94) !important;
+  opacity: 1 !important;
+}
+
+.myshoes-v206-main .v219-forgeart {
+  filter: contrast(1.015) saturate(1.12) brightness(.94) !important;
+  opacity: 1 !important;
+}
