@@ -43,6 +43,23 @@ function previewGameApi(path, body = {}, token) {
     return { success: true };
   }
 
+  if (path === '/game/ranking') {
+    return {
+      period: body.period || 'weekly',
+      totalPlayers: 0,
+      items: [],
+      me: null
+    };
+  }
+
+  if (path === '/game/league') {
+    return {
+      league: 'BRONZE',
+      tier: 1,
+      history: []
+    };
+  }
+
   if (path === '/game/state') {
     return {
       wallet: previewWallet,
@@ -120,6 +137,8 @@ export async function gameApi(url, path, body = {}, token) {
     return previewGameApi(path, body, token);
   }
   const allowed = [
+    '/game/league',
+    '/game/ranking',
     '/gacha/status',
     '/gacha/draw',
     '/gacha/inventory',
