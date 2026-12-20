@@ -176,13 +176,57 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
 
  // MKT_MARKET_FAST_V5
  // MKT_MARKET_V6
- const hiddenLegacyIds=new Set([
-  'pink-dream',
-  'sakura-breeze',
-  'neo-flash',
-  'cyber-pulse',
-  'aurora-crown'
- ]);
+ const [legacyShown,setLegacyShown]=useState([]);
+
+ useEffect(()=>{
+  let active=true;
+  let sequence=0;
+
+  async function refreshLegacy(){
+   const current=++sequence;
+
+   if(studioUrl!==
+    'https://mkt-world-fever-test.onrender.com')
+    return;
+
+   try{
+    const r=await fetch(
+     studioUrl+'/market/legacy/status',
+     {cache:'no-store',
+      signal:AbortSignal.timeout(15000)}
+    );
+    if(!r.ok)throw Error('Read failed');
+
+    const d=await r.json();
+
+    if(active&&current===sequence&&Array.isArray(d.shown))
+     setLegacyShown(d.shown);
+   }catch{
+    // Keep last verified display settings.
+   }
+  }
+
+  refreshLegacy();
+
+  const timer=setInterval(refreshLegacy,60000);
+
+  window.addEventListener(
+   'mkt:legacy-changed',refreshLegacy
+  );
+
+  return ()=>{
+   active=false;
+   clearInterval(timer);
+   window.removeEventListener(
+    'mkt:legacy-changed',refreshLegacy
+   );
+  };
+ },[studioUrl]);
+
+ const hiddenLegacyIds=new Set(
+  studioShoes.map(s=>s.id)
+   .filter(id=>!legacyShown.includes(id))
+ );
 
  const pool=[...studioShoes,...extra]
   .filter(s=>!hiddenLegacyIds.has(s.id));

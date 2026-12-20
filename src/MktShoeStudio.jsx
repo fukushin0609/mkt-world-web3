@@ -1,3 +1,5 @@
+import {studioShoes} from './studio-market.mjs';
+import {marketArt} from './market-rarity.mjs';
 import React,{
  useState,useEffect,useRef
 } from 'react';
@@ -163,12 +165,14 @@ export default function MktShoeStudio({
   }
  }
 
- async function adopt(){
-  if(lock.current||!draft||!name.trim())
+ async function adopt(archive=false){
+  if(lock.current||!draft||(!archive&&!name.trim()))
    return;
 
   if(!window.confirm(
-   'このシューズを採用して保存しますか？'
+   archive?
+    '不採用画像を非公開のまま保管しますか？':
+    'このシューズを採用して保存しますか？'
   ))return;
 
   lock.current=true;
@@ -176,7 +180,9 @@ export default function MktShoeStudio({
 
   try{
    const result=await request('/studio/save',{
-    name:name.trim(),
+    name:archive
+      ?('保管・'+(name.trim()||draft.id)).slice(0,80)
+      :name.trim(),
     rank:draft.rank,
     type:draft.type,
     image:draft.image
@@ -189,7 +195,9 @@ export default function MktShoeStudio({
    setDraft(null);
    setName('');
    setTab('saved');
-   setMsg('採用・保存成功。公開設定へ進めます');
+   setMsg(archive?
+     '非公開で保管しました。保存済み一覧から再採用できます':
+     '採用・保存成功。公開設定へ進めます');
 
   }catch(e){
    setMsg(e.message);
@@ -246,7 +254,7 @@ export default function MktShoeStudio({
    {[
     ['create','新規制作'],
     ['saved','保存済み'],
-    ['publish','出品管理']
+    ['publish','出品管理'],['legacy','非表示管理']
    ].map(([id,label])=>
     <button key={id}
      type="button"
@@ -346,19 +354,11 @@ export default function MktShoeStudio({
     <div className="mkt-factory-actions">
      <button type="button"
       disabled={busy}
-      onClick={()=>{
-       if(window.confirm(
-        'この生成画像を不採用にしますか？'
-       )){
-        setDraft(null);
-        setName('');
-        setMsg('不採用にしました');
-       }
-      }}>不採用</button>
+      onClick={()=>adopt(true)}>不採用・保管</button>
 
      <button type="button"
       disabled={busy||!name.trim()}
-      onClick={adopt}>採用・保存</button>
+      onClick={()=>adopt(false)}>採用・保存</button>
     </div>
 
     <button type="button"
@@ -368,11 +368,13 @@ export default function MktShoeStudio({
 
   </>}
 
-  {tab!=='create'&&
+  {(tab==='saved'||tab==='publish')&&
    <MktStudioLibrary request={request}/>
   }
 
-  {tab==='publish'&&
+  {tab==='legacy'&&
+    <LegacyManager request={request}/>}
+   {tab==='publish'&&
    <small>
     開発版の展示公開設定です。
     NFT発行・実際の売買は未接続です。
@@ -380,4 +382,100 @@ export default function MktShoeStudio({
   }
 
  </details>
+}
+
+
+// MKT_ADMIN_V7
+function LegacyManager({request}){
+ const [shown,setShown]=useState(null);
+ const [busy,setBusy]=useState(false);
+ const [message,setMessage]=useState('');
+
+ async function load(){
+  setBusy(true);
+  try{
+   const r=await fetch(
+    'https://mkt-world-fever-test.onrender.com/market/legacy/status',
+    {cache:'no-store',
+     signal:AbortSignal.timeout(15000)}
+   );
+
+   if(!r.ok)throw Error('取得失敗');
+
+   const d=await r.json();
+   if(!Array.isArray(d.shown))
+    throw Error('設定取得失敗');
+
+   setShown(d.shown);
+   setMessage('');
+  }catch(e){
+   setMessage(e.message);
+  }finally{
+   setBusy(false);
+  }
+ }
+
+ useEffect(()=>{load()},[]);
+
+ async function change(id,visible){
+  if(busy||shown===null)return;
+  setBusy(true);
+
+  try{
+   const d=await request('/studio/legacy/set',{
+    id,visible
+   });
+
+   if(d.persisted!==true ||
+      !Array.isArray(d.shown))
+    throw Error('保存確認失敗');
+
+   setShown(d.shown);
+   setMessage('設定を保存しました');
+
+   window.dispatchEvent(
+    new Event('mkt:legacy-changed')
+   );
+  }catch(e){
+   setMessage(e.message);
+  }finally{
+   setBusy(false);
+  }
+ }
+
+ return <section>
+  <h3>初期シューズ管理</h3>
+  <p>非表示：{shown===null?'確認中':
+   studioShoes.filter(s=>!shown.includes(s.id)).length
+  }足</p>
+  <button type="button" disabled={busy}
+   onClick={load}>一覧を更新</button>
+  <p role="status">{message}</p>
+
+  {studioShoes.map(s=>
+   <div key={s.id}
+    className="mkt-factory-preview"
+    style={{marginTop:12}}>
+    <strong>{s.rank}</strong>
+    <img loading="lazy" decoding="async"
+     src={marketArt(
+      s.id,
+      `${import.meta.env.BASE_URL}mkt-studio-preview/${s.id}.webp`,
+      import.meta.env.BASE_URL
+     )}
+     alt={s.name}/>
+    <strong>{s.name}</strong>
+    <p>{shown===null?'確認中':
+      shown.includes(s.id)?'公開中':'非表示中'}</p>
+    <button type="button"
+     disabled={busy||shown===null}
+     onClick={()=>change(
+      s.id,!shown.includes(s.id)
+     )}>
+     {shown?.includes(s.id)?
+      '非表示にする':'再表示する'}
+    </button>
+   </div>
+  )}
+ </section>;
 }
