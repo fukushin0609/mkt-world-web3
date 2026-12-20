@@ -1,3 +1,4 @@
+import RoyalRanking from './RoyalRanking.jsx';
 import jewelNameArt from "./sakura-jewel/name.png";
 import {
  preloadMarket as mktPreloadMarket
@@ -3972,51 +3973,14 @@ routePoints={gpsSession.routePoints}
         {/* ------------------------------------------------------------------
             TAB 4: GLOBAL RANKING & LEAGUES
             ------------------------------------------------------------------ */}
-        {activeTab === 'ranking' && (
-          <div className="premium-v1-page premium-v1-ranking space-y-5">
-            <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-extrabold text-[#49333F]">グローバルリーグ & ランキング</h2>
-                  <p className="text-xs text-[#49333F]/70">
-                    週次昇格・残留・降格システム • 健康配慮型アクティビティ上限適用
-                  </p>
-                </div>
-                <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#FFF5F8] border border-[#F5B8D0]">
-                  現在ランク: 未参加 (シューズ未所有)
-                </span>
-              </div>
-
-              {/* 9 Tier Badges */}
-              <div className="flex flex-wrap gap-2 pt-1">
-                {['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'S', 'SS', 'SSS', 'LEGEND'].map(
-                  (tier, i) => (
-                    <span
-                      key={tier}
-                      className={`text-[11px] font-extrabold px-3 py-1 rounded-full border ${
-                        tier === 'LEGEND'
-                          ? 'bg-gradient-to-r from-[#FFF8E7] to-[#F9D5E5] border-[#D4AF37] text-[#5C4018]'
-                          : i >= 5
-                          ? 'bg-[#E6D9FF]/60 border-[#C5B0FF] text-[#3B2667]'
-                          : 'bg-[#FFF5F8] border-[#F5B8D0] text-[#49333F]'
-                      }`}
-                    >
-                      {tier}
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-
-            <div className="bg-white/90 rounded-3xl p-8 border border-[#F5B8D0] text-center space-y-3">
-              <Trophy className="w-10 h-10 text-[#D4AF37] mx-auto" />
-              <h3 className="text-base font-extrabold">ランキング集計データ待機中</h3>
-              <p className="text-xs text-[#49333F]/75 max-w-md mx-auto leading-relaxed">
-                架空のユーザーやダミーランキングは表示しません。サーバー検証済みのGPS歩行セッションが完了すると、デイリー・ウィークリー・シーズン順位がリアルタイムに反映されます。
-              </p>
-            </div>
-          </div>
-        )}
+        {
+          activeTab === 'ranking' && (
+            <RoyalRanking
+              key={gameSession?.wallet || 'guest'}
+              session={gameSession}
+            />
+          )
+        }
 
         {/* ------------------------------------------------------------------
             TAB 5: WALLET (SPENDING vs VAULT, SOL / USDC / MKT / MKW)
