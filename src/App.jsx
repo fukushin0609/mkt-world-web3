@@ -3978,6 +3978,7 @@ routePoints={gpsSession.routePoints}
             <RoyalRanking
               key={gameSession?.wallet || 'guest'}
               session={gameSession}
+              serverUrl={gameServerUrl}
             />
           )
         }

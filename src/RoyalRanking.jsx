@@ -33,7 +33,7 @@ function Trend({player}){
   }>{labels[player.trend]||'—'}</span>;
 }
 
-export default function RoyalRanking({session}){
+export default function RoyalRanking({session,serverUrl}){
   const [period,setPeriod]=useState('weekly');
   const [result,setResult]=useState(null);
   const [league,setLeague]=useState(null);
@@ -56,7 +56,7 @@ export default function RoyalRanking({session}){
     async function load(){
       try{
         const data=await gameApi(
-          session.url,'/game/ranking',
+          serverUrl,'/game/ranking',
           {period},session.token
         );
 
@@ -77,7 +77,7 @@ export default function RoyalRanking({session}){
     async function loadLeague(){
       try{
         const data=await gameApi(
-          session.url,'/game/league',
+          serverUrl,'/game/league',
           {},session.token
         );
 
@@ -94,7 +94,7 @@ export default function RoyalRanking({session}){
 
     return ()=>{disposed=true;};
 
-  },[session,period,refresh]);
+  },[session,serverUrl,period,refresh]);
 
   const data=result?.period===period?result:null;
   const players=data?.items||[];
@@ -176,7 +176,7 @@ export default function RoyalRanking({session}){
           <p>ランキング取得中…</p>}
 
         {status==='guest'&&
-          <p>ウォレット接続・ゲーム認証後に表示されます。</p>}
+          <p>ゲーム認証が必要です。ホームまたはウォレット画面でゲーム認証を完了してください。</p>}
 
         {status==='error'&&
           <p>ランキングを取得できません。更新ボタンで再試行してください。</p>}
