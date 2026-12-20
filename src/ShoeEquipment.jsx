@@ -1,3 +1,4 @@
+import jewelEquipmentArt from "./sakura-jewel/equipment.png";
 import React from "react";
 
 import {
@@ -56,7 +57,7 @@ export default function ShoeEquipment({
       aria-label="シューズ装備"
     >
       <header className="mkt-equipment-header">
-        <strong>シューズ装備</strong>
+        <strong className="mkt-art-plate equipment-title-art"><img src={jewelEquipmentArt} alt="" aria-hidden="true"/><span className="mkt-plate-label">シューズ装備</span></strong>
         <span>{count}/4</span>
       </header>
 

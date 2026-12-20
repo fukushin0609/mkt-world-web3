@@ -1,3 +1,4 @@
+import jewelNameArt from "./sakura-jewel/name.png";
 import {
  preloadMarket as mktPreloadMarket
 } from './mkt-market-preload.mjs';
@@ -3500,17 +3501,9 @@ routePoints={gpsSession.routePoints}
         {activeTab === 'sneakers' && (
           <div className="premium-v1-page premium-v1-sneakers mkt-v20 space-y-3">
 
-    <div className="mkt-v135-header">
-      <div className="myshoes-v206-hero mkt-v135-hero">
-        <img
-          src={new URL('./myshoes-v219-banner.png',import.meta.url).href}
-          alt="My Shoes"
-        />
-        <button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
+    {(coreNftStatus !== 'verified' || ownedSneakers.length === 0) && (<div className="mkt-shoe-tools-v198 v136-tools"><button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
 <button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
-<button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
-      </div>
-    </div>
+<button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button></div>)}
 {/* MKT_NFT_EQUIP_UI */}
 {coreNftStatus === 'checking' && (
   <p role="status">NFTの所有権を確認中…</p>
@@ -3528,9 +3521,12 @@ routePoints={gpsSession.routePoints}
   return (
   <div key={shoe.nftId} className="v20-card" data-rarity={String(shoeProfile?.rarity || shoe.rarity).toLowerCase().replace(/[^a-z]/g,'')}>
     <div className="v20-showcase">
-
-    <div className="mkt-v135-art-column">
-      {coreNftStatus === 'verified' && ownedSneakers.length > 0 && (
+<div className="mkt-shoe-tools-v198 v136-tools"><button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
+<button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
+<button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button></div>
+<h2 className="v137-shoe-name mkt-art-plate shoe-title-art"><img src={jewelNameArt} alt="" aria-hidden="true"/><span className="mkt-plate-label">{String(shoe.name ?? "").replace(/\s*#\d+\s*$/, "")} {String(shoe.name ?? "").match(/#\d+\s*$/) && <small>{String(shoe.name).match(/#\d+\s*$/)[0]}</small>}</span></h2>
+<div className="v20-art classic-art">{equippedSneakerId !== shoe.nftId && <small>未装備</small>}<img src={ownedDisplayArt(shoe, import.meta.env.BASE_URL)} className="new-shoe-original" data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={shoe.name}/></div>
+{coreNftStatus === 'verified' && ownedSneakers.length > 0 && (
   <div className="mkt-shoe-switcher-v197">
     <button type="button" aria-label="前のシューズ"
       disabled={ownedSneakers.length < 2}
@@ -3549,12 +3545,10 @@ routePoints={gpsSession.routePoints}
       )}>›</button>
   </div>
 )}
-      <div className="v20-art">{equippedSneakerId !== shoe.nftId && <small>未装備</small>}<img src={ownedDisplayArt(shoe, import.meta.env.BASE_URL)} data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={shoe.name}/></div>
-    </div>
-      <div className="v20-info mkt-balanced-info"><h2>{shoe.name}</h2><p><b>{shoeProfile?.rarity || shoe.rarity}</b> <b>Lv.{shoeProfile?.level ?? shoe.level}/30</b></p>
+<div className="v20-info mkt-balanced-info"><p><b>{shoeProfile?.rarity || shoe.rarity}</b> <b>Lv.{shoeProfile?.level ?? shoe.level}/30</b></p>
 <div className="flex items-center gap-3">
   <span className="text-sm font-semibold whitespace-nowrap">
-    <span className="mkt-dura-label">耐久値</span><span className="mkt-dura-value">{durability ?? '--'}/100</span>
+    <span className="mkt-dura-label"><svg aria-hidden="true" className="clean-shield" viewBox="0 0 24 24"><path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z" fill="#f6b4d2" stroke="#b95482" strokeWidth="1.6"/><path d="M12 7v8M8 11h8" stroke="white" strokeLinecap="round" strokeWidth="2"/></svg>耐久値</span><span className="mkt-dura-value">{durability ?? '--'}/100</span>
   </span>
   <div
     className="flex-1 h-3 rounded-full bg-pink-100 overflow-hidden"
@@ -3588,8 +3582,8 @@ routePoints={gpsSession.routePoints}
           ? null : shoe.nftId
       )}
       type="button" className="v219-jewel v219-equip" data-equipped={equippedSneakerId === shoe.nftId ? "yes" : "no"}>
-      {equippedSneakerId === shoe.nftId
-        ? '装備解除' : 'シューズを装備する'}
+      <span>{equippedSneakerId === shoe.nftId
+        ? '装備解除' : 'シューズを装備する'}</span>
     </button></div></div></div>
     <ShoeEquipment
       items={[]}
