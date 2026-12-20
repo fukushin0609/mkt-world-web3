@@ -197,3 +197,155 @@
   font-size:10px;
   margin-top:4px;
 }
+
+
+/* ROYAL RANKING V2 */
+
+.rr-page{
+  gap:8px;
+  padding:6px 2px 18px;
+}
+
+.rr-header{
+  padding:12px 36px 10px;
+  border-radius:18px;
+}
+
+.rr-header>svg{
+  display:inline-block;
+  width:23px;
+  height:23px;
+  vertical-align:middle;
+  margin-right:5px;
+}
+
+.rr-header h2{
+  display:inline-block;
+  vertical-align:middle;
+  font-size:19px;
+  letter-spacing:.3px;
+  margin:0;
+}
+
+.rr-header small{
+  display:block;
+  font-size:9px;
+  margin-top:5px;
+  letter-spacing:2px;
+}
+
+.rr-refresh{
+  top:8px;
+  right:7px;
+  padding:6px;
+}
+
+.rr-tabs{
+  gap:3px;
+  padding:3px;
+}
+
+.rr-tabs button{
+  padding:7px 0;
+  font-size:11px;
+}
+
+.rr-podium{
+  position:relative;
+  padding:10px 7px 7px;
+  gap:5px;
+  border-radius:18px;
+}
+
+.rr-podium::before,
+.rr-podium::after{
+  content:'❀';
+  position:absolute;
+  color:#d991af;
+  font-size:20px;
+  opacity:.55;
+  pointer-events:none;
+}
+
+.rr-podium::before{
+  top:6px;
+  left:12px;
+}
+
+.rr-podium::after{
+  top:12px;
+  right:12px;
+  transform:rotate(25deg);
+}
+
+.rr-avatar{
+  width:38px;
+  height:38px;
+}
+
+.rr-avatar svg{
+  width:19px;
+  height:19px;
+}
+
+.rr-place-0 .rr-avatar{
+  width:46px;
+  height:46px;
+}
+
+.rr-podium-slot{
+  gap:3px;
+}
+
+.rr-podium-base{
+  height:37px;
+  font-size:22px;
+}
+
+.rr-place-0 .rr-podium-base{
+  height:56px;
+}
+
+.rr-place-2 .rr-podium-base{
+  height:28px;
+}
+
+.rr-personal{
+  padding:5px;
+  gap:5px;
+  border-radius:15px;
+  background:transparent;
+  border:0;
+}
+
+.rr-personal>div{
+  padding:9px 3px;
+  border:1px solid #e4c48f;
+  border-radius:12px;
+  background:linear-gradient(
+    135deg,#fffdf5ed,#fff0f5ed
+  );
+}
+
+.rr-personal strong{
+  font-size:14px;
+}
+
+.rr-list{
+  padding:9px;
+  border-radius:15px;
+}
+
+.rr-list-title{
+  padding-bottom:7px;
+}
+
+.rr-player{
+  padding:9px 3px;
+}
+
+@media(max-width:350px){
+  .rr-header h2{
+    font-size:16px;
+  }
+}

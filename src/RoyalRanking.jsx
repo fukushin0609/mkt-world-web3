@@ -141,7 +141,7 @@ export default function RoyalRanking({session}){
               <small>{score(player,period)}</small>
 
               <div className="rr-podium-base">
-                {player?.rank??'—'}
+                {player?.rank??i+1}
               </div>
             </div>
           );
