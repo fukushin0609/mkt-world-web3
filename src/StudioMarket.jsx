@@ -174,7 +174,15 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
   };
  },[studioSession?.wallet,studioUrl,cacheKey]);
 
- const pool=[...studioShoes,...extra];
+ // MKT_MARKET_FAST_V5
+ const hiddenLegacyIds=new Set([
+  'sakura-breeze',
+  'neo-flash',
+  'cyber-pulse'
+ ]);
+
+ const pool=[...studioShoes,...extra]
+  .filter(s=>!hiddenLegacyIds.has(s.id));
 
  const normal=pool.filter(x=>x.rank!=='LEGENDARY'), rare=pool.filter(x=>x.rank==='LEGENDARY');
  const offset=(hour*10)%Math.max(1,normal.length);
@@ -185,7 +193,12 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
 
  const items=[...visiblePublished,...manual,...display].filter(s=>(rank==='ALL'||rank===s.rank)&&(type==='ALL'||type===s.type));
  const url=s=>s.livePublished?s.image:s.id.startsWith("manual-")?`${import.meta.env.BASE_URL}mkt-manual-shoes/${s.file}`:`${import.meta.env.BASE_URL}mkt-studio-preview/${s.id}.webp`;
- if(!staticReady||readyKey!==cacheKey)
+ if(
+  (!staticReady||readyKey!==cacheKey)
+  && pool.length===0
+  && manual.length===0
+  && visiblePublished.length===0
+ )
   return <section
    className="studio-market"
    aria-busy="true"
@@ -208,7 +221,7 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
  {marketBusy&&!published.length&&<span role="status" style={{position:'absolute',width:1,height:1,overflow:'hidden'}}>公開シューズ取得中</span>}
  {marketError&&<p role="alert">{marketError}</p>}
  <div className="studio-filters"><label>レアリティ<select value={rank} onChange={e=>setRank(e.target.value)}><option value="ALL">すべて</option>{ranks.map(r=><option key={r}>{r}</option>)}</select></label><label>タイプ<select value={type} onChange={e=>setType(e.target.value)}><option value="ALL">すべて</option>{types.map(t=><option key={t}>{t}</option>)}</select></label></div>
- <div className="studio-grid">{items.map(s=><article className={'rarity-card rarity-'+ranks.indexOf(s.rank)} key={s.id}><span className={'studio-rank rank-'+ranks.indexOf(s.rank)}>{s.rank}</span><div className="rarity-art"><img src={s.livePublished?s.image:marketArt(s.id,url(s),import.meta.env.BASE_URL)} alt={s.name} width="980" height="615" loading="lazy"/></div><h3>{s.name}</h3><small>{s.type} · シューズ単体</small><div className="rarity-purchase"><span className="rarity-price"><i aria-hidden="true" className="rarity-sol"/> {marketPriceLabel}</span><button type="button" onClick={()=>setDetail(s)}>購入詳細</button></div></article>)}</div>
+ <div className="studio-grid">{items.map(s=><article className={'rarity-card rarity-'+ranks.indexOf(s.rank)} key={s.id}><span className={'studio-rank rank-'+ranks.indexOf(s.rank)}>{s.rank}</span><div className="rarity-art"><img src={s.livePublished?s.image:marketArt(s.id,url(s),import.meta.env.BASE_URL)} alt={s.name} width="980" height="615" loading="lazy" decoding="async"/></div><h3>{s.name}</h3><small>{s.type} · シューズ単体</small><div className="rarity-purchase"><span className="rarity-price"><i aria-hidden="true" className="rarity-sol"/> {marketPriceLabel}</span><button type="button" onClick={()=>setDetail(s)}>購入詳細</button></div></article>)}</div>
  {!items.length&&<p>この条件の展示素材はまだありません。</p>}
  {detail&&<div className="studio-overlay" onClick={()=>setDetail(null)}><div className={'rarity-card rarity-'+ranks.indexOf(detail.rank)} role="dialog" aria-modal="true" aria-label={detail.name} onClick={e=>e.stopPropagation()}><h3>{detail.name}</h3><div className="rarity-art"><img src={detail.livePublished?detail.image:marketArt(detail.id,url(detail),import.meta.env.BASE_URL)} alt={detail.name}/></div><p className="mkt-detail-meta"><span className="studio-rank">{detail.rank}</span><span>{detail.type}</span></p><p>販売予定価格：{marketPriceLabel}</p><p>展示品・NFT未発行・販売準備中</p><button type="button" disabled className="rarity-disabled">購入する（準備中）</button><button type="button" autoFocus onClick={()=>setDetail(null)}>閉じる</button></div></div>}
  </section>;
