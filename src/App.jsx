@@ -1406,9 +1406,40 @@ export default function App() {
   const [rpcHealth, setRpcHealth] = useState({ status: 'checking', slot: null, latencyMs: null });
 
   // Onboarding & Real Wallet Authentication State (Zero fake initial state)
-  const [accountCreated, setAccountCreated] = useState(false);
-  const [accountNickname, setAccountNickname] = useState('');
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [savedAccount] = useState(()=>{
+    try{
+      const p=JSON.parse(localStorage.getItem(
+        'mkt-local-profile-v1'
+      )||'null');
+      return {
+        nickname:typeof p?.nickname==='string'
+          ?p.nickname.slice(0,40):'',
+        terms:p?.terms===true
+      };
+    }catch{
+      return {nickname:'',terms:false};
+    }
+  });
+  const [accountCreated, setAccountCreated] =
+    useState(!!savedAccount.nickname.trim());
+  const [accountNickname, setAccountNickname] =
+    useState(savedAccount.nickname);
+  const [registeredNickname,setRegisteredNickname] =
+    useState(savedAccount.nickname);
+  const [termsAccepted, setTermsAccepted] =
+    useState(savedAccount.terms);
+
+  useEffect(()=>{
+    try{
+      localStorage.setItem(
+        'mkt-local-profile-v1',
+        JSON.stringify({
+          nickname:registeredNickname,
+          terms:termsAccepted
+        })
+      );
+    }catch{}
+  },[registeredNickname,termsAccepted]);
   const [walletState, setWalletState] = useState({
     connected: false,
     providerName: null,
@@ -3978,6 +4009,7 @@ routePoints={gpsSession.routePoints}
             <RoyalRanking
               key={gameSession?.wallet || 'guest'}
               session={gameSession}
+              getAuth={()=>gameSessionRef.current}
               serverUrl={gameServerUrl}
             />
           )
@@ -4260,6 +4292,7 @@ routePoints={gpsSession.routePoints}
                 <input
                   type="text"
                   value={accountNickname}
+                  maxLength={40}
                   onChange={(e) => setAccountNickname(e.target.value)}
                   placeholder="プレイヤー名を入力 (例: SakuraWalker)"
                   className="flex-1 px-3.5 py-2 rounded-xl bg-white border border-[#F5B8D0] text-xs font-medium"
@@ -4270,6 +4303,12 @@ routePoints={gpsSession.routePoints}
                       showToast('プレイヤー名を入力してください', 'error');
                       return;
                     }
+                    setRegisteredNickname(
+                      accountNickname.trim().slice(0,40)
+                    );
+                    setAccountNickname(
+                      accountNickname.trim().slice(0,40)
+                    );
                     setAccountCreated(true);
                     showToast('アカウントプロファイルを登録しました', 'success');
                   }}
@@ -4338,7 +4377,11 @@ routePoints={gpsSession.routePoints}
 
               {walletState.connected && (
                 <div className="p-3 rounded-xl bg-[#D5F5E3]/70 border border-[#88D8B0] text-xs text-[#23533A] space-y-1">
-                  <p className="font-bold">✓ {walletState.verifiedSignature?'ウォレット署名検証完了':'ゲーム認証済み'} ({walletState.providerName})</p>
+                  <p className="font-bold">✓ {gameSession&&gameConnectionStatus==='connected'
+                    ?'ゲーム認証済み'
+                    :walletState.verifiedSignature
+                      ?'ウォレット署名検証完了'
+                      :'ウォレット接続済み・ゲーム未認証'} ({walletState.providerName})</p>
                   {!walletState.verifiedSignature&&<button type="button" className="rounded-xl border px-3 py-2" onClick={verifyAssetWallet}>資産操作の本人確認</button>}
                   <p className="font-mono text-[11px] break-all">{walletState.publicKey}</p>
                 </div>

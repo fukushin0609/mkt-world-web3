@@ -33,7 +33,7 @@ function Trend({player}){
   }>{labels[player.trend]||'—'}</span>;
 }
 
-export default function RoyalRanking({session,serverUrl}){
+export default function RoyalRanking({session,serverUrl,getAuth}){
   const [period,setPeriod]=useState('weekly');
   const [result,setResult]=useState(null);
   const [league,setLeague]=useState(null);
@@ -46,7 +46,14 @@ export default function RoyalRanking({session,serverUrl}){
     setResult(null);
     setLeague(null);
 
-    if(!session?.token){
+    const auth=getAuth?.();
+
+    if(!session?.wallet||
+       auth?.wallet!==session.wallet||
+       auth?.url!==serverUrl||
+       !auth?.token||
+       !Number.isFinite(auth.expires)||
+       auth.expires<=Date.now()){
       setStatus('guest');
       return;
     }
@@ -57,7 +64,7 @@ export default function RoyalRanking({session,serverUrl}){
       try{
         const data=await gameApi(
           serverUrl,'/game/ranking',
-          {period},session.token
+          {period},auth.token
         );
 
         if(disposed)return;
@@ -78,7 +85,7 @@ export default function RoyalRanking({session,serverUrl}){
       try{
         const data=await gameApi(
           serverUrl,'/game/league',
-          {},session.token
+          {},auth.token
         );
 
         if(!disposed&&typeof data?.league==='string')
