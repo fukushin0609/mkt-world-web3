@@ -175,10 +175,13 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
  },[studioSession?.wallet,studioUrl,cacheKey]);
 
  // MKT_MARKET_FAST_V5
+ // MKT_MARKET_V6
  const hiddenLegacyIds=new Set([
+  'pink-dream',
   'sakura-breeze',
   'neo-flash',
-  'cyber-pulse'
+  'cyber-pulse',
+  'aurora-crown'
  ]);
 
  const pool=[...studioShoes,...extra]
