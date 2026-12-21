@@ -1222,7 +1222,7 @@ function DevnetTransfer({ network, walletSubTab, walletState, connectedProvider,
     } finally {lock.current=false;setBusy(false);setParentBusy(false);}
   };
   return <form onSubmit={send} className="space-y-3">
-    <p className="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl p-3">Devnetテスト送金専用。実資金は禁止。Spendingには専用の入出金画面を使ってください。</p>
+    <p className="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl p-3">Devnetテスト送金専用。実資金は禁止。Spendingの入出金は現在停止しています。</p>
     {!allowed && <p className="text-xs text-rose-700">Solana Devnetに切り替え、ウォレットを接続してVaultから操作してください。</p>}
     <label className="block text-xs font-bold">送金する通貨<select disabled={!allowed||busy||!!result?.signature} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3" value={asset} onChange={e=>setAsset(e.target.value)}><option>SOL</option><option>MKT</option><option>MKW</option></select></label>
     <label className="block text-xs font-bold">送金先の公開ウォレットアドレス<input disabled={!allowed||busy||!!result?.signature} required value={recipient} onChange={e=>setRecipient(e.target.value)} autoCapitalize="none" autoComplete="off" spellCheck={false} className="w-full mt-1 rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] p-3 font-mono" placeholder="Solanaの公開アドレス"/></label>
@@ -1461,12 +1461,8 @@ export default function App() {
   });
 
   // Spending Account State (Starts strictly at 0; persistent via IndexedDB/localStorage backup)
-  const [spendingUrl,setSpendingUrl]=useState(()=>{try{return localStorage.getItem(SPENDING_URL_KEY)||'';}catch{return '';}});
   const [spendingSnapshot,setSpendingSnapshot]=useState(null);
-  const acceptSpendingStatus=useCallback((r,base)=>setSpendingSnapshot({...r,base}),[]);
-  useEffect(()=>{let active=true;setSpendingSnapshot(null);if(network!=='devnet'||!walletState.connected||!walletState.publicKey||!spendingUrl)return;const load=()=>spendingApi(spendingUrl,'/status',walletState.publicKey).then(r=>{if(active&&r.network==='devnet'&&r.owner===walletState.publicKey)acceptSpendingStatus(r,spendingUrl);}).catch(()=>{if(active)setSpendingSnapshot(null);});load();const timer=setInterval(load,20000);return()=>{active=false;clearInterval(timer);};},[network,walletState.connected,walletState.publicKey,spendingUrl,acceptSpendingStatus]);
-  const spendingReady=network==='devnet'&&walletState.connected&&spendingSnapshot?.owner===walletState.publicKey&&spendingSnapshot?.base===spendingUrl;
-  const spendingText=(asset)=>{if(!spendingReady||asset==='USDC')return '—';const raw=spendingSnapshot.balances[asset];const d=asset==='MKW'?6:9;const n=String(raw).padStart(d+1,'0');return n.slice(0,-d)+'.'+n.slice(-d);};
+
 
   // User Inventory State (Starts strictly empty: 0 sneakers, 0 boxes, 0 badges, 0 gems)
   const [ownedSneakers, setOwnedSneakers] = useState([]);
@@ -1608,6 +1604,95 @@ export default function App() {
 
     const [gameConnectionStatus, setGameConnectionStatus] = useState('disconnected');
     const gameSessionRef = useRef(null);
+
+    const spendingReady =
+      network === 'devnet' &&
+      walletState.connected &&
+      gameSession?.wallet === walletState.publicKey &&
+      gameSession?.expires > Date.now() &&
+      spendingSnapshot?.auth === gameSessionRef.current &&
+      spendingSnapshot?.wallet === walletState.publicKey;
+
+    const spendingText = asset => {
+      if (!spendingReady || asset === 'USDC') return '—';
+      const raw = spendingSnapshot?.balances?.[asset];
+      if (typeof raw !== 'string' || !/^\d+$/.test(raw))
+        return '—';
+      const d = asset === 'MKW' ? 6 : 9;
+      const n = raw.padStart(d+1,'0');
+      return n.slice(0,-d)+'.'+n.slice(-d);
+    };
+
+    useEffect(()=>{
+      let active=true;
+      let busy=false;
+      setSpendingSnapshot(null);
+
+      const auth=gameSessionRef.current;
+
+      if(network!=='devnet' ||
+         !walletState.connected ||
+         !auth?.token ||
+         auth.wallet!==walletState.publicKey ||
+         auth.wallet!==gameSession?.wallet ||
+         auth.expires<=Date.now()) return;
+
+      const valid=()=>active &&
+        gameSessionRef.current===auth &&
+        auth.expires>Date.now();
+
+      const load=async()=>{
+        if(!valid()){
+          if(active)setSpendingSnapshot(null);
+          return;
+        }
+        if(busy)return;
+        busy=true;
+
+        try{
+          const r=await gameApi(
+            auth.url,'/spending/status',{},auth.token
+          );
+
+          if(!valid()) return;
+
+          if(r.network!=='devnet' ||
+             r.readOnly!==true ||
+             r.historicalSnapshot!==true ||
+             r.transfersEnabled!==false ||
+             !['SOL','MKT','MKW'].every(asset=>
+               typeof r.balances?.[asset]==='string' &&
+               /^\d+$/.test(r.balances[asset])
+             )){
+            throw Error('Invalid Spending snapshot');
+          }
+
+          setSpendingSnapshot({
+            auth,
+            wallet:auth.wallet,
+            balances:r.balances
+          });
+        }catch{
+          if(active)setSpendingSnapshot(null);
+        }finally{
+          busy=false;
+        }
+      };
+
+      void load();
+      const timer=setInterval(load,20000);
+
+      return ()=>{
+        active=false;
+        clearInterval(timer);
+      };
+    },[
+      gameSession,
+      network,
+      walletState.connected,
+      walletState.publicKey
+    ]);
+
 
     const publishPremiumConnection =
       usePremiumContext(PremiumGachaConnection);
@@ -3016,7 +3101,7 @@ function syncSakuraLabelCanvas(event) {
         }}
       />
 
-      <div className="relative z-10 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center p-2">開発プレビュー・Devnetテスト送金・Swap｜Spending入出金は1人用テストサーバー接続時のみ。NFT売買・報酬配布は未実装。実資金を送らないでください。</div>
+      <div className="relative z-10 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center p-2">開発プレビュー・Devnetテスト送金・Swap｜Spendingは読み取り専用・入出金停止中。NFT売買・報酬配布は未実装。実資金を送らないでください。</div>
       {/* Toast Notification Banner */}
       {toastBanner && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md">
@@ -3090,7 +3175,7 @@ function syncSakuraLabelCanvas(event) {
                 M
               </span>
               <span className="text-xs font-bold text-[#49333F]">
-                {spendingText('MKT')} <span className="text-[#B8860B]">MKT</span>
+                {spendingText('MKT')} <small className="text-[9px]">過去残高</small> <span className="text-[#B8860B]">MKT</span>
               </span>
             </button>
 
@@ -3103,7 +3188,7 @@ function syncSakuraLabelCanvas(event) {
                 W
               </span>
               <span className="text-xs font-bold text-[#49333F]">
-                {spendingText('MKW')} <span className="text-slate-500">MKW</span>
+                {spendingText('MKW')} <small className="text-[9px]">過去残高</small> <span className="text-slate-500">MKW</span>
               </span>
             </button>
           </div>
@@ -3769,7 +3854,7 @@ routePoints={gpsSession.routePoints}
                 <div className="w-full max-w-[112px] text-sm font-bold space-y-2 tabular-nums">
                   <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 text-base [&>span:last-child]:text-right [&>span:last-child]:break-all">
                     <span className="text-[#B8860B]">MKT</span>
-                    <span>{spendingText('MKT')}</span>
+                    <span>{spendingText('MKT')} <small>過去残高</small></span>
                   </div>
                   <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 text-base [&>span:last-child]:text-right [&>span:last-child]:break-all">
                     <span className="text-slate-500">MKW</span>
@@ -4126,7 +4211,7 @@ routePoints={gpsSession.routePoints}
                 )}
               </div>
 
-              {walletSubTab === 'spending' && <p className="text-xs text-[#49333F]/70">{spendingReady?'Devnetサーバーの確定残高（出金予約分を除く）':'サーバー未接続・残高未確認。Deposit / Withdrawから接続してください。'} USDCは未対応です。</p>}
+              {walletSubTab === 'spending' && <p className="text-xs text-[#49333F]/70">{spendingReady?'復元済みの過去残高（読み取り専用・現在残高ではありません）':'残高未確認。ウォレット認証とサーバー接続を確認してください。'} USDCは未対応です。</p>}
               {walletSubTab === 'vault' && vaultBalances.fetchError && <p className="text-xs text-rose-700" role="alert">{vaultBalances.fetchError}</p>}
               <div className="divide-y divide-[#F5B8D0]/40">
                 {/* SOL */}
@@ -4655,7 +4740,11 @@ routePoints={gpsSession.routePoints}
             )}
 
             {walletActionModal === 'transfer' && <DevnetTransfer network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
-            {(walletActionModal === 'deposit' || walletActionModal === 'withdraw') && <DevnetSpending key={walletActionModal+':'+walletState.publicKey} kind={walletActionModal} network={network} walletState={walletState} connectedProvider={connectedProvider} url={spendingUrl} setUrl={setSpendingUrl} onStatus={acceptSpendingStatus} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
+            {(walletActionModal === 'deposit' || walletActionModal === 'withdraw') && (
+              <div className="p-4 rounded-2xl bg-amber-50 text-amber-900 text-sm font-bold">
+                Spendingの入出金は安全確認中のため停止しています。
+              </div>
+            )}
 
             {walletActionModal === 'swap' && <DevnetSwap key={walletState.publicKey||'none'} network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
             {walletActionModal === 'buy' && (

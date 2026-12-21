@@ -137,6 +137,7 @@ export async function gameApi(url, path, body = {}, token) {
     return previewGameApi(path, body, token);
   }
   const allowed = [
+    '/spending/status',
     '/game/league',
     '/game/ranking',
     '/gacha/status',
