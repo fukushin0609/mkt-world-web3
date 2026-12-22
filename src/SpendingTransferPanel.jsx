@@ -2,6 +2,20 @@ import React,{useState,useRef} from 'react';
 import {defaultAmount,validateAmount,transferError}
  from './spending-input.mjs';
 
+function traceLabel(stage){
+  const labels={
+    PREPARE_REQUEST:'取引内容を確認中',
+    PREPARE_RESPONSE:'取引準備の応答を受信',
+    PREPARE_REQUEST_ERROR:'取引準備エラー',
+    SUBMIT_REQUEST:'送信処理を開始',
+    SUBMIT_RESPONSE:'送信処理の応答を受信',
+    SUBMIT_REQUEST_ERROR:'送信処理エラー'
+  };
+  return stage
+    ?(labels[stage]||'取引処理記録あり')
+    :'記録なし';
+}
+
 export default function SpendingTransferPanel({
   kind,client,enabled,onRefresh,setParentBusy,balances
 }){
@@ -97,9 +111,9 @@ export default function SpendingTransferPanel({
     </p>
     <p className="text-xs">Solana Devnet専用</p>
     <div className="rounded-xl border p-3 text-xs">
-      <p>前回の取引処理記録</p>
+      <p>前回の通信記録（取引結果とは異なります）</p>
       <p className="font-bold break-all">
-        {client.getTrace?.()?.stage || '記録なし'}
+        {traceLabel(client.getTrace?.()?.stage)}
       </p>
       <p>
         {client.getTrace?.()?.time
