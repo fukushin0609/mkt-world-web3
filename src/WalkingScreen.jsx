@@ -78,12 +78,12 @@ function useHappyReward(sessionId, earnedMkw, soundEnabled, paused, distanceRef,
   const [shown,setShown]=useState(value);
   const current=useRef(value), latest=useRef(value), enabled=useRef(soundEnabled), active=useRef(false), batchSoundPlayed=useRef(false), anim=useRef(null), stepRef=useRef(4);
   latest.current=value;enabled.current=soundEnabled;
-  const base={COMMON:4,UNCOMMON:6,RARE:8,SUPERRARE:12,LEGENDARY:16}[String(shoe?.rarity||'COMMON').replace(/[^a-z]/gi,'').toUpperCase()]||4;
-  stepRef.current=Math.max(1,Math.min(100,Math.round(base*Math.sqrt(Math.max(1,shoe?.stats?.efficiency||5.5)/5.5))));
+  const base={COMMON:2,UNCOMMON:3,RARE:4,SUPERRARE:6,LEGENDARY:8}[String(shoe?.rarity||'COMMON').replace(/[^a-z]/gi,'').toUpperCase()]||4;
+  stepRef.current=base;
   useEffect(()=>{current.current=latest.current;setShown(current.current);batchSoundPlayed.current=false;},[sessionId]);
   useEffect(()=>{
     active.current=!paused;
-    if(paused){current.current=latest.current;setShown(current.current);batchSoundPlayed.current=false;return;}
+    if(paused){batchSoundPlayed.current=false;return;}
     const timer=setInterval(()=>{
       if (document.hidden) {
         anim.current?.cancel();
@@ -92,7 +92,7 @@ function useHappyReward(sessionId, earnedMkw, soundEnabled, paused, distanceRef,
       const available=latest.current-current.current;
       if(available<=0){if(available<0){current.current=latest.current;setShown(current.current);}batchSoundPlayed.current=false;return;}
       current.current+=Math.min(available,stepRef.current);setShown(current.current);
-      if(!batchSoundPlayed.current){batchSoundPlayed.current=true;if(enabled.current)void playRewardSound(soundContext,()=>active.current&&enabled.current);}
+      // MKT_NO124: Coin reward sound disabled.
       if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){anim.current?.cancel();anim.current=distanceRef.current?.animate?.([{transform:'translateY(0) scale(1)',offset:0},{transform:'translateY(-4px) scale(1.09)',offset:.35},{transform:'translateY(1px) scale(.98)',offset:.75},{transform:'translateY(0) scale(1)',offset:1}],{duration:240,easing:'ease-out'});}
     },500);
     return ()=>{active.current=false;clearInterval(timer);anim.current?.cancel();};
