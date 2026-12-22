@@ -1,8 +1,11 @@
 export function validateSpendingStatus(r){
   if(!r ||
      r.network!=='devnet' ||
-     r.readOnly!==true ||
-     r.transfersEnabled!==false)
+     typeof r.readOnly!=='boolean' ||
+     typeof r.transfersEnabled!=='boolean' ||
+     r.readOnly===r.transfersEnabled ||
+     (r.transfersEnabled &&
+       r.historicalSnapshot!==false))
     throw Error('INVALID_SPENDING_STATUS');
 
   if(r.historicalSnapshot!==true &&
@@ -42,7 +45,7 @@ export function validateSpendingStatus(r){
     balances,
     historicalSnapshot:r.historicalSnapshot,
     pending,
-    transfersEnabled:false
+    transfersEnabled:r.transfersEnabled
   };
 }
 
@@ -55,6 +58,9 @@ export function spendingStatusLabel(status){
 
   if(status.pending)
     return '未確定の取引があります。再送せず確定をお待ちください。';
+
+  if(status.transfersEnabled)
+    return 'Spending台帳残高（Devnet・入出金API接続済み）';
 
   return 'Spending台帳残高（読み取り専用・入出金停止中）';
 }
