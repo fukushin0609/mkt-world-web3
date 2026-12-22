@@ -49,7 +49,7 @@ export default function MktShoeStudio({
 
   if(
    serverUrl!==
-   'https://mkt-world-fever-test.onrender.com'
+   'https://mkt-world-spending-server.onrender.com'
    ||auth?.url!==serverUrl
    ||!auth?.token
    ||auth.wallet!==wallet
@@ -395,7 +395,7 @@ function LegacyManager({request}){
   setBusy(true);
   try{
    const r=await fetch(
-    'https://mkt-world-fever-test.onrender.com/market/legacy/status',
+    'https://mkt-world-spending-server.onrender.com/market/legacy/status',
     {cache:'no-store',
      signal:AbortSignal.timeout(15000)}
    );

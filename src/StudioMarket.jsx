@@ -186,7 +186,7 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
    const current=++sequence;
 
    if(studioUrl!==
-    'https://mkt-world-fever-test.onrender.com')
+    'https://mkt-world-spending-server.onrender.com')
     return;
 
    try{

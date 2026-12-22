@@ -1630,7 +1630,7 @@ export default function App() {
     const gameLoginAttempt = useRef(0);
     const walletConnectingRef = useRef(false);
     const autoRestoreAttempt = useRef(false);
-    const gameServerUrl = 'https://mkt-world-fever-test.onrender.com';
+    const gameServerUrl = 'https://mkt-world-spending-server.onrender.com';
 
     // MKT_MARKET_WARMUP_V1731
     useMktMarketEffect(()=>{

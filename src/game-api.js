@@ -118,7 +118,7 @@ function gameServerUrl(value) {
 
   if (
     url.protocol !== 'https:' ||
-    url.hostname !== 'mkt-world-fever-test.onrender.com' ||
+    url.hostname !== 'mkt-world-spending-server.onrender.com' ||
     url.username ||
     url.password ||
     url.port ||
