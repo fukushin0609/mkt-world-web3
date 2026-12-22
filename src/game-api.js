@@ -138,6 +138,10 @@ export async function gameApi(url, path, body = {}, token) {
   }
   const allowed = [
     '/spending/status',
+    '/spending/prepare',
+    '/spending/submit',
+    '/spending/reconcile',
+    '/spending/operation',
     '/game/league',
     '/game/ranking',
     '/gacha/status',

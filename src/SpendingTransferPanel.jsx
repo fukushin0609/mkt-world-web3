@@ -34,9 +34,31 @@ export default function SpendingTransferPanel({
 
       await onRefresh();
 
-    }catch{
+    }catch(error){
+      const known=[
+        'AUTH_REQUIRED',
+        'SESSION_CHANGED',
+        'DEVNET_SIGN_UNAVAILABLE',
+        'INVALID_DEVNET_BLOCKHASH',
+        'WALLET_CHANGED',
+        'INVALID_PREPARE',
+        'INVALID_TRANSACTION',
+        'INVALID_SIGNATURE',
+        'TRANSACTION_PENDING',
+        'TRANSFERS_DISABLED',
+        'AMOUNT_MISMATCH'
+      ];
+
+      const code=known.includes(error?.message)
+        ?error.message
+        :Number.isInteger(error?.status)
+        ?'HTTP_'+error.status
+        :error?.message==='Invalid API endpoint'
+        ?'API_ENDPOINT'
+        :'TRANSFER_ERROR';
+
       setMessage(
-        '処理を完了できませんでした。再送せず状態を確認してください。'
+        '処理を完了できませんでした。再送せず状態を確認してください。 ['+code+']'
       );
     }finally{
       lock.current=false;

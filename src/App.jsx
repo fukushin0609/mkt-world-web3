@@ -1662,7 +1662,7 @@ export default function App() {
 
       const owner=walletState.publicKey;
       const custody='EfutNWecaM7Fn94zJnDhiFGpZwuj6AuEZUuFiZsntwZE';
-      const auth=gameSession;
+      const auth=gameSessionRef.current;
 
       try{
         return createSpendingClient({
