@@ -1461,12 +1461,8 @@ export default function App() {
   });
 
   // Spending Account State (Starts strictly at 0; persistent via IndexedDB/localStorage backup)
-  const [spendingUrl,setSpendingUrl]=useState(()=>{try{return localStorage.getItem(SPENDING_URL_KEY)||'';}catch{return '';}});
   const [spendingSnapshot,setSpendingSnapshot]=useState(null);
-  const acceptSpendingStatus=useCallback((r,base)=>setSpendingSnapshot({...r,base}),[]);
-  useEffect(()=>{let active=true;setSpendingSnapshot(null);if(network!=='devnet'||!walletState.connected||!walletState.publicKey||!spendingUrl)return;const load=()=>spendingApi(spendingUrl,'/status',walletState.publicKey).then(r=>{if(active&&r.network==='devnet'&&r.owner===walletState.publicKey)acceptSpendingStatus(r,spendingUrl);}).catch(()=>{if(active)setSpendingSnapshot(null);});load();const timer=setInterval(load,20000);return()=>{active=false;clearInterval(timer);};},[network,walletState.connected,walletState.publicKey,spendingUrl,acceptSpendingStatus]);
-  const spendingReady=network==='devnet'&&walletState.connected&&spendingSnapshot?.owner===walletState.publicKey&&spendingSnapshot?.base===spendingUrl;
-  const spendingText=(asset)=>{if(!spendingReady||asset==='USDC')return '—';const raw=spendingSnapshot.balances[asset];const d=asset==='MKW'?6:9;const n=String(raw).padStart(d+1,'0');return n.slice(0,-d)+'.'+n.slice(-d);};
+
 
   // User Inventory State (Starts strictly empty: 0 sneakers, 0 boxes, 0 badges, 0 gems)
   const [ownedSneakers, setOwnedSneakers] = useState([]);
@@ -1631,6 +1627,87 @@ export default function App() {
     const walletConnectingRef = useRef(false);
     const autoRestoreAttempt = useRef(false);
     const gameServerUrl = 'https://mkt-world-spending-server.onrender.com';
+
+    // MKT_SPENDING_READONLY_V1
+    const spendingReady =
+      network === 'devnet' &&
+      walletState.connected &&
+      gameSession?.wallet === walletState.publicKey &&
+      gameSession?.expires > Date.now() &&
+      spendingSnapshot?.auth === gameSessionRef.current &&
+      spendingSnapshot?.wallet === walletState.publicKey;
+
+    const spendingText = asset => {
+      if (!spendingReady || asset === 'USDC') return '—';
+      const raw = spendingSnapshot?.balances?.[asset];
+      if (typeof raw !== 'string' || !/^\\d+$/.test(raw)) return '—';
+      const d = asset === 'MKW' ? 6 : 9;
+      const n = raw.padStart(d+1,'0');
+      return n.slice(0,-d)+'.'+n.slice(-d);
+    };
+
+    useEffect(()=>{
+      let active=true;
+      let busy=false;
+      setSpendingSnapshot(null);
+
+      const auth=gameSessionRef.current;
+      const wallet=walletState.publicKey;
+
+      if(network!=='devnet' ||
+         !walletState.connected ||
+         !wallet ||
+         gameSession?.wallet!==wallet ||
+         auth?.wallet!==wallet ||
+         !auth?.token ||
+         auth.expires<=Date.now()) return;
+
+      const valid=()=>active &&
+        gameSessionRef.current===auth &&
+        auth.expires>Date.now();
+
+      const load=async()=>{
+        if(!valid()){
+          if(active)setSpendingSnapshot(null);
+          return;
+        }
+        if(busy)return;
+        busy=true;
+        try{
+          const r=await gameApi(
+            gameServerUrl,
+            '/spending/status',
+            {},
+            auth.token
+          );
+          if(!valid())return;
+          if(r.network!=='devnet' ||
+             r.readOnly!==true ||
+             r.historicalSnapshot!==true ||
+             r.transfersEnabled!==false ||
+             !['SOL','MKT','MKW'].every(
+               a=>typeof r.balances?.[a]==='string' &&
+               /^\\d+$/.test(r.balances[a])
+             ))throw Error('Invalid snapshot');
+
+          setSpendingSnapshot({
+            auth,wallet,balances:r.balances
+          });
+        }catch{
+          if(active)setSpendingSnapshot(null);
+        }finally{
+          busy=false;
+        }
+      };
+
+      load();
+      const timer=setInterval(load,20000);
+      return ()=>{
+        active=false;
+        clearInterval(timer);
+      };
+    },[network,walletState.connected,
+       walletState.publicKey,gameSession,gameServerUrl]);
 
     // MKT_MARKET_WARMUP_V1731
     useMktMarketEffect(()=>{
@@ -4126,7 +4203,7 @@ routePoints={gpsSession.routePoints}
                 )}
               </div>
 
-              {walletSubTab === 'spending' && <p className="text-xs text-[#49333F]/70">{spendingReady?'Devnetサーバーの確定残高（出金予約分を除く）':'サーバー未接続・残高未確認。Deposit / Withdrawから接続してください。'} USDCは未対応です。</p>}
+              {walletSubTab === 'spending' && <p className="text-xs text-[#49333F]/70">{spendingReady?'復元済みの過去の残高（読み取り専用・入出金停止中）':'Spending残高未確認。ウォレット認証とサーバー接続を確認してください。'} USDCは未対応です。</p>}
               {walletSubTab === 'vault' && vaultBalances.fetchError && <p className="text-xs text-rose-700" role="alert">{vaultBalances.fetchError}</p>}
               <div className="divide-y divide-[#F5B8D0]/40">
                 {/* SOL */}
@@ -4655,7 +4732,7 @@ routePoints={gpsSession.routePoints}
             )}
 
             {walletActionModal === 'transfer' && <DevnetTransfer network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
-            {(walletActionModal === 'deposit' || walletActionModal === 'withdraw') && <DevnetSpending key={walletActionModal+':'+walletState.publicKey} kind={walletActionModal} network={network} walletState={walletState} connectedProvider={connectedProvider} url={spendingUrl} setUrl={setSpendingUrl} onStatus={acceptSpendingStatus} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
+            {(walletActionModal === 'deposit' || walletActionModal === 'withdraw') && <p className="p-4 rounded-2xl bg-[#FFF5F8] text-sm">安全確認のためSpendingの入出金は停止中です。</p>}
 
             {walletActionModal === 'swap' && <DevnetSwap key={walletState.publicKey||'none'} network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
             {walletActionModal === 'buy' && (
