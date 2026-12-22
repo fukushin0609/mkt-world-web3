@@ -4,5 +4,6 @@ import { createRoot } from 'react-dom/client';
 import App from './PremiumGachaEntry.jsx';
 import './style.css';
 import { registerSW } from 'virtual:pwa-register';
-registerSW({immediate:true});
+// MKT_NO114: defer PWA updates without forced reload.
+registerSW({immediate:false});
 createRoot(document.getElementById('root')).render(<App />);
