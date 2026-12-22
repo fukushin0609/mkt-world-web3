@@ -83,6 +83,18 @@ export default function SpendingTransferPanel({
         :'Spending → Vault'}
     </p>
     <p className="text-xs">Solana Devnet専用</p>
+    <div className="rounded-xl border p-3 text-xs">
+      <p>前回の取引処理記録</p>
+      <p className="font-bold break-all">
+        {client.getTrace?.()?.stage || '記録なし'}
+      </p>
+      <p>
+        {client.getTrace?.()?.time
+          ?new Date(client.getTrace().time).toLocaleString()
+          :''}
+      </p>
+    </div>
+
 
     <select
       className="w-full rounded-xl border p-3"

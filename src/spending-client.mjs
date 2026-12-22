@@ -33,6 +33,25 @@ export function createSpendingClient({
     return auth.token;
   }
 
+  // MKT_NO057_PERSISTENT_TRACE
+  const traceKey='mkt-spending-trace-v1:'+owner+':'+custody;
+
+  function trace(stage){
+    try{
+      storage?.setItem(traceKey,JSON.stringify({
+        stage,time:Date.now()
+      }));
+    }catch{}
+  }
+
+  function getTrace(){
+    try{
+      return JSON.parse(storage?.getItem(traceKey)||'null');
+    }catch{
+      return null;
+    }
+  }
+
   async function transfer({kind,asset,amount}){
     if(!enabled)
       throw Error('TRANSFERS_DISABLED');
@@ -45,6 +64,7 @@ export function createSpendingClient({
     try{
       const token=session();
 
+      trace('PREPARE_REQUEST');
       const prepared=await api(
         '/spending/prepare',
         {kind,asset,amount},token
@@ -56,6 +76,7 @@ export function createSpendingClient({
          prepared.asset!==asset)
         throw Error('INVALID_PREPARE');
 
+      trace('PREPARE_RECEIVED');
       const checked=verifySpendingTransaction({
         transaction:prepared.transaction,
         owner,custody,kind,asset,amount
@@ -67,7 +88,9 @@ export function createSpendingClient({
       if(session()!==token)
         throw Error('SESSION_CHANGED');
 
+      trace('PHANTOM_WAITING');
       const signed=await signTransaction(checked.tx);
+      trace('PHANTOM_RETURNED');
 
       const transaction=verifySpendingSignature({
         signed,message:checked.message,owner
@@ -77,14 +100,17 @@ export function createSpendingClient({
         throw Error('SESSION_CHANGED');
 
       // Never automatically resubmit.
+      trace('SIGNATURE_VERIFIED');
       store?.reserve(prepared.id);
       unresolved=prepared.id;
 
+      trace('SUBMIT_REQUEST');
       const result=await api(
         '/spending/submit',
         {id:prepared.id,transaction},token
       );
 
+      trace('SUBMIT_RESPONSE');
       if(result?.id!==prepared.id ||
          result.kind!==kind ||
          result.asset!==asset ||
@@ -101,6 +127,10 @@ export function createSpendingClient({
 
       return result;
 
+    }catch(error){
+      const previous=getTrace()?.stage||'UNKNOWN';
+      trace(previous+'_ERROR');
+      throw error;
     }finally{
       busy=false;
     }
@@ -186,6 +216,7 @@ export function createSpendingClient({
   }
 
   return {
+    getTrace,
     transfer,
     refreshPending,
     reconcilePending,
