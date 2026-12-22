@@ -1,0 +1,103 @@
+import {
+  verifySpendingTransaction,
+  verifySpendingSignature
+} from './spending-verify.mjs';
+
+export function createSpendingClient({
+  api,signTransaction,
+  getSession,owner,custody,
+  enabled=false
+}){
+  let busy=false;
+  let unresolved=null;
+
+  function session(){
+    const auth=getSession();
+
+    if(!auth ||
+       auth.wallet!==owner ||
+       typeof auth.token!=='string' ||
+       !/^[a-f0-9]{64}$/.test(auth.token) ||
+       !Number.isFinite(auth.expires) ||
+       auth.expires<=Date.now())
+      throw Error('AUTH_REQUIRED');
+
+    return auth.token;
+  }
+
+  async function transfer({kind,asset,amount}){
+    if(!enabled)
+      throw Error('TRANSFERS_DISABLED');
+
+    if(busy||unresolved)
+      throw Error('TRANSACTION_PENDING');
+
+    busy=true;
+
+    try{
+      const token=session();
+
+      const prepared=await api(
+        '/spending/prepare',
+        {kind,asset,amount},token
+      );
+
+      if(!prepared ||
+         !/^[0-9a-f-]{36}$/.test(prepared.id) ||
+         prepared.kind!==kind ||
+         prepared.asset!==asset)
+        throw Error('INVALID_PREPARE');
+
+      const checked=verifySpendingTransaction({
+        transaction:prepared.transaction,
+        owner,custody,kind,asset,amount
+      });
+
+      if(prepared.raw!==checked.raw)
+        throw Error('AMOUNT_MISMATCH');
+
+      if(session()!==token)
+        throw Error('SESSION_CHANGED');
+
+      const signed=await signTransaction(checked.tx);
+
+      const transaction=verifySpendingSignature({
+        signed,message:checked.message,owner
+      });
+
+      if(session()!==token)
+        throw Error('SESSION_CHANGED');
+
+      // Never automatically resubmit.
+      unresolved=prepared.id;
+
+      const result=await api(
+        '/spending/submit',
+        {id:prepared.id,transaction},token
+      );
+
+      if(result?.id!==prepared.id ||
+         result.kind!==kind ||
+         result.asset!==asset ||
+         result.raw!==checked.raw ||
+         !['pending','finalized','failed']
+           .includes(result.state))
+        throw Error('UNCONFIRMED_RESULT');
+
+      if(result.state==='finalized' ||
+         result.state==='failed')
+        unresolved=null;
+
+      return result;
+
+    }finally{
+      busy=false;
+    }
+  }
+
+  return {
+    transfer,
+    getPendingId:()=>unresolved,
+    isBusy:()=>busy
+  };
+}
