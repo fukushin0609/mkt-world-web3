@@ -1,3 +1,8 @@
+import {
+  validateSpendingStatus,
+  spendingStatusLabel
+} from './spending-status.mjs';
+
 import RoyalRanking from './RoyalRanking.jsx';
 import jewelNameArt from "./sakura-jewel/name.png";
 import {
@@ -1383,7 +1388,10 @@ function DevnetSwap({network,walletSubTab,walletState,connectedProvider,onRefres
 // Server-backed single-wallet Devnet Spending pilot. No private key in the browser.
 const SPENDING_URL_KEY='mkt_spending_server_devnet_v1';
 function spendingServerUrl(s){const u=new URL(s);if(u.protocol!=='https:'||!u.hostname.endsWith('-8787.app.github.dev')||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash)throw new Error('Codespacesの8787番HTTPS URLを入力してください。');return u.origin;}
-async function spendingApi(url,path,owner,body={}){const response=await fetch(spendingServerUrl(url)+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,owner}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(25000)});const txt=await response.text();let r;try{r=JSON.parse(txt);}catch{throw new Error('HTTP '+response.status+' / '+(response.headers.get('content-type')||'no type')+' / '+txt.length+' bytes');}if(!response.ok)throw new Error(r.error||'サーバー通信エラー');return r;}
+async function spendingApi(){
+  throw Error('旧Spending APIは停止しました。認証付き新サーバーへの移行準備中です。');
+}
+
 function DevnetSpending({kind,network,walletState,connectedProvider,url,setUrl,onStatus,onRefresh,setParentBusy}){
  const [draft,setDraft]=useState(url);const [asset,setAsset]=useState('MKW');const [amount,setAmount]=useState('1');const [status,setStatus]=useState(null);const [busy,setBusy]=useState(false);const [msg,setMsg]=useState('');const lock=useRef(false);const allowed=network==='devnet'&&walletState.connected&&!!walletState.publicKey;const owner=walletState.publicKey;
  const update=async(base=url)=>{const r=await spendingApi(base,'/status',owner);if(r.owner!==owner||r.network!=='devnet')throw Error('サーバーのウォレット・ネットワークが一致しません。');setStatus(r);onStatus(r,base);return r;};
@@ -1681,17 +1689,10 @@ export default function App() {
             auth.token
           );
           if(!valid())return;
-          if(r.network!=='devnet' ||
-             r.readOnly!==true ||
-             r.historicalSnapshot!==true ||
-             r.transfersEnabled!==false ||
-             !['SOL','MKT','MKW'].every(
-               a=>typeof r.balances?.[a]==='string' &&
-               /^\d+$/.test(r.balances[a])
-             ))throw Error('Invalid snapshot');
+          const checked=validateSpendingStatus(r);
 
           setSpendingSnapshot({
-            auth,wallet,balances:r.balances
+            auth,wallet,...checked
           });
         }catch{
           if(active)setSpendingSnapshot(null);
@@ -4203,7 +4204,7 @@ routePoints={gpsSession.routePoints}
                 )}
               </div>
 
-              {walletSubTab === 'spending' && <p className="text-xs text-[#49333F]/70">{spendingReady?'復元済みの過去の残高（読み取り専用・入出金停止中）':'Spending残高未確認。ウォレット認証とサーバー接続を確認してください。'} USDCは未対応です。</p>}
+              {walletSubTab === 'spending' && <p className="text-xs text-[#49333F]/70">{spendingStatusLabel(spendingReady?spendingSnapshot:null)} USDCは未対応です。</p>}
               {walletSubTab === 'vault' && vaultBalances.fetchError && <p className="text-xs text-rose-700" role="alert">{vaultBalances.fetchError}</p>}
               <div className="divide-y divide-[#F5B8D0]/40">
                 {/* SOL */}
