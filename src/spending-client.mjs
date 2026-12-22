@@ -1,4 +1,8 @@
 import {
+  createPendingStore
+} from './spending-pending.mjs';
+
+import {
   verifySpendingTransaction,
   verifySpendingSignature
 } from './spending-verify.mjs';
@@ -6,10 +10,14 @@ import {
 export function createSpendingClient({
   api,signTransaction,
   getSession,owner,custody,
-  enabled=false
+  enabled=false,storage=null
 }){
   let busy=false;
-  let unresolved=null;
+  const store=storage
+    ?createPendingStore({storage,owner,custody})
+    :null;
+
+  let unresolved=store?.get()??null;
 
   function session(){
     const auth=getSession();
@@ -29,7 +37,7 @@ export function createSpendingClient({
     if(!enabled)
       throw Error('TRANSFERS_DISABLED');
 
-    if(busy||unresolved)
+    if(busy||unresolved||store?.get())
       throw Error('TRANSACTION_PENDING');
 
     busy=true;
@@ -69,6 +77,7 @@ export function createSpendingClient({
         throw Error('SESSION_CHANGED');
 
       // Never automatically resubmit.
+      store?.reserve(prepared.id);
       unresolved=prepared.id;
 
       const result=await api(
@@ -85,8 +94,10 @@ export function createSpendingClient({
         throw Error('UNCONFIRMED_RESULT');
 
       if(result.state==='finalized' ||
-         result.state==='failed')
+         result.state==='failed'){
+        store?.settle(prepared.id,result.state);
         unresolved=null;
+      }
 
       return result;
 
@@ -97,7 +108,7 @@ export function createSpendingClient({
 
   return {
     transfer,
-    getPendingId:()=>unresolved,
+    getPendingId:()=>store?.get()??unresolved,
     isBusy:()=>busy
   };
 }
