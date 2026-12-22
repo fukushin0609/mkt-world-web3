@@ -1,4 +1,20 @@
 import resultArtV19 from './sakura-v3/result-v19.webp';
+// MKT NO127: preload result artwork before finishing.
+let resultPreload;
+export function preloadWalkResult(){
+ if(typeof Image==='undefined')return Promise.resolve();
+ if(!resultPreload){
+   const image=new Image();
+   resultPreload=new Promise(resolve=>{
+     image.onload=()=>resolve();
+     image.onerror=()=>{resultPreload=null;resolve();};
+     image.src=resultArtV19;
+   });
+ }
+ return resultPreload;
+}
+if(typeof Image!=='undefined')void preloadWalkResult();
+
 import walkingBackground from './sakura-v3/walking-v17-background.jpg';
 import walkingCoin from './sakura-v3/walking-v17-coin.svg';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
@@ -468,7 +484,7 @@ const image=ownedDisplayArt(shoe, import.meta.env.BASE_URL) || shoe?.imageUrl;
     <strong className="mw-serif">{number(distanceKm,3)}</strong>
     <small>km</small>
   </div>
-  <div className="mw-shoe">
+  <div className="mw-shoe" data-rarity={String(shoe?.rarity||'COMMON').toUpperCase().replace(/[^A-Z]/g,'')}>
     <div className="mw-shoe-caption"><span>{shoe?.rarity??'—'}</span><span>Lv.{shoe?.level??'—'}</span></div>
     <div className="mw-shoe-image"
       ref={shoeRef}>
@@ -1109,6 +1125,56 @@ export function WalkResult({result,onClose,fever}){
 }
 
 const WALK_V17_CSS = `
+/* MKT NO127 rarity card */
+.mw-walking .mw-shoe{
+ --shoe-edge:#bfc3cc;
+ --shoe-fill:#edf0f3;
+ --shoe-ink:#555963;
+ min-width:0;
+ padding:3px;
+ border:1.5px solid var(--shoe-edge);
+ border-radius:12px;
+ background:#fff9;
+}
+.mw-walking .mw-shoe[data-rarity="UNCOMMON"]{
+ --shoe-edge:#68b98c;--shoe-fill:#e1f5e8;--shoe-ink:#28794d;
+}
+.mw-walking .mw-shoe[data-rarity="RARE"]{
+ --shoe-edge:#659be5;--shoe-fill:#e4eeff;--shoe-ink:#3265ae;
+}
+.mw-walking .mw-shoe[data-rarity="SUPERRARE"]{
+ --shoe-edge:#b68be2;--shoe-fill:#f1e3ff;--shoe-ink:#8143b7;
+}
+.mw-walking .mw-shoe[data-rarity="LEGENDARY"]{
+ --shoe-edge:#d9b455;--shoe-fill:#fff0bd;--shoe-ink:#8b681a;
+ box-shadow:0 0 5px #e8c96888;
+}
+.mw-walking .mw-shoe .mw-shoe-image{
+ border-color:var(--shoe-edge)!important;
+ width:100%!important;
+}
+.mw-walking .mw-shoe .mw-shoe-caption{
+ display:flex!important;
+ flex-wrap:wrap!important;
+ white-space:normal!important;
+ overflow:visible!important;
+ gap:2px!important;
+}
+.mw-walking .mw-shoe .mw-shoe-caption span{
+ background:var(--shoe-fill)!important;
+ color:var(--shoe-ink)!important;
+ overflow:visible!important;
+ white-space:normal!important;
+ font-size:clamp(8px,2.2vw,11px)!important;
+}
+.mw-walking .mw-shoe .mw-shoe-name,
+.mw-walking .mw-shoe .mw-shoe-id{
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ overflow:visible!important;
+ text-overflow:clip!important;
+}
+
 .mw-walking[data-walk-theme="pink"]{background:#f9e5e9 url("${walkingBackground}") center center / cover no-repeat;color:#69263e}
 .mw-walking .mw-serif{font-family:system-ui,-apple-system,sans-serif;font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 .mw-walking .mw-shell{gap:clamp(7px,1.3cqh,12px);padding:8px 12px max(12px,env(safe-area-inset-bottom))}

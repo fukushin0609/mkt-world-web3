@@ -3517,7 +3517,7 @@ onClick={() => {
 
             {/* REAL GPS LIVE TELEMETRY PANEL (When GPS Walk is Active) */}
 
-{walkResult && !gpsSession.active && createWalkPortal(
+{walkResult && createWalkPortal(
   <WalkResult result={walkResult} fever={playerStats.fever} onClose={()=>setWalkResult(null)}/>,document.body
 )}
 <NetworkNotice
@@ -3530,7 +3530,7 @@ onClick={() => {
   }
 />
 
-{gpsSession.active && createWalkPortal(
+{gpsSession.active && !walkResult && createWalkPortal(
   <WalkingScreen
 routePoints={gpsSession.routePoints}
     sessionId={walkUiStartRef.current?.sessionId}
