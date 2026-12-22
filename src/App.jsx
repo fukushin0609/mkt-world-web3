@@ -1640,7 +1640,7 @@ export default function App() {
     const spendingText = asset => {
       if (!spendingReady || asset === 'USDC') return '—';
       const raw = spendingSnapshot?.balances?.[asset];
-      if (typeof raw !== 'string' || !/^\\d+$/.test(raw)) return '—';
+      if (typeof raw !== 'string' || !/^\d+$/.test(raw)) return '—';
       const d = asset === 'MKW' ? 6 : 9;
       const n = raw.padStart(d+1,'0');
       return n.slice(0,-d)+'.'+n.slice(-d);
@@ -1687,7 +1687,7 @@ export default function App() {
              r.transfersEnabled!==false ||
              !['SOL','MKT','MKW'].every(
                a=>typeof r.balances?.[a]==='string' &&
-               /^\\d+$/.test(r.balances[a])
+               /^\d+$/.test(r.balances[a])
              ))throw Error('Invalid snapshot');
 
           setSpendingSnapshot({
