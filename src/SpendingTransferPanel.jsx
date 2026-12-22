@@ -17,7 +17,7 @@ export default function SpendingTransferPanel({
 
     try{
       const r=refresh
-        ?await client.refreshPending()
+        ?await client.reconcilePending()
         :await client.transfer({kind,asset,amount});
 
       setMessage(
@@ -25,6 +25,8 @@ export default function SpendingTransferPanel({
           ?'取引が確定しました。'
           :r?.state==='failed'
           ?'取引失敗が確定しました。'
+          :r?.state==='checked'
+          ?'サーバーの確定状況を確認しました。残高表示をご確認ください。'
           :r
           ?'未確定です。再送せず状態を確認してください。'
           :'未確定の取引はありません。'

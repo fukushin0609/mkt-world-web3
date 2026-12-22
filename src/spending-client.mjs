@@ -154,9 +154,41 @@ export function createSpendingClient({
     }
   }
 
+  async function reconcilePending(){
+    if(!enabled)
+      throw Error('TRANSFERS_DISABLED');
+
+    if(busy)
+      throw Error('TRANSACTION_BUSY');
+
+    const id=store?.get()??unresolved;
+
+    busy=true;
+
+    try{
+      const token=session();
+
+      await api(
+        '/spending/reconcile',{},token
+      );
+
+      if(session()!==token)
+        throw Error('SESSION_CHANGED');
+
+    }finally{
+      busy=false;
+    }
+
+    if(!id)
+      return {state:'checked'};
+
+    return refreshPending();
+  }
+
   return {
     transfer,
     refreshPending,
+    reconcilePending,
     getPendingId:()=>store?.get()??unresolved,
     isBusy:()=>busy
   };
