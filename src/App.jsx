@@ -1,4 +1,7 @@
 import {
+  createSpendingClient
+} from './spending-client.mjs';
+import {
   validateSpendingStatus,
   spendingStatusLabel
 } from './spending-status.mjs';
@@ -1644,6 +1647,31 @@ export default function App() {
       gameSession?.expires > Date.now() &&
       spendingSnapshot?.auth === gameSessionRef.current &&
       spendingSnapshot?.wallet === walletState.publicKey;
+
+    // MKT_SPENDING_UI_V2
+    const spendingClient = useMemo(()=>{
+      if(network!=='devnet' ||
+         !walletState.connected ||
+         !walletState.publicKey)
+        return null;
+
+      return createSpendingClient({
+        owner:walletState.publicKey,
+        custody:null,
+        enabled:false,
+        getSession:()=>gameSessionRef.current,
+        api:async()=>{
+          throw Error('TRANSFERS_DISABLED');
+        },
+        signTransaction:async()=>{
+          throw Error('TRANSFERS_DISABLED');
+        }
+      });
+    },[
+      network,
+      walletState.connected,
+      walletState.publicKey
+    ]);
 
     const spendingText = asset => {
       if (!spendingReady || asset === 'USDC') return '—';
@@ -4205,6 +4233,14 @@ routePoints={gpsSession.routePoints}
               </div>
 
               {walletSubTab === 'spending' && <p className="text-xs text-[#49333F]/70">{spendingStatusLabel(spendingReady?spendingSnapshot:null)} USDCは未対応です。</p>}
+              {walletSubTab === 'spending' && spendingClient && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] px-3 py-2 text-xs text-[#49333F]/80"
+                >
+                  入出金：安全確認中（停止中）
+                </div>
+              )}
               {walletSubTab === 'vault' && vaultBalances.fetchError && <p className="text-xs text-rose-700" role="alert">{vaultBalances.fetchError}</p>}
               <div className="divide-y divide-[#F5B8D0]/40">
                 {/* SOL */}
