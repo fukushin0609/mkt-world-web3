@@ -106,8 +106,57 @@ export function createSpendingClient({
     }
   }
 
+  async function refreshPending(){
+    if(!enabled)
+      throw Error('TRANSFERS_DISABLED');
+
+    if(busy)
+      throw Error('TRANSACTION_BUSY');
+
+    const id=store?.get()??unresolved;
+
+    if(!id)return null;
+
+    busy=true;
+
+    try{
+      const token=session();
+
+      const result=await api(
+        '/spending/operation',
+        {id},token
+      );
+
+      if(session()!==token)
+        throw Error('SESSION_CHANGED');
+
+      if(!result ||
+         result.id!==id ||
+         !['deposit','withdraw'].includes(result.kind) ||
+         !['SOL','MKT','MKW'].includes(result.asset) ||
+         typeof result.raw!=='string' ||
+         !/^[0-9]{1,40}$/.test(result.raw) ||
+         BigInt(result.raw)<=0n ||
+         !['prepared','pending','finalized','failed']
+           .includes(result.state))
+        throw Error('INVALID_OPERATION_STATUS');
+
+      if(result.state==='finalized' ||
+         result.state==='failed'){
+        store?.settle(id,result.state);
+        unresolved=null;
+      }
+
+      return result;
+
+    }finally{
+      busy=false;
+    }
+  }
+
   return {
     transfer,
+    refreshPending,
     getPendingId:()=>store?.get()??unresolved,
     isBusy:()=>busy
   };
