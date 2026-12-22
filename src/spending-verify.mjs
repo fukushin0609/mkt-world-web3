@@ -2,6 +2,7 @@ import {
   PublicKey,
   Transaction,
   SystemProgram,
+  ComputeBudgetProgram,
   TransactionInstruction
 } from '@solana/web3.js';
 
@@ -140,6 +141,37 @@ export function verifySpendingTransaction({
     }],
     data:Buffer.from(memo.data)
   }));
+
+  // MKT_NO051_COMPUTE_VERIFY
+  const budget=tx.instructions.filter(
+    ix=>ix.programId.equals(ComputeBudgetProgram.programId)
+  );
+
+  if(budget.length!==0){
+    if(budget.length!==2)
+      throw Error('INVALID_COMPUTE_BUDGET');
+
+    const limit=ComputeBudgetProgram.setComputeUnitLimit({
+      units:200000
+    });
+
+    const price=ComputeBudgetProgram.setComputeUnitPrice({
+      microLamports:1000
+    });
+
+    const same=(a,b)=>
+      a.keys.length===0 &&
+      a.programId.equals(b.programId) &&
+      Buffer.from(a.data).equals(Buffer.from(b.data));
+
+    if(same(budget[0],limit)&&same(budget[1],price)){
+      expected.instructions.unshift(limit,price);
+    }else if(same(budget[0],price)&&same(budget[1],limit)){
+      expected.instructions.unshift(price,limit);
+    }else{
+      throw Error('INVALID_COMPUTE_BUDGET');
+    }
+  }
 
   const message=expected.serializeMessage();
 
