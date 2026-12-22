@@ -1,3 +1,4 @@
+import SpendingTransferPanel from './SpendingTransferPanel.jsx';
 import {
   createSpendingClient
 } from './spending-client.mjs';
@@ -1648,29 +1649,108 @@ export default function App() {
       spendingSnapshot?.auth === gameSessionRef.current &&
       spendingSnapshot?.wallet === walletState.publicKey;
 
-    // MKT_SPENDING_UI_V2
-    const spendingClient = useMemo(()=>{
-      if(network!=='devnet' ||
-         !walletState.connected ||
-         !walletState.publicKey)
-        return null;
+    // MKT_SPENDING_UI_V3
+    const spendingEnabled=Boolean(
+      spendingReady &&
+      spendingSnapshot?.transfersEnabled===true &&
+      network==='devnet'
+    );
 
-      return createSpendingClient({
-        owner:walletState.publicKey,
-        custody:null,
-        enabled:false,
-        getSession:()=>gameSessionRef.current,
-        api:async()=>{
-          throw Error('TRANSFERS_DISABLED');
-        },
-        signTransaction:async()=>{
-          throw Error('TRANSFERS_DISABLED');
-        }
-      });
+    const spendingClient=useMemo(()=>{
+      if(!spendingEnabled ||
+         !walletState.publicKey)return null;
+
+      const owner=walletState.publicKey;
+      const custody='EfutNWecaM7Fn94zJnDhiFGpZwuj6AuEZUuFiZsntwZE';
+      const auth=gameSession;
+
+      try{
+        return createSpendingClient({
+          owner,custody,
+          enabled:true,
+          storage:window.localStorage,
+          getSession:()=>gameSessionRef.current,
+
+          api:async(path,body,token)=>{
+            if(gameSessionRef.current!==auth ||
+               auth?.token!==token)
+              throw Error('SESSION_CHANGED');
+
+            return gameApi(
+              gameServerUrl,path,body,token
+            );
+          },
+
+          signTransaction:async(tx)=>{
+            const target=connectedProvider.current;
+
+            if(!target ||
+               gameSessionRef.current!==auth)
+              throw Error('SESSION_CHANGED');
+
+            const rpc=new Connection(
+              'https://api.devnet.solana.com',
+              'confirmed'
+            );
+
+            if(!(await rpc.isBlockhashValid(
+              tx.recentBlockhash,'confirmed'
+            )).value)
+              throw Error('INVALID_DEVNET_BLOCKHASH');
+
+            if(connectedProvider.current!==target ||
+               gameSessionRef.current!==auth)
+              throw Error('SESSION_CHANGED');
+
+            let signed;
+
+            if(target.standard){
+              const feature=target.provider.features[
+                'solana:signTransaction'
+              ];
+
+              const account=target.provider.accounts.find(
+                a=>a.address===owner &&
+                a.chains.includes('solana:devnet')
+              );
+
+              if(!feature||!account||
+                 !feature.supportedTransactionVersions.includes('legacy'))
+                throw Error('DEVNET_SIGN_UNAVAILABLE');
+
+              const [out]=await feature.signTransaction({
+                account,
+                chain:'solana:devnet',
+                transaction:new Uint8Array(tx.serialize({
+                  requireAllSignatures:false,
+                  verifySignatures:false
+                }))
+              });
+
+              signed=Transaction.from(out.signedTransaction);
+            }else{
+              if(target.provider.publicKey?.toString()!==owner ||
+                 typeof target.provider.signTransaction!=='function')
+                throw Error('WALLET_CHANGED');
+
+              signed=await target.provider.signTransaction(tx);
+            }
+
+            if(connectedProvider.current!==target ||
+               gameSessionRef.current!==auth)
+              throw Error('SESSION_CHANGED');
+
+            return signed;
+          }
+        });
+      }catch{
+        return null;
+      }
     },[
-      network,
-      walletState.connected,
-      walletState.publicKey
+      spendingEnabled,
+      walletState.publicKey,
+      gameSession,
+      gameServerUrl
     ]);
 
     const spendingText = asset => {
@@ -4238,7 +4318,7 @@ routePoints={gpsSession.routePoints}
                   role="status"
                   className="rounded-xl border border-[#F5B8D0] bg-[#FFF5F8] px-3 py-2 text-xs text-[#49333F]/80"
                 >
-                  入出金：安全確認中（停止中）
+                  {spendingEnabled?'Devnet入出金API接続済み':'入出金：安全確認中（停止中）'}
                 </div>
               )}
               {walletSubTab === 'vault' && vaultBalances.fetchError && <p className="text-xs text-rose-700" role="alert">{vaultBalances.fetchError}</p>}
@@ -4769,7 +4849,18 @@ routePoints={gpsSession.routePoints}
             )}
 
             {walletActionModal === 'transfer' && <DevnetTransfer network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
-            {(walletActionModal === 'deposit' || walletActionModal === 'withdraw') && <p className="p-4 rounded-2xl bg-[#FFF5F8] text-sm">安全確認のためSpendingの入出金は停止中です。</p>}
+            {(walletActionModal === 'deposit' || walletActionModal === 'withdraw') &&
+              <SpendingTransferPanel
+                key={walletActionModal}
+                kind={walletActionModal}
+                client={spendingClient}
+                enabled={spendingEnabled}
+                setParentBusy={setTransferBusy}
+                onRefresh={async()=>{
+                  await fetchOnChainBalances(walletState.publicKey);
+                }}
+              />
+            }
 
             {walletActionModal === 'swap' && <DevnetSwap key={walletState.publicKey||'none'} network={network} walletSubTab={walletSubTab} walletState={walletState} connectedProvider={connectedProvider} onRefresh={fetchOnChainBalances} setParentBusy={setTransferBusy}/>}
             {walletActionModal === 'buy' && (
