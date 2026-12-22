@@ -152,11 +152,11 @@ export function verifySpendingTransaction({
       throw Error('INVALID_COMPUTE_BUDGET');
 
     const limit=ComputeBudgetProgram.setComputeUnitLimit({
-      units:200000
+      units:400000
     });
 
     const price=ComputeBudgetProgram.setComputeUnitPrice({
-      microLamports:1000
+      microLamports:0
     });
 
     const same=(a,b)=>
