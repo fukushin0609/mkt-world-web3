@@ -4854,6 +4854,24 @@ routePoints={gpsSession.routePoints}
                 key={walletActionModal}
                 kind={walletActionModal}
                 client={spendingClient}
+                balances={
+                  walletActionModal==='withdraw'
+                    ?(spendingReady?spendingSnapshot?.balances:null)
+                    :(!vaultBalances.lastFetched||vaultBalances.fetchError
+                      ?null
+                      :Object.fromEntries(
+                        ['SOL','MKT','MKW'].map(asset=>{
+                          const value=vaultBalances[asset.toLowerCase()];
+                          const decimals=asset==='MKW'?6:9;
+                          if(value==null)return [asset,null];
+                          const n=Number(value);
+                          const raw=Math.floor(n*10**decimals);
+                          return [asset,
+                            Number.isSafeInteger(raw)&&raw>=0
+                              ?String(raw):null];
+                        })
+                      ))
+                }
                 enabled={spendingEnabled}
                 setParentBusy={setTransferBusy}
                 onRefresh={async()=>{

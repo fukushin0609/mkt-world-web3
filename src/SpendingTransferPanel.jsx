@@ -1,19 +1,32 @@
 import React,{useState,useRef} from 'react';
+import {defaultAmount,validateAmount,transferError}
+ from './spending-input.mjs';
 
 export default function SpendingTransferPanel({
-  kind,client,enabled,onRefresh,setParentBusy
+  kind,client,enabled,onRefresh,setParentBusy,balances
 }){
   const [asset,setAsset]=useState('SOL');
-  const [amount,setAmount]=useState('');
+  const [amount,setAmount]=useState(defaultAmount('SOL'));
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const lock=useRef(false);
+  const inputError=validateAmount(
+    asset,amount,balances?.[asset]
+  );
 
   async function run(refresh=false){
     if(!enabled||!client||lock.current)return;
+    if(!refresh){
+      if(inputError)return;
+      try{if(client.getPendingId())return;}
+      catch{return;}
+    }
     lock.current=true;
     setBusy(true);
     setParentBusy(true);
+    setMessage(refresh
+      ?'取引の確定状況を確認しています…'
+      :'ウォレット承認・取引処理中です…');
 
     try{
       const r=refresh
@@ -58,7 +71,7 @@ export default function SpendingTransferPanel({
         :'TRANSFER_ERROR';
 
       setMessage(
-        '処理を完了できませんでした。再送せず状態を確認してください。 ['+code+']'
+        transferError(code)+' 再送せず状態を確認してください。'
       );
     }finally{
       lock.current=false;
@@ -100,7 +113,11 @@ export default function SpendingTransferPanel({
       className="w-full rounded-xl border p-3"
       value={asset}
       disabled={busy||pending}
-      onChange={e=>setAsset(e.target.value)}
+      onChange={e=>{
+        setAsset(e.target.value);
+        setAmount(defaultAmount(e.target.value));
+        setMessage('');
+      }}
     >
       {['SOL','MKT','MKW'].map(a=>
         <option key={a}>{a}</option>
@@ -113,13 +130,27 @@ export default function SpendingTransferPanel({
       placeholder="数量"
       value={amount}
       disabled={busy||pending}
-      onChange={e=>setAmount(e.target.value)}
+      onChange={e=>{
+        setAmount(e.target.value);
+        setMessage('');
+      }}
     />
+
+    {inputError&&!busy&&!pending&&
+      <p className="text-xs text-rose-700" role="alert">
+        {inputError}
+      </p>
+    }
+
+    {pending&&
+      <p className="text-xs text-amber-700">
+        未確定の取引があります。再送せず状態を確認してください。
+      </p>
+    }
 
     <button
       className="w-full rounded-xl bg-pink-500 text-white p-3 disabled:opacity-40"
-      disabled={busy||pending||
-        !/^\d{1,4}(\.\d{1,9})?$/.test(amount)}
+      disabled={busy||pending||Boolean(inputError)}
       onClick={()=>run(false)}
     >
       {busy?'処理中':
