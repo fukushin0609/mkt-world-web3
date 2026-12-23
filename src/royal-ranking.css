@@ -102,3 +102,29 @@ main:has(.rr-v5) .rr-page.rr-v5 {
    padding-block:min(1vw,7px)!important; gap:3px;
  }
 }
+
+/* No.177B seamless — preserve original artwork, dimensions and controls */
+main:has(.rr-v5) .rr-page.rr-v5 {
+  background:radial-gradient(ellipse at 50% 28cqw,#fff2ed 0,transparent 45cqw),linear-gradient(180deg,#f5c4dc 0,#f7d4e5 55cqw,#f6cde1 115cqw,#f7d6e6 175cqw,#f7d6e6 100%) !important;
+}
+.rr-v5 .rv-title img {
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 6%,#000 92%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 6%,#000 92%,transparent 100%);
+}
+.rr-v5 .rv-period-background,.rr-v5 .rv-divider {
+  background:none!important; border:0; isolation:isolate; position:relative;
+}
+.rr-v5 .rv-period-background::before,.rr-v5 .rv-divider::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background-position:center; background-size:100% 100%; background-repeat:no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 82%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 82%,transparent 100%);
+}
+.rr-v5 .rv-period-background::before {background-image:url('/mkt-ranking-v5/period-background.png');}
+.rr-v5 .rv-divider::before {background-image:url('/mkt-ranking-v5/divider.png');}
+.rr-v5 .rv-stage img.layer:first-child {
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 5%,#000 94%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 5%,#000 94%,transparent 100%);
+}
+.rr-v5 .rv-stage,.rr-v5 .rv-summary,.rr-v5 .rv-list {background:transparent!important;border:0;}
+body:has(main .rr-v5) header.sticky {border-bottom:0!important;box-shadow:none!important;}
