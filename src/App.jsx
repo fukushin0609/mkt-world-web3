@@ -1514,7 +1514,7 @@ export default function App() {
         const umi = createUmi('https://api.devnet.solana.com').use(mplCore());
 
 
-        const registry = {"GHJ8B4HPV1ngE9RvEVsHcf8Bmq4uJREVvfxd8xMKdugH": {"rarity": "COMMON", "formattedId": "#00001", "image": "https://raw.githubusercontent.com/fukushin0609/mkt-world-nft-assets/main/00001.png"}, "AhfcABLLQhn3R72qkMz5Bm8P6iujMNMu3X4yoHpdfyma": {"rarity": "LEGENDARY", "formattedId": "#00002", "image": "https://mkt-world-studio-test.onrender.com/nft-devnet/royal-sakura/image.webp"}};
+        const registry = {"GHJ8B4HPV1ngE9RvEVsHcf8Bmq4uJREVvfxd8xMKdugH": {"rarity": "COMMON", "formattedId": "#00001", "image": "https://raw.githubusercontent.com/fukushin0609/mkt-world-nft-assets/main/devnet/wide-skate-fc68-00001/image.webp"}, "AhfcABLLQhn3R72qkMz5Bm8P6iujMNMu3X4yoHpdfyma": {"rarity": "LEGENDARY", "formattedId": "#00002", "image": "https://mkt-world-studio-test.onrender.com/nft-devnet/royal-sakura/image.webp"}};
         const assets = await Promise.all(
           Object.keys(registry).map(id =>
             fetchAsset(umi, publicKey(id))
