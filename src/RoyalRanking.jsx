@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Trophy,Crown,RefreshCw} from 'lucide-react';
+import {RefreshCw,CalendarDays,UserRound} from 'lucide-react';
 import {gameApi} from './game-api.js';
 import './royal-ranking.css';
 
@@ -104,111 +104,32 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
   },[session,serverUrl,period,refresh]);
 
   const data=result?.period===period?result:null;
-  const players=data?.items||[];
+  const players=(data?.items||[]).slice(0,100);
   const me=data?.me;
-  const podium=[1,0,2];
-
-  return (
-    <section className="rr-page">
-      <header className="rr-header">
-        <Crown size={30}/>
-        <h2>ROYAL RANKING</h2>
-        <small>SAKURA LEAGUE</small>
-        <button className="rr-refresh"
-          aria-label="ランキング更新"
-          onClick={()=>setRefresh(v=>v+1)}>
-          <RefreshCw size={17}/>
-        </button>
-      </header>
-
-      <nav className="rr-tabs"
-        aria-label="ランキング期間">
-        {periods.map(([id,label])=>(
-          <button key={id}
-            aria-pressed={period===id}
-            className={period===id?'selected':''}
-            onClick={()=>setPeriod(id)}>
-            {label}
-          </button>
-        ))}
-      </nav>
-
-      <div className="rr-podium">
-        {podium.map(i=>{
-          const player=players[i];
-
-          return (
-            <div key={i}
-              className={'rr-podium-slot rr-place-'+i}>
-              <div className="rr-avatar">
-                {i===0?<Crown/>:<Trophy/>}
-              </div>
-
-              <strong>{player?.name||'—'}</strong>
-              <small>{score(player,period)}</small>
-
-              <div className="rr-podium-base">
-                {player?.rank??i+1}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="rr-personal">
-        <div>
-          <small>MY LEAGUE</small>
-          <strong>{league?.league||'未確認'}</strong>
-        </div>
-
-        <div>
-          <small>YOUR RANK</small>
-          <strong>{me?`${me.rank} 位`:'— 位'}</strong>
-          <Trend player={me}/>
-        </div>
-
-        <div>
-          <small>MY SCORE</small>
-          <strong>{score(me,period)}</strong>
-        </div>
-      </div>
-
-      <div className="rr-list">
-        <div className="rr-list-title">
-          <strong>RANKING</strong>
-          <small>{data?`${data.totalPlayers} 人`:'—'}</small>
-        </div>
-
-        {status==='loading'&&
-          <p>ランキング取得中…</p>}
-
-        {status==='guest'&&
-          <p>ゲーム認証が必要です。ホームまたはウォレット画面でゲーム認証を完了してください。</p>}
-
-        {status==='error'&&
-          <p>ランキングを取得できません。更新ボタンで再試行してください。</p>}
-
-        {status==='ready'&&!players.length&&
-          <p>ランキング集計データ待機中</p>}
-
-        {players.map((p,i)=>(
-          <div key={i}
-            className={'rr-player'+(p.isMe?' rr-me':'')}>
-            <b>{p.rank}</b>
-            <span>{p.name}{p.isMe?' (YOU)':''}</span>
-            <strong>{score(p,period)}</strong>
-            <Trend player={p}/>
-          </div>
-        ))}
-      </div>
-
-      {league&&
-        <div className="rr-league-info">
-          <strong>LEAGUE RULES</strong>
-          <p>上位20% 昇格・下位20% 降格</p>
-          <small>毎週月曜日更新・日本時間</small>
-          <small>最低参加人数10人</small>
-        </div>}
-    </section>
-  );
+  const art=import.meta.env.BASE_URL+'mkt-ranking-v5/';
+  const label=periods.find(([id])=>id===period)?.[1];
+  const coords=[{rank:2,x:42,y:247,ax:82,ay:95,aw:112},{rank:1,x:264,y:233,ax:290,ay:64,aw:138},{rank:3,x:481,y:254,ax:519,ay:108,aw:112}];
+  const pos=(x,y,w,h)=>({left:`${x/709*100}%`,top:`${y/412*100}%`,width:`${w/709*100}%`,...(h?{height:`${h/412*100}%`}:{})});
+  const days=p=>Number.isFinite(p?.streak)?`${p.streak}日`:'—';
+  const value=p=>!p?'—':period==='streak'?days(p):Number.isFinite(p.distanceMeters)?`${(p.distanceMeters/1000).toFixed(2)} km`:'—';
+  return <section className="rr-page rr-v5">
+    <div className="rv-title"><img src={art+'title.png'} alt="RANKING MKT WORLD"/><button className="rv-refresh" onClick={()=>setRefresh(v=>v+1)} aria-label="ランキング更新"><RefreshCw size={17}/></button></div>
+    <div className="rv-period-background">
+      <div className="rv-season"><span>✿</span><span>{label}ランキング</span><span>✿</span></div>
+      <nav className="rv-tabs" aria-label="ランキング期間">{periods.map(([id,name])=><button key={id} aria-pressed={period===id} className={period===id?'active':''} onClick={()=>setPeriod(id)}>{name}</button>)}</nav>
+    </div>
+    <div className="rv-stage" aria-label="上位3名">
+      {['stage-background','podium-silver','podium-bronze','podium-gold'].map(n=><img key={n} className="layer" src={art+n+'.png'} alt=""/>)}
+      {coords.map(c=>{const p=players.find(p=>p.rank===c.rank);return <div key={c.rank} className="rv-podium-data" style={pos(c.x,c.y,190)}><span className="pname">{p?.name||'—'}</span><div className="rv-score">{value(p)}</div><div className="rv-days"><CalendarDays className="rv-cal"/>{days(p)}</div></div>})}
+    </div>
+    <div className="rv-summary"><div className="rv-stat"><label>あなたの順位</label><strong>{me?.rank??'—'}<small>位</small></strong><Trend player={me}/></div><div className="rv-stat"><label>{label}の記録</label><div className="rv-score">{value(me)}</div></div><div className="rv-stat"><label>継続日数</label><div className="rv-days"><CalendarDays className="rv-cal"/>{days(me)}</div></div></div>
+    <div className="rv-divider"><span>ランキング（1 - 100位）</span></div>
+    <div className="rv-list"><div className="rv-total">参加者 {data?.totalPlayers??'—'}人</div>
+      {status==='loading'&&<p>ランキング取得中…</p>}
+      {status==='guest'&&<p>ゲーム認証が必要です。ホームまたはウォレット画面でゲーム認証を完了してください。</p>}
+      {status==='error'&&<p>ランキングを取得できません。更新ボタンで再試行してください。</p>}
+      {status==='ready'&&!players.length&&<p>ランキング集計データ待機中</p>}
+      {players.filter(p=>p.rank>3).map((p,i)=><React.Fragment key={p.rank??i}>{[11,51].includes(p.rank)&&<div className="rv-line">TOP{p.rank-1} ライン</div>}<div className={'rv-row'+(p.isMe?' me':'')}><span className="rv-rank">{p.rank}<small>位</small></span><span className="rv-avatar"><UserRound/></span><span className="rv-namebox">{p.isMe&&<span className="rv-you">あなた</span>}<span className="rv-name">{p.name}</span><span className="rv-score">{value(p)}</span></span><span className="rv-days"><CalendarDays className="rv-cal"/>{days(p)}</span><Trend player={p}/></div></React.Fragment>)}
+    </div>
+  </section>;
 }
