@@ -129,6 +129,7 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
       {status==='guest'&&<p>ゲーム認証が必要です。ホームまたはウォレット画面でゲーム認証を完了してください。</p>}
       {status==='error'&&<p>ランキングを取得できません。更新ボタンで再試行してください。</p>}
       {status==='ready'&&!players.length&&<p>ランキング集計データ待機中</p>}
+      {status==='ready'&&players.length>0&&!players.some(p=>p.rank>3)&&<p className="rv-empty">4位以降の参加者はまだいません</p>}
       {players.filter(p=>p.rank>3).map((p,i)=><React.Fragment key={p.rank??i}>{[11,51].includes(p.rank)&&<div className="rv-line">TOP{p.rank-1} ライン</div>}<div className={'rv-row'+(p.isMe?' me':'')}><span className="rv-rank">{p.rank}<small>位</small></span><span className="rv-avatar"><UserRound/></span><span className="rv-namebox">{p.isMe&&<span className="rv-you">あなた</span>}<span className="rv-name">{p.name}</span><span className="rv-score">{value(p)}</span></span><span className="rv-days"><CalendarDays className="rv-cal"/>{days(p)}</span><Trend player={p}/></div></React.Fragment>)}
     </div>
   </section>;

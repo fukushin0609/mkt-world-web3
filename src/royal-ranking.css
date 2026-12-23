@@ -58,3 +58,47 @@
 .rr-v5 .rv-stat .rv-score{font-size:4.51340cqw}
 .rr-v5 .rv-stat .rv-days{font-size:4.93653cqw}
 .rr-page.rr-v5{container-type:inline-size;display:block;min-width:0;width:100%;padding:0 0 12px;color:#651833;background:linear-gradient(145deg,#fac4df,#f9e0eb 40%,#f5bfd8);font-family:Arial,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}.rr-v5 *{box-sizing:border-box}.rr-v5 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}.rr-v5 img{display:block}.rr-v5 .rv-title img{width:100%;height:100%;object-fit:fill}.rr-v5 .rv-refresh{position:absolute;right:2%;top:3%;background:#fff9;border:1px solid #d6b08a;border-radius:50%;padding:6px}.rr-v5 .rv-total{text-align:right;font-size:12px;padding:4px}.rr-v5 .rr-trend{font-size:10px;text-align:center;font-weight:800}.rr-v5 .rr-up{color:#a52d67}.rr-v5 .rr-down{color:#5479b5}.rr-v5 .rr-new{color:#a47725}.rr-v5 .rr-same{color:#99858f}.rr-v5 .rv-list p{text-align:center;font-size:13px;padding:8px}.rr-v5 .rv-row{grid-template-columns:12% 11% minmax(0,1fr) 22% 10%;}.rr-v5 .rv-avatar svg{width:65%;height:65%;fill:none;stroke:#b77596}.rr-v5 .rv-podium-data .rv-score{font-size:3.65cqw}.rr-v5 .rv-stat .rv-score{font-size:4.05cqw}.rr-v5 .rv-row .rv-score{font-size:4.1cqw}.rr-v5 .rv-row .rv-days{font-size:3.3cqw}.rr-v5 .rv-stat{gap:0.6cqw}.rr-v5 .rv-stat strong{line-height:1}.rr-v5 .rv-stat label{font-size:2.6cqw}.rr-v5 .rv-stage{width:100%;}.rr-v5 .rv-name{max-width:100%;}.rr-v5 .rv-row{min-width:0;}.rr-v5 .rv-divider span{white-space:nowrap;}.rr-v5 .rv-stage .layer{height:100%;width:100%;object-fit:fill;display:block;}.rr-v5 .rv-row .rv-rank{font-size:5.6cqw}.rr-v5 .rv-row .rv-rank small{font-size:2.5cqw}
+
+/* No.176 ranking fit — scoped to mounted ranking only */
+body:has(main .rr-v5) main:has(.rr-v5) {
+  box-sizing:border-box; width:100%; max-width:709px;
+  padding-left:0!important; padding-right:0!important; padding-top:0!important;
+  margin-inline:auto; background:#f8d6e6;
+}
+body:has(main .rr-v5) main > :has(.rr-v5) {
+  box-sizing:border-box; width:100%; max-width:none;
+  padding-inline:0!important; padding-top:0!important; margin-top:0!important;
+}
+main:has(.rr-v5) .rr-page.rr-v5 {
+  width:100%; max-width:709px; margin:0 auto!important;
+  padding:0!important; border:0; border-radius:0;
+  background:radial-gradient(ellipse at 50% 19%,#fff5ef 0,transparent 38%),linear-gradient(145deg,#fac4df,#f9e0eb 40%,#f5bfd8 82%,#fff0f4);
+  min-height:calc(100dvh - min(28vw,193px));
+}
+.rr-v5 .rv-title {margin-top:0;height:24.82370cqw;}
+.rr-v5 .rv-stage {height:58.11001cqw;}
+.rr-v5 .rv-summary {margin:0.56417cqw 2.82087cqw 1.83357cqw;}
+.rr-v5 .rv-list {padding-bottom:2.67983cqw;}
+.rr-v5 .rv-total {font-size:2.8cqw;padding:1cqw 0;}
+.rr-v5 .rv-stat .rr-trend {font-size:2.25cqw;line-height:1;}
+.rr-v5 .rv-empty {margin:0;color:#985271;font-size:3cqw;text-align:center;}
+/* Existing header / navigation controls remain interactive and retain real state. */
+@media(max-width:709px){
+ body:has(main .rr-v5) header.sticky {
+   background:linear-gradient(135deg,#fff0f6,#f7c9e0 50%,#ffeaf4)!important;
+   border-bottom:0; box-shadow:none;
+ }
+ body:has(main .rr-v5) header.sticky > div:first-child {
+   padding: min(1.3vw,9px) min(2.8vw,20px)!important;
+ }
+ body:has(main .rr-v5) nav[aria-label="Main Navigation"] {
+   background:#fff0f7!important; border-color:#edb4cf;
+   box-shadow:0 -1px 5px #bd779a42;
+ }
+ body:has(main .rr-v5) nav[aria-label="Main Navigation"] > div:first-child {
+   padding: min(0.8vw,6px) min(1.5vw,11px)!important; gap:2px;
+ }
+ body:has(main .rr-v5) nav[aria-label="Main Navigation"] button {
+   padding-block:min(1vw,7px)!important; gap:3px;
+ }
+}
