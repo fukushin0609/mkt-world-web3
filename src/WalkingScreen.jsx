@@ -107,10 +107,13 @@ function useHappyReward(sessionId, earnedMkw, soundEnabled, paused, distanceRef,
       }
       const available=latest.current-current.current;
       if(available<=0){if(available<0){current.current=latest.current;setShown(current.current);}batchSoundPlayed.current=false;return;}
-      current.current+=Math.min(available,stepRef.current);setShown(current.current);
+      current.current+=Math.min(
+ available,
+ Math.max(stepRef.current,Math.ceil(available/8))
+);setShown(current.current);
       // MKT_NO124: Coin reward sound disabled.
       if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){anim.current?.cancel();anim.current=distanceRef.current?.animate?.([{transform:'translateY(0) scale(1)',offset:0},{transform:'translateY(-4px) scale(1.09)',offset:.35},{transform:'translateY(1px) scale(.98)',offset:.75},{transform:'translateY(0) scale(1)',offset:1}],{duration:240,easing:'ease-out'});}
-    },500);
+    },100);
     return ()=>{active.current=false;clearInterval(timer);anim.current?.cancel();};
   },[sessionId,paused]);
   return finite(earnedMkw)?'+'+(Math.min(shown,value)/100).toFixed(2):'—';
@@ -1207,6 +1210,30 @@ const WALK_V17_CSS = `
 .mw-walking .mw-controls .mw-round{aspect-ratio:1;height:auto;min-height:44px}
 .mw-walking[data-walk-theme="pink"] .mw-controls .mw-pause{background:linear-gradient(145deg,#ffb6d0,#d7417e 55%,#a82d65);border:2px solid #fff;color:white;box-shadow:0 0 0 2px #e2abc4,0 0 13px #fff,0 5px 12px #a64a7044}
 @container(max-height:620px){.mw-walking .mw-v3-top{min-height:96px}.mw-walking .mw-v3-reward{min-height:75px}.mw-walking .mw-shell{gap:6px}}
+
+/* MKT NO130 approved shoe design */
+.mw-walking .mw-v3-top .mw-shoe[data-rarity]{
+ border:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ padding:0!important;
+}
+.mw-walking .mw-v3-top .mw-shoe[data-rarity] .mw-shoe-image{
+ border:1.5px solid var(--shoe-edge)!important;
+ border-radius:9px!important;
+ box-shadow:none!important;
+ width:100%!important;
+}
+.mw-walking .mw-v3-top .mw-shoe[data-rarity] .mw-shoe-caption{
+ border:0!important;
+ background:transparent!important;
+}
+.mw-walking .mw-v3-top .mw-shoe[data-rarity] .mw-shoe-caption span{
+ background:transparent!important;
+ color:var(--wt-ink,#69263e)!important;
+ box-shadow:none!important;
+ border:0!important;
+}
 `;
 
 const RESULT_V19_CSS = `
