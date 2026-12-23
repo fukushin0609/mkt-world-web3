@@ -35,6 +35,8 @@ function Trend({player}){
 
 export default function RoyalRanking({session,serverUrl,getAuth}){
   const [period,setPeriod]=useState('weekly');
+  const [metric,setMetric]=useState('mkw');
+  const activeMetric=period==='streak'?'distance':metric;
   const [result,setResult]=useState(null);
   const [league,setLeague]=useState(null);
   const [status,setStatus]=useState('loading');
@@ -64,13 +66,14 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
       try{
         const data=await gameApi(
           serverUrl,'/game/ranking',
-          {period},auth.token
+          {period,metric:activeMetric},auth.token
         );
 
         if(disposed)return;
 
         if(!Array.isArray(data?.items)||
-           data.period!==period)
+           data.period!==period||
+           (activeMetric==='mkw'&&data.metric!=='mkw'))
           throw Error('Invalid ranking response');
 
         setResult(data);
@@ -101,9 +104,10 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
 
     return ()=>{disposed=true;};
 
-  },[session,serverUrl,period,refresh]);
+  },[session,serverUrl,period,refresh,activeMetric]);
 
-  const data=result?.period===period?result:null;
+  const data=result?.period===period&&
+    (result.metric||'distance')===activeMetric?result:null;
   const players=(data?.items||[]).slice(0,100);
   const me=data?.me;
   const art=import.meta.env.BASE_URL+'mkt-ranking-v5/';
@@ -111,19 +115,59 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
   const coords=[{rank:2,x:42,y:247,ax:82,ay:95,aw:112},{rank:1,x:264,y:233,ax:290,ay:64,aw:138},{rank:3,x:481,y:254,ax:519,ay:108,aw:112}];
   const pos=(x,y,w,h)=>({left:`${x/709*100}%`,top:`${y/412*100}%`,width:`${w/709*100}%`,...(h?{height:`${h/412*100}%`}:{})});
   const days=p=>Number.isFinite(p?.streak)?`${p.streak}日`:'—';
-  const value=p=>!p?'—':period==='streak'?days(p):Number.isFinite(p.distanceMeters)?`${(p.distanceMeters/1000).toFixed(2)} km`:'—';
-  return <section className="rr-page rr-v5">
-    <div className="rv-title"><img src={art+'title.png'} alt="RANKING MKT WORLD"/><button className="rv-refresh" onClick={()=>setRefresh(v=>v+1)} aria-label="ランキング更新"><RefreshCw size={17}/></button></div>
-    <div className="rv-period-background">
-      <div className="rv-season"><span>✿</span><span>{label}ランキング</span><span>✿</span></div>
+  const hd=import.meta.env.BASE_URL+'ranking-v183/';
+  const value=p=>activeMetric==='mkw'?
+    (Number.isFinite(p?.earnedMKW)?
+      p.earnedMKW.toLocaleString('en-US',{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+      })+' MKW':'—'):!p?'—':period==='streak'?days(p):Number.isFinite(p.distanceMeters)?`${(p.distanceMeters/1000).toFixed(2)} km`:'—';
+  return <section className="rr-page rr-v5 rr-v198" style={{'--ranking-bg':`url(${hd}background.webp)`}}>
+    <div className="rv-title"><img src={hd+'title.webp'} alt="RANKING MKT WORLD"/><button className="rv-refresh" onClick={()=>setRefresh(v=>v+1)} aria-label="ランキング更新"><RefreshCw size={17}/></button></div>
+    <div className="rv-metric">
+      <button aria-pressed={activeMetric==='mkw'}
+        onClick={()=>{setMetric('mkw');if(period==='streak')setPeriod('weekly')}}>
+        MKW獲得量
+      </button>
+      <button aria-pressed={activeMetric==='distance'}
+        onClick={()=>setMetric('distance')}>
+        歩行距離
+      </button>
+    </div>
+    <div className="rv-period-background rv-hd-period"
+       style={{'--ranking-tabs':`url(${hd}tabs.webp)`}}>
+      <div className="rv-season">
+      {period==='streak'?'継続日数':
+       `${label} ${activeMetric==='mkw'?'MKW獲得':'歩行距離'}`}ランキング
+    </div>
       <nav className="rv-tabs" aria-label="ランキング期間">{periods.map(([id,name])=><button key={id} aria-pressed={period===id} className={period===id?'active':''} onClick={()=>setPeriod(id)}>{name}</button>)}</nav>
     </div>
+    {activeMetric==='mkw'?
+    <div className="rv-hd-stage" aria-label="上位3名">
+      <img src={hd+'podium.webp'} alt="金銀銅の表彰台"/>
+      {[2,1,3].map(rank=>{
+        const player=players.find(p=>p.rank===rank);
+        return <div key={rank}
+          className={`rv-hd-player rv-hd-place-${rank}`}>
+          {player?.isMe&&<span className="rv-hd-you">あなた</span>}
+          <span className="rv-hd-name">{player?.name||'—'}</span>
+          <span className="rv-hd-score">
+            {Number.isFinite(player?.earnedMKW)?
+              player.earnedMKW.toLocaleString('en-US',{
+                minimumFractionDigits:2,
+                maximumFractionDigits:2
+              }):'—'}
+          </span>
+          <span className="rv-hd-days">{days(player)}</span>
+        </div>
+      })}
+    </div>:
     <div className="rv-stage" aria-label="上位3名">
       {['stage-background','podium-silver','podium-bronze','podium-gold'].map(n=><img key={n} className="layer" src={art+n+'.png'} alt=""/>)}
       {coords.map(c=>{const p=players.find(p=>p.rank===c.rank);return <div key={c.rank} className="rv-podium-data" style={pos(c.x,c.y,190)}><span className="pname">{p?.name||'—'}</span><div className="rv-score">{value(p)}</div><div className="rv-days"><CalendarDays className="rv-cal"/>{days(p)}</div></div>})}
-    </div>
+    </div>}
     <div className="rv-summary"><div className="rv-stat"><label>あなたの順位</label><strong>{me?.rank??'—'}<small>位</small></strong><Trend player={me}/></div><div className="rv-stat"><label>{label}の記録</label><div className="rv-score">{value(me)}</div></div><div className="rv-stat"><label>継続日数</label><div className="rv-days"><CalendarDays className="rv-cal"/>{days(me)}</div></div></div>
-    <div className="rv-divider"><span>ランキング（1 - 100位）</span></div>
+
     <div className="rv-list"><div className="rv-total">参加者 {data?.totalPlayers??'—'}人</div>
       {status==='loading'&&<p>ランキング取得中…</p>}
       {status==='guest'&&<p>ゲーム認証が必要です。ホームまたはウォレット画面でゲーム認証を完了してください。</p>}
