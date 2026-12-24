@@ -8,3 +8,37 @@
 .rr-v198 .rv-hd-stage .mkt-podium-avatar{width:16%;height:auto;object-fit:cover}.rr-v198 .rv-hd-stage .mkt-podium-avatar.rank-1{left:50.6%;top:30%;width:18%}.rr-v198 .rv-hd-stage .mkt-podium-avatar.rank-2{left:19.5%;top:35%;width:16%}.rr-v198 .rv-hd-stage .mkt-podium-avatar.rank-3{left:81.2%;top:39%;width:16%}
 .rr-v198 .rv-stage .mkt-podium-avatar.rank-1{left:50.6%;top:30%;width:18%}.rr-v198 .rv-stage .mkt-podium-avatar.rank-2{left:19.5%;top:35%;width:16%}.rr-v198 .rv-stage .mkt-podium-avatar.rank-3{left:81.2%;top:39%;width:16%}
 .rr-v198 .rv-hd-player,.rr-v198 .rv-podium-data{z-index:2}
+
+/* No.250: independent profile sheet and visible home controls. */
+[data-mkt-home="true"] .v3-live-header > button.v3-live-settings,
+[data-mkt-home="true"] .v3-live-header > button.v3-live-notice{position:relative!important;inset:auto!important;flex-shrink:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;overflow:visible!important;z-index:2!important;aspect-ratio:1;}
+[data-mkt-home="true"] .v3-live-header > button.v3-live-settings > svg,
+[data-mkt-home="true"] .v3-live-header > button.v3-live-notice > svg{display:block!important;visibility:visible!important;opacity:1!important;flex-shrink:0!important;stroke:currentColor!important;}
+[data-mkt-home="true"] .v3-live-header .v3-live-brand .mkt-home-avatar{width:clamp(36px,11vw,48px)!important;height:clamp(36px,11vw,48px)!important;aspect-ratio:1;flex-shrink:0;}
+.mkt250-overlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:#41253888;backdrop-filter:blur(9px);overflow:auto;}
+.mkt250-sheet{width:min(100%,420px);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;border:1px solid #fff8ef;border-radius:28px;padding:22px 20px;background:linear-gradient(145deg,#fffafd,#f9dce9 60%,#fff2e8);box-shadow:0 18px 60px #53233844,inset 0 0 0 3px #ffffff70;color:#78334f;}
+.mkt250-heading{display:grid;grid-template-columns:32px 1fr 32px;align-items:center;text-align:center;color:#a37a48;gap:6px;}
+.mkt250-heading h3{font:700 19px/1.2 Georgia,serif;letter-spacing:.09em;margin:0;}
+.mkt250-heading button{width:32px;height:32px;border-radius:50%;background:#ffffffb0;border:1px solid #eac8d6;font-size:23px;line-height:1;color:#78334f;}
+.mkt250-editor.mkt-profile-editor{border:0;background:transparent;padding:16px 0 0;gap:14px;font-size:13px;}
+.mkt250-avatar-area{display:grid;justify-items:center;gap:10px;}
+.mkt250-editor button.mkt250-avatar-button{position:relative;width:140px;height:140px;aspect-ratio:1;padding:5px;border:1px solid #fff7e9;border-radius:50%;background:conic-gradient(from 30deg,#fff6d9,#b78c49,#fff9ea,#e4bf83,#b78c49,#fff6d9);box-shadow:0 0 0 3px #fff9,0 8px 24px #b06b8e35;display:grid;place-items:center;}
+.mkt250-editor .mkt-profile-photo{width:100%;height:100%;aspect-ratio:1;box-sizing:border-box;border:2px solid #fff8ef;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 30% 20%,#fff9fc,#efc4d8);margin:0;}
+.mkt250-editor .mkt-profile-photo svg{width:54px;height:54px;color:#b77496;}
+.mkt250-editor .mkt-profile-photo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;}
+.mkt250-camera{position:absolute;bottom:0;right:0;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#fff9fc;border:1px solid #d0a866;box-shadow:0 3px 8px #a95c8230;}
+.mkt250-camera svg{width:18px;height:18px;stroke:#a25276;}
+.mkt250-photo-hint{font-size:12px;color:#955675;}
+.mkt250-editor input[type=file]{display:none!important;}
+.mkt250-editor label.mkt250-name{gap:8px;font-weight:700;}
+.mkt250-editor .mkt250-name input{box-sizing:border-box;border-radius:15px;padding:13px;background:#fffafc;border:1px solid #e7bfd2;font-size:16px;font-weight:400;}
+.mkt250-privacy{font-size:12px;line-height:1.5;color:#87566d;}
+.mkt250-editor button.mkt-profile-save{min-height:46px;border-radius:24px;border:1px solid #d9b36e;background:linear-gradient(#f392bc,#c53d7c);box-shadow:inset 0 1px 2px #fff9,0 3px 9px #bb55852b;font-size:15px;}
+.mkt250-editor button.mkt250-remove{border:0;background:transparent;color:#955675;padding:8px;font-size:12px;}
+.mkt250-settings-links{display:grid;gap:8px;color:#78334f;font-size:12px;}.mkt250-settings-links button{display:flex;justify-content:space-between;border:1px solid #edc7d9;border-radius:14px;padding:12px;background:#fff5fa;font-weight:700;}
+
+.mkt250-sheet{background:linear-gradient(145deg,#fffafdED,#f9dce9DE 60%,#fff2e8E8),url('./sakura-v3/sakura-background.jpg') center/cover;}
+.mkt250-settings-sheet{background:linear-gradient(145deg,#fffafdF2,#f9dce9ED),url('./sakura-v3/sakura-background.jpg') center/cover!important;border:1px solid #fff8ef!important;box-shadow:0 18px 60px #53233844,inset 0 0 0 3px #ffffff70!important;color:#78334f;}
+.mkt250-settings-sheet>div:first-child h4{font-family:Georgia,serif;letter-spacing:.06em;color:#9b7441;}
+.mkt250-settings-sheet .mkt-sakura-wallet-setting{padding:12px;border-radius:16px;background:#fff8fc;border:1px solid #e7bfd2;}
+.mkt250-settings-sheet .mkt-sakura-wallet-setting button{margin-top:8px;min-height:40px;border-radius:18px;background:linear-gradient(#f392bc,#c53d7c);color:white;padding:8px 14px;font-weight:700;}

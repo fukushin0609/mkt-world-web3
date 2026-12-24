@@ -1902,6 +1902,11 @@ const [gpsSession, setGpsSession] = useState({
 
   // Modals & Drawers
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const openPlayerProfile = () => {
+    if (playerProfile.authenticated) setShowProfileModal(true);
+    else setShowOnboardingModal(true);
+  };
   const [showCatalogModal, setShowCatalogModal] = useState(false);
   const [showAdminSpecModal, setShowAdminSpecModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
@@ -3234,7 +3239,7 @@ function syncSakuraLabelCanvas(event) {
           TOP HEADER BAR (User Profile, Balances, Energy, Notifications, Settings)
           ==================================================================== */}
       {activeTab === 'home' ? <header className="v3-live-header">
-        <button type="button" className="v3-live-brand" aria-label="プロフィール編集" onClick={()=>setShowOnboardingModal(true)}>{validAvatar(playerProfile.profile?.avatar)?<span className="mkt-home-avatar"><img src={playerProfile.profile.avatar} alt="プロフィール写真"/></span>:<span className="v15-logo"><Crown aria-hidden="true"/></span>}<span className="v15-brand-copy"><strong>MKT WORLD</strong><small>MOVE TO EARN</small></span></button>
+        <button type="button" className="v3-live-brand" aria-label="プロフィール編集" onClick={openPlayerProfile}>{validAvatar(playerProfile.profile?.avatar)?<span className="mkt-home-avatar"><img src={playerProfile.profile.avatar} alt="プロフィール写真"/></span>:<span className="v15-logo"><Crown aria-hidden="true"/></span>}<span className="v15-brand-copy"><strong>MKT WORLD</strong><small>MOVE TO EARN</small></span></button>
         <button type="button" className="v3-live-notice" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
         <button type="button" className="v3-live-settings" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
       </header> : activeTab === 'sneakers' ? null : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
@@ -3309,7 +3314,7 @@ function syncSakuraLabelCanvas(event) {
             </button>
 
             <button
-              onClick={() => setShowOnboardingModal(true)}
+              onClick={openPlayerProfile}
               aria-label="Profile"
               className="p-2 rounded-full bg-white border border-[#F5B8D0]/70 hover:bg-[#FFF5F8] transition"
             >
@@ -3721,7 +3726,7 @@ routePoints={gpsSession.routePoints}
           <div className="premium-v1-page premium-v1-sneakers mkt-v20 space-y-3">
 
     {(coreNftStatus !== 'verified' || ownedSneakers.length === 0) && (<div className="mkt-shoe-tools-v198 v136-tools"><button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
-<button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
+<button type="button" aria-label="プロフィール" onClick={openPlayerProfile}><User aria-hidden="true"/></button>
 <button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button></div>)}
 {/* MKT_NFT_EQUIP_UI */}
 {coreNftStatus === 'checking' && (
@@ -3741,7 +3746,7 @@ routePoints={gpsSession.routePoints}
   <div key={shoe.nftId} className="v20-card" data-rarity={String(shoeProfile?.rarity || shoe.rarity).toLowerCase().replace(/[^a-z]/g,'')}>
     <div className="v20-showcase">
 <div className="mkt-shoe-tools-v198 v136-tools"><button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
-<button type="button" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
+<button type="button" aria-label="プロフィール" onClick={openPlayerProfile}><User aria-hidden="true"/></button>
 <button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button></div>
 <h2 className="v137-shoe-name mkt-art-plate shoe-title-art"><img src={jewelNameArt} alt="" aria-hidden="true"/><span className="mkt-plate-label">{String(shoe.name ?? "").replace(/\s*#\d+\s*$/, "")} {String(shoe.name ?? "").match(/#\d+\s*$/) && <small>{String(shoe.name).match(/#\d+\s*$/)[0]}</small>}</span></h2>
 <div className="v20-art classic-art">{equippedSneakerId !== shoe.nftId && <small>未装備</small>}<img src={ownedDisplayArt(shoe, import.meta.env.BASE_URL)} className="new-shoe-original" data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={shoe.name}/></div>
@@ -4467,11 +4472,19 @@ routePoints={gpsSession.routePoints}
       {/* ====================================================================
           MODAL 1: ONBOARDING & SOLANA WALLET AUTHENTICATION
           ==================================================================== */}
+      {showProfileModal && (
+        <div className="mkt250-overlay" role="dialog" aria-modal="true" aria-label="プロフィール編集">
+          <div className="mkt250-sheet">
+            <div className="mkt250-heading"><span aria-hidden="true">✦</span><h3>MY PROFILE</h3><button type="button" aria-label="閉じる" onClick={()=>setShowProfileModal(false)}>×</button></div>
+            {playerProfile.authenticated ? <PlayerProfileEditor key={gameSession?.wallet} controller={playerProfile}/> : <div className="mkt-profile-editor"><p>ゲーム認証が必要です。</p><button type="button" onClick={()=>{setShowProfileModal(false);setShowOnboardingModal(true);}}>アカウント・ウォレット認証</button></div>}
+          </div>
+        </div>
+      )}
       {showOnboardingModal && (
         <div className="fixed inset-0 z-50 bg-[#49333F]/45 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-[32px] max-w-lg w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-5 my-auto">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-extrabold text-[#49333F]">{t.onboardingTitle}</h3>
+              <h3 className="text-lg font-extrabold text-[#49333F]">{playerProfile.authenticated ? "アカウント・ウォレット認証" : t.onboardingTitle}</h3>
               <button
                 onClick={() => setShowOnboardingModal(false)}
                 className="w-8 h-8 rounded-full bg-[#FFF5F8] flex items-center justify-center text-sm font-bold"
@@ -4481,7 +4494,7 @@ routePoints={gpsSession.routePoints}
             </div>
 
             {/* Step 1: Account Nickname */}
-            {playerProfile.authenticated?<PlayerProfileEditor key={gameSession?.wallet} controller={playerProfile}/>:<div className="p-4 rounded-2xl bg-[#FFF5F8] border border-[#F5B8D0] space-y-2">
+            {playerProfile.authenticated?null:<div className="p-4 rounded-2xl bg-[#FFF5F8] border border-[#F5B8D0] space-y-2">
               <p className="text-xs font-extrabold text-[#EC78A7]">{t.stepAccount}</p>
               <div className="flex gap-2">
                 <input
@@ -4899,9 +4912,9 @@ routePoints={gpsSession.routePoints}
           ==================================================================== */}
       {showSettingsModal && (
         <div className="fixed inset-0 z-50 bg-[#49333F]/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[32px] max-w-lg w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+          <div className="mkt250-settings-sheet bg-white rounded-[32px] max-w-lg w-full p-6 border border-[#F5B8D0] shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h4 className="text-base font-extrabold">システム設定・言語・アーキテクチャ</h4>
+              <h4 className="text-base font-extrabold">SETTINGS / 設定</h4>
               <button
                 onClick={() => setShowSettingsModal(false)}
                 className="w-8 h-8 rounded-full bg-[#FFF5F8] font-bold text-xs"
@@ -4922,7 +4935,8 @@ routePoints={gpsSession.routePoints}
               </div>
             )}
 
-            <div className="mkt-sakura-wallet-setting"><p>ウォレット接続状況：{walletState.connected ? formatAddress(walletState.publicKey) : '未接続'}</p><button type="button" onClick={()=>{setShowSettingsModal(false);setShowOnboardingModal(true);}}>接続・アカウント管理</button></div>
+            <div className="mkt-sakura-wallet-setting"><p>ウォレット接続状況：{walletState.connected ? formatAddress(walletState.publicKey) : '未接続'}</p><button type="button" onClick={()=>{setShowSettingsModal(false);setShowOnboardingModal(true);}}>アカウント・ウォレット認証 / 利用規約</button></div>
+            <div className="mkt250-settings-links"><button type="button" onClick={()=>{setShowSettingsModal(false);setShowNotificationsModal(true);}}>通知を確認する <span aria-hidden="true">›</span></button><p>効果音の切り替えは歩行画面から行えます。</p></div>
             <MktShoeStudio
               key={gameSession?.wallet || 'guest'}
               session={gameSession}
