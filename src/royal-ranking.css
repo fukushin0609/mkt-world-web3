@@ -395,3 +395,210 @@ header.mkt-sakura-header button {
   background-size:100% 100%!important;
   background-repeat:no-repeat!important;
 }
+
+
+/* No.218 visual polish */
+.rr-page.rr-v198 {
+  font-family:
+    'Noto Sans JP',
+    'Noto Sans CJK JP',
+    'Hiragino Sans',
+    'Yu Gothic',
+    Meiryo,
+    sans-serif;
+}
+
+.rr-v198 .rv-hd-period .rv-season {
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  text-align:center!important;
+  left:18%;
+  right:18%;
+  width:64%;
+  padding:0;
+  font-size:2.8cqw;
+  line-height:1.2;
+}
+
+.rr-v198 .rv-hd-stage {
+  margin-top:-1cqw;
+}
+
+.rr-v198 .rv-hd-score {
+  top:33%;
+  font-variant-numeric:tabular-nums;
+  font-size:3.5cqw;
+}
+
+.rr-v198 .rv-hd-days {
+  top:56%;
+  font-variant-numeric:tabular-nums;
+  font-size:3.2cqw;
+}
+
+.rr-v198 .rv-hd-name {
+  text-align:center;
+  line-height:1.2;
+}
+
+.rr-v198 .rv-summary {
+  gap:1.5cqw;
+  margin-top:1cqw;
+}
+
+.rr-v198 .rv-row .rv-rank,
+.rr-v198 .rv-row.me .rv-rank {
+  font-weight:700!important;
+  font-size:5.6cqw!important;
+  color:#8d3f54;
+}
+
+.rr-v198 .rv-row.me .rv-rank small {
+  font-weight:inherit;
+}
+
+
+/* No.221 header integration */
+
+body:has(main .rr-v198)
+header.mkt-sakura-header {
+  display:block!important;
+  position:relative!important;
+  top:auto!important;
+  width:100%!important;
+  height:0!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  overflow:visible!important;
+  z-index:40!important;
+  pointer-events:none;
+}
+
+body:has(main .rr-v198)
+header.mkt-sakura-header > div:first-child {
+  position:relative!important;
+  display:flex!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  width:100%!important;
+  max-width:709px!important;
+  height:0!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0 auto!important;
+  background:transparent!important;
+}
+
+body:has(main .rr-v198)
+header.mkt-sakura-header
+> div:first-child > div:nth-child(3) {
+  position:absolute!important;
+  top:8px!important;
+  right:12px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:8px!important;
+  margin:0!important;
+  padding:0!important;
+  pointer-events:auto;
+}
+
+body:has(main .rr-v198)
+header.mkt-sakura-header button {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:36px!important;
+  height:36px!important;
+  min-width:36px!important;
+  min-height:36px!important;
+  padding:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  border-radius:50%!important;
+  background:#fff5faed!important;
+  border:1px solid #dda8c3!important;
+  box-shadow:0 2px 5px #b9699120!important;
+}
+
+body:has(main .rr-v198)
+header.mkt-sakura-header button svg {
+  display:block!important;
+  width:19px!important;
+  height:19px!important;
+  margin:0!important;
+  transform:none!important;
+  flex-shrink:0!important;
+}
+
+main:has(.rr-v198) {
+  padding-top:0!important;
+  margin-top:0!important;
+}
+
+.rr-page.rr-v198 {
+  position:relative!important;
+  padding-top:50px!important;
+  background-position:center top!important;
+}
+
+.rr-v198 .rv-title {
+  margin-top:0!important;
+}
+
+.rr-v198 .rv-refresh {
+  top:52px!important;
+}
+
+
+/* No.226 ranking header — reserve space inside the continuous artwork.
+   Match No.176 selector specificity; do not alter shared header handlers. */
+main:has(.rr-v198) .rr-page.rr-v5.rr-v198 {
+  padding:52px 0 12px!important;
+}
+.rr-v198 .rv-title {
+  position:relative!important;
+  margin-top:0!important;
+  transform:none!important;
+}
+.rr-v198 .rv-title .rv-refresh {
+  top:4px!important;
+  right:8px!important;
+}
+
+/* No.228 ranking refresh alignment — preserve the existing React action. */
+.rr-v198 .rv-title .rv-refresh {
+  position:absolute!important;
+  top:-44px!important;
+  right:144px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:36px!important;
+  height:36px!important;
+  min-width:36px!important;
+  min-height:36px!important;
+  padding:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  border-radius:50%!important;
+  background:#fff5faed!important;
+  border:1px solid #dda8c3!important;
+  box-shadow:0 2px 5px #b9699120!important;
+  color:#49333f!important;
+  z-index:2!important;
+}
+.rr-v198 .rv-title .rv-refresh svg {
+  display:block!important;
+  width:19px!important;
+  height:19px!important;
+  margin:0!important;
+  flex-shrink:0!important;
+}
