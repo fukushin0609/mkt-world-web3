@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {RefreshCw,CalendarDays,UserRound} from 'lucide-react';
 import {gameApi} from './game-api.js';
 import './royal-ranking.css';
+import {validAvatar} from './PlayerProfile.jsx';
 
 const periods=[
   ['daily','日間'],
@@ -145,6 +146,7 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
     {activeMetric==='mkw'?
     <div className="rv-hd-stage" aria-label="上位3名">
       <img src={hd+'podium.webp'} alt="金銀銅の表彰台"/>
+      {players.filter(p=>p.rank<=3&&validAvatar(p.avatar)).map(p=><img key={p.rank} className={`mkt-podium-avatar rank-${p.rank}`} src={p.avatar} alt=""/>)}
       {[2,1,3].map(rank=>{
         const player=players.find(p=>p.rank===rank);
         return <div key={rank}
@@ -164,6 +166,7 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
     </div>:
     <div className="rv-stage" aria-label="上位3名">
       {['stage-background','podium-silver','podium-bronze','podium-gold'].map(n=><img key={n} className="layer" src={art+n+'.png'} alt=""/>)}
+      {players.filter(p=>p.rank<=3&&validAvatar(p.avatar)).map(p=><img key={p.rank} className={`mkt-podium-avatar rank-${p.rank}`} src={p.avatar} alt=""/>)}
       {coords.map(c=>{const p=players.find(p=>p.rank===c.rank);return <div key={c.rank} className="rv-podium-data" style={pos(c.x,c.y,190)}><span className="pname">{p?.name||'—'}</span><div className="rv-score">{value(p)}</div><div className="rv-days"><CalendarDays className="rv-cal"/>{days(p)}</div></div>})}
     </div>}
     <div className="rv-summary"><div className="rv-stat"><label>あなたの順位</label><strong>{me?.rank??'—'}<small>位</small></strong><Trend player={me}/></div><div className="rv-stat"><label>{label}の記録</label><div className="rv-score">{value(me)}</div></div><div className="rv-stat"><label>継続日数</label><div className="rv-days"><CalendarDays className="rv-cal"/>{days(me)}</div></div></div>
@@ -174,7 +177,7 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
       {status==='error'&&<p>ランキングを取得できません。更新ボタンで再試行してください。</p>}
       {status==='ready'&&!players.length&&<p>ランキング集計データ待機中</p>}
       {status==='ready'&&players.length>0&&!players.some(p=>p.rank>3)&&<p className="rv-empty">4位以降の参加者はまだいません</p>}
-      {players.filter(p=>p.rank>3).map((p,i)=><React.Fragment key={p.rank??i}>{[11,51].includes(p.rank)&&<div className="rv-line">TOP{p.rank-1} ライン</div>}<div className={'rv-row'+(p.isMe?' me':'')}><span className="rv-rank">{p.rank}<small>位</small></span><span className="rv-avatar"><UserRound/></span><span className="rv-namebox">{p.isMe&&<span className="rv-you">あなた</span>}<span className="rv-name">{p.name}</span><span className="rv-score">{value(p)}</span></span><span className="rv-days"><CalendarDays className="rv-cal"/>{days(p)}</span><Trend player={p}/></div></React.Fragment>)}
+      {players.filter(p=>p.rank>3).map((p,i)=><React.Fragment key={p.rank??i}>{[11,51].includes(p.rank)&&<div className="rv-line">TOP{p.rank-1} ライン</div>}<div className={'rv-row'+(p.isMe?' me':'')}><span className="rv-rank">{p.rank}<small>位</small></span><span className="rv-avatar">{validAvatar(p.avatar)?<img src={p.avatar} alt=""/>:<UserRound/>}</span><span className="rv-namebox">{p.isMe&&<span className="rv-you">あなた</span>}<span className="rv-name">{p.name}</span><span className="rv-score">{value(p)}</span></span><span className="rv-days"><CalendarDays className="rv-cal"/>{days(p)}</span><Trend player={p}/></div></React.Fragment>)}
     </div>
   </section>;
 }

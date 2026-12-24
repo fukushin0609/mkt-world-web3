@@ -144,6 +144,8 @@ export async function gameApi(url, path, body = {}, token) {
     '/spending/operation',
     '/game/league',
     '/game/ranking',
+    '/game/player-profile/get',
+    '/game/player-profile/save',
     '/gacha/status',
     '/gacha/draw',
     '/gacha/inventory',

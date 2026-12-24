@@ -63,6 +63,7 @@ import { connectGame } from './game-connect.js';
 import { readGameSession, saveGameSession, forgetGameSession } from './game-session-cache.js';
 import { signGameMessage } from './game-wallet.js';
 import { gameApi } from './game-api.js';
+import { usePlayerProfile, PlayerProfileEditor, validAvatar } from './PlayerProfile.jsx';
 import {ComputeBudgetProgram as MktAppComputeBudget} from '@solana/web3.js';
 import { Buffer } from 'buffer';
 import { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction, ComputeBudgetProgram } from '@solana/web3.js';
@@ -1639,6 +1640,7 @@ export default function App() {
     const walletConnectingRef = useRef(false);
     const autoRestoreAttempt = useRef(false);
     const gameServerUrl = 'https://mkt-world-spending-server.onrender.com';
+    const playerProfile=usePlayerProfile(gameSession,()=>gameSessionRef.current,gameServerUrl);
 
     // MKT_SPENDING_READONLY_V1
     const spendingReady =
@@ -3232,9 +3234,8 @@ function syncSakuraLabelCanvas(event) {
           TOP HEADER BAR (User Profile, Balances, Energy, Notifications, Settings)
           ==================================================================== */}
       {activeTab === 'home' ? <header className="v3-live-header">
-        <button type="button" className="v3-live-brand" aria-label="ホーム" onClick={()=>setActiveTab('home')}><span className="v15-logo"><Crown aria-hidden="true"/></span><span className="v15-brand-copy"><strong>MKT WORLD</strong><small>MOVE TO EARN</small></span></button>
+        <button type="button" className="v3-live-brand" aria-label="プロフィール編集" onClick={()=>setShowOnboardingModal(true)}>{validAvatar(playerProfile.profile?.avatar)?<span className="mkt-home-avatar"><img src={playerProfile.profile.avatar} alt="プロフィール写真"/></span>:<span className="v15-logo"><Crown aria-hidden="true"/></span>}<span className="v15-brand-copy"><strong>MKT WORLD</strong><small>MOVE TO EARN</small></span></button>
         <button type="button" className="v3-live-notice" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
-        <button type="button" className="v3-live-profile" aria-label="プロフィール" onClick={()=>setShowOnboardingModal(true)}><User aria-hidden="true"/></button>
         <button type="button" className="v3-live-settings" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
       </header> : activeTab === 'sneakers' ? null : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
@@ -3427,7 +3428,7 @@ function syncSakuraLabelCanvas(event) {
                   <div className="flex flex-wrap items-center justify-center gap-2 text-[11px]">
                     <span
                       className={`px-2.5 py-1 rounded-full border ${
-                        accountCreated
+                        (accountCreated||!!playerProfile.profile?.nickname)
                           ? 'bg-[#D5F5E3] border-[#88D8B0] text-[#23533A]'
                           : 'bg-[#FFF5F8] border-[#F5B8D0] text-[#49333F]/70'
                       }`}
@@ -4480,7 +4481,7 @@ routePoints={gpsSession.routePoints}
             </div>
 
             {/* Step 1: Account Nickname */}
-            <div className="p-4 rounded-2xl bg-[#FFF5F8] border border-[#F5B8D0] space-y-2">
+            {playerProfile.authenticated?<PlayerProfileEditor key={gameSession?.wallet} controller={playerProfile}/>:<div className="p-4 rounded-2xl bg-[#FFF5F8] border border-[#F5B8D0] space-y-2">
               <p className="text-xs font-extrabold text-[#EC78A7]">{t.stepAccount}</p>
               <div className="flex gap-2">
                 <input
@@ -4511,7 +4512,7 @@ routePoints={gpsSession.routePoints}
                   {accountCreated ? '登録済' : '登録'}
                 </button>
               </div>
-            </div>
+            </div>}
 
             {/* Step 2: Terms & Risk Disclosure */}
             <div className="p-4 rounded-2xl bg-[#FFF5F8] border border-[#F5B8D0] space-y-2">
