@@ -1234,6 +1234,12 @@ const WALK_V17_CSS = `
  box-shadow:none!important;
  border:0!important;
 }
+
+/* No.275 Shoe image background only */
+.mw-walking .mw-v3-top .mw-shoe[data-rarity] .mw-shoe-image:has(> img){
+ background-color:#fce4f3!important;
+}
+
 `;
 
 const RESULT_V19_CSS = `
