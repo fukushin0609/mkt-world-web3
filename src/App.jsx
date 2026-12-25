@@ -3241,6 +3241,7 @@ function syncSakuraLabelCanvas(event) {
       {activeTab === 'home' ? <header className="v3-live-header">
         <button type="button" className="v3-live-brand" aria-label="プロフィール編集" onClick={openPlayerProfile}>{validAvatar(playerProfile.profile?.avatar)?<span className="mkt-home-avatar"><img src={playerProfile.profile.avatar} alt="プロフィール写真"/></span>:<span className="v15-logo"><Crown aria-hidden="true"/></span>}<span className="v15-brand-copy"><strong>MKT WORLD</strong><small>MOVE TO EARN</small></span></button>
         <button type="button" className="v3-live-notice" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
+        <button type="button" className="v3-live-profile" aria-label="プロフィール" onClick={openPlayerProfile}><User aria-hidden="true"/></button>
         <button type="button" className="v3-live-settings" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
       </header> : activeTab === 'sneakers' ? null : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">

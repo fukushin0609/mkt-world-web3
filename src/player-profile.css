@@ -42,3 +42,50 @@
 .mkt250-settings-sheet>div:first-child h4{font-family:Georgia,serif;letter-spacing:.06em;color:#9b7441;}
 .mkt250-settings-sheet .mkt-sakura-wallet-setting{padding:12px;border-radius:16px;background:#fff8fc;border:1px solid #e7bfd2;}
 .mkt250-settings-sheet .mkt-sakura-wallet-setting button{margin-top:8px;min-height:40px;border-radius:18px;background:linear-gradient(#f392bc,#c53d7c);color:white;padding:8px 14px;font-weight:700;}
+
+
+/* No.285 Home header controls */
+[data-mkt-home="true"] .v3-live-header {
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) repeat(3,36px)!important;
+ align-items:center!important;
+ gap:5px!important;
+}
+[data-mkt-home="true"] .v3-live-header > .v3-live-brand {
+ min-width:0!important;
+ width:100%!important;
+}
+[data-mkt-home="true"] .v3-live-header .v15-brand-copy {
+ min-width:0!important;
+}
+[data-mkt-home="true"] .v3-live-header .v15-brand-copy strong {
+ font-size:clamp(12px,4vw,19px)!important;
+ white-space:nowrap!important;
+}
+[data-mkt-home="true"] .v3-live-header .v15-brand-copy small {
+ font-size:clamp(7px,2vw,10px)!important;
+}
+[data-mkt-home="true"] .v3-live-header > button:not(.v3-live-brand) {
+ position:relative!important;
+ inset:auto!important;
+ width:36px!important;
+ height:36px!important;
+ min-width:36px!important;
+ padding:0!important;
+ display:grid!important;
+ place-items:center!important;
+ border-radius:50%!important;
+ background:linear-gradient(#fff,#fae2ea)!important;
+ border:1px solid #d88aa8!important;
+ color:#78334f!important;
+ opacity:1!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+}
+[data-mkt-home="true"] .v3-live-header > button:not(.v3-live-brand) svg {
+ width:19px!important;
+ height:19px!important;
+ display:block!important;
+ visibility:visible!important;
+ opacity:1!important;
+}

@@ -128,3 +128,11 @@ main:has(> .mkt-market-sakura){padding:0 9px 12px!important;}
     padding-right: 5px !important;
   }
 }
+
+
+/* No.285 Market header: no scroll following */
+body:has(main .mkt-market-sakura) header.mkt-sakura-header {
+ position:relative!important;
+ inset:auto!important;
+ transform:none!important;
+}
