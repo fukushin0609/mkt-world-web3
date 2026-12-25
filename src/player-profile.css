@@ -42,3 +42,33 @@
 .mkt250-settings-sheet>div:first-child h4{font-family:Georgia,serif;letter-spacing:.06em;color:#9b7441;}
 .mkt250-settings-sheet .mkt-sakura-wallet-setting{padding:12px;border-radius:16px;background:#fff8fc;border:1px solid #e7bfd2;}
 .mkt250-settings-sheet .mkt-sakura-wallet-setting button{margin-top:8px;min-height:40px;border-radius:18px;background:linear-gradient(#f392bc,#c53d7c);color:white;padding:8px 14px;font-weight:700;}
+
+
+/* No.280 Home header: three aligned controls */
+[data-mkt-home="true"] .v3-live-header > button.v3-live-profile {
+ position:relative!important;
+ inset:auto!important;
+ transform:none!important;
+ display:grid!important;
+ place-items:center!important;
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ flex-shrink:0!important;
+ aspect-ratio:1;
+}
+[data-mkt-home="true"] .v3-live-header > button.v3-live-profile > svg {
+ display:block!important;
+ visibility:visible!important;
+ opacity:1!important;
+ stroke:currentColor!important;
+}
+[data-mkt-home="true"] .v3-live-header {
+ gap:5px!important;
+}
+[data-mkt-home="true"] .v3-live-header .v15-brand-copy strong {
+ font-size:clamp(12px,4.4vw,20px)!important;
+}
+[data-mkt-home="true"] .v3-live-header .v15-brand-copy small {
+ font-size:clamp(7px,2vw,10px)!important;
+}
