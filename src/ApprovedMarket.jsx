@@ -35,7 +35,7 @@ export default function ApprovedMarket({children,studioSession,studioGetAuth,stu
     studioGetAuth={studioGetAuth}
     studioUrl={studioUrl}
    />
-  </>:<><ExplorationCatalog/>
+  </>:<><ExplorationCatalog serverUrl={studioUrl}/>
   </>}
  </section>;
 }

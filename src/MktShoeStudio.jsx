@@ -10,6 +10,8 @@ import MktStudioLibrary
 import './mkt-studio-library.css';
 import './mkt-factory-studio.css';
 import MktPartsStudio from './MktPartsStudio.jsx';
+import ExplorationMarketAdmin from './ExplorationMarketAdmin.jsx';
+import './exploration-catalog.css';
 
 const ranks=[
  'COMMON','UNCOMMON','RARE',
@@ -256,7 +258,7 @@ export default function MktShoeStudio({
    {[
     ['create','新規制作'],
     ['saved','保存済み'],
-    ['publish','出品管理'],['legacy','非表示管理']
+    ['publish','出品管理'],['legacy','非表示管理'],['parts-market','パーツ出品']
    ].map(([id,label])=>
     <button key={id}
      type="button"
@@ -374,6 +376,7 @@ export default function MktShoeStudio({
    <MktStudioLibrary request={request}/>
   }
 
+  {tab==='parts-market'&&<ExplorationMarketAdmin request={request}/>}
   {tab==='legacy'&&
     <LegacyManager request={request}/>}
    {tab==='publish'&&
