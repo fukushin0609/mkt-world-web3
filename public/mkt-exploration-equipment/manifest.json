@@ -1,0 +1,302 @@
+[
+  {
+    "attribute": "boost",
+    "level": 1,
+    "image": "boost-01.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 2,
+    "image": "boost-02.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 3,
+    "image": "boost-03.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 4,
+    "image": "boost-04.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 5,
+    "image": "boost-05.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 6,
+    "image": "boost-06.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 7,
+    "image": "boost-07.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 8,
+    "image": "boost-08.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 9,
+    "image": "boost-09.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 10,
+    "image": "boost-10.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 11,
+    "image": "boost-11.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 12,
+    "image": "boost-12.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 13,
+    "image": "boost-13.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 14,
+    "image": "boost-14.webp"
+  },
+  {
+    "attribute": "boost",
+    "level": 15,
+    "image": "boost-15.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 1,
+    "image": "radar-01.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 2,
+    "image": "radar-02.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 3,
+    "image": "radar-03.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 4,
+    "image": "radar-04.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 5,
+    "image": "radar-05.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 6,
+    "image": "radar-06.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 7,
+    "image": "radar-07.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 8,
+    "image": "radar-08.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 9,
+    "image": "radar-09.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 10,
+    "image": "radar-10.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 11,
+    "image": "radar-11.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 12,
+    "image": "radar-12.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 13,
+    "image": "radar-13.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 14,
+    "image": "radar-14.webp"
+  },
+  {
+    "attribute": "radar",
+    "level": 15,
+    "image": "radar-15.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 1,
+    "image": "resonance-01.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 2,
+    "image": "resonance-02.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 3,
+    "image": "resonance-03.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 4,
+    "image": "resonance-04.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 5,
+    "image": "resonance-05.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 6,
+    "image": "resonance-06.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 7,
+    "image": "resonance-07.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 8,
+    "image": "resonance-08.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 9,
+    "image": "resonance-09.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 10,
+    "image": "resonance-10.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 11,
+    "image": "resonance-11.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 12,
+    "image": "resonance-12.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 13,
+    "image": "resonance-13.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 14,
+    "image": "resonance-14.webp"
+  },
+  {
+    "attribute": "resonance",
+    "level": 15,
+    "image": "resonance-15.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 1,
+    "image": "ward-01.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 2,
+    "image": "ward-02.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 3,
+    "image": "ward-03.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 4,
+    "image": "ward-04.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 5,
+    "image": "ward-05.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 6,
+    "image": "ward-06.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 7,
+    "image": "ward-07.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 8,
+    "image": "ward-08.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 9,
+    "image": "ward-09.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 10,
+    "image": "ward-10.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 11,
+    "image": "ward-11.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 12,
+    "image": "ward-12.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 13,
+    "image": "ward-13.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 14,
+    "image": "ward-14.webp"
+  },
+  {
+    "attribute": "ward",
+    "level": 15,
+    "image": "ward-15.webp"
+  }
+]

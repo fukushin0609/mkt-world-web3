@@ -137,6 +137,8 @@ export async function gameApi(url, path, body = {}, token) {
     return previewGameApi(path, body, token);
   }
   const allowed = [
+    '/exploration/equipment',
+    '/exploration/fusion',
     '/spending/status',
     '/spending/prepare',
     '/spending/submit',

@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {catalog,effectLabel,TYPES} from './exploration-catalog.mjs';
+test('60 distinct assets',()=>{assert.equal(catalog().length,60);assert.equal(new Set(catalog().map(x=>x.art)).size,60);for(const t of TYPES)assert.equal(catalog(t).length,15)});
+test('filters and effects',()=>{assert.equal(catalog('all',15).length,4);assert.equal(catalog('radar',15)[0].art,'radar-15.webp');assert.equal(effectLabel('radar',15),'探索値 +30');assert.equal(effectLabel('vitality',15),'最大HP +75');assert.equal(catalog('bad').length,0);assert.equal(effectLabel('boost',16),'')});

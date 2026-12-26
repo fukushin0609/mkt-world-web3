@@ -251,7 +251,7 @@ export default function MktShoeStudio({
    <p>世界にひとつのシューズを創造する</p>
   </header>
 
-  <MktPartsStudio request={request}/>
+  <p style={{fontSize:12}}>旧パーツ画像生成は終了しました（保存済みデータは保持）。</p>
   <nav className="mkt-factory-tabs">
    {[
     ['create','新規制作'],

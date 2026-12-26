@@ -1,0 +1,43 @@
+import React,{useEffect,useRef,useState} from 'react';
+import ExplorationFusion from './ExplorationFusion.jsx';
+import ShoeEquipment from './ShoeEquipment.jsx';
+import {explorationArt} from './exploration-equipment.mjs';
+import {effectLabel} from './exploration-catalog.mjs';
+const TYPES=['boost','radar','vitality','ward'];
+const NAMES=['Boost','Radar','Vitality','Ward'];
+export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,request,enabled,walking}){
+ const [data,setData]=useState(null),[slot,setSlot]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const live=useRef(0),locked=useRef(false),context=useRef(null);
+ context.current={session,shoeAssetId,enabled,walking,getAuth,request};
+ async function run(action,itemId,index){
+  const c=context.current,auth=c.getAuth();
+  if(!c.enabled||!auth||!auth.token||auth.token!==c.session?.token||auth.expires<=Date.now()||locked.current||(action!=='list'&&c.walking))return;
+  const seq=++live.current;locked.current=true;setBusy(true);setMessage('');
+  const valid=()=>live.current===seq&&context.current.enabled&&context.current.shoeAssetId===c.shoeAssetId&&context.current.getAuth()===auth;
+  try{
+   const next=await c.request(auth.url,'/exploration/equipment',{action,shoeAssetId:c.shoeAssetId,...(itemId?{itemId,slot:index}:{})},auth.token);
+   if(!valid())return;
+   if(next?.shoeAssetId!==c.shoeAssetId||!Array.isArray(next.items)||!Array.isArray(next.inventory))throw Error('INVALID_RESPONSE');
+   setData(next);
+  }catch(e){if(valid()){setData(null);setMessage('装備データを取得できません。接続状態を確認して再読み込みしてください。');}}
+  finally{if(live.current===seq){locked.current=false;setBusy(false);}}
+ }
+ useEffect(()=>{live.current++;locked.current=false;setData(null);setSlot(null);setBusy(false);setMessage('');if(enabled)void run('list');return()=>{live.current++;locked.current=false;};},[enabled,shoeAssetId,session?.token]);
+ const visible=enabled?data:null;
+ const items=visible?.items||[];
+ const selected=items.find(x=>x.slot===slot);
+ const candidates=slot===null?[]:(visible?.inventory||[]).filter(x=>x.type===TYPES[slot]&&x.shoe_asset_id===null&&explorationArt(x));
+ return <div><ShoeEquipment items={items} disabled={!visible||busy||walking} onSelectSlot={index=>setSlot(slot===index?null:index)}/>
+ {visible&&<p style={{fontSize:12}}>最大HP（装備込み・計算値）: {100+(visible.maxHPBonus||0)}</p>}
+ {visible&&<div style={{fontSize:12,display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:4}}>{TYPES.map((t,i)=>{const x=items.find(v=>v.type===t);return <span key={t}>{NAMES[i]}：{x?effectLabel(t,x.level):'未装備'}</span>})}<small style={{gridColumn:'1 / -1'}}>装備性能は計算上の値です。適用状況・HP消耗・探索報酬は未開放です。</small></div>}
+ {enabled&&<button type="button" disabled={busy} onClick={()=>void run('list')}>装備情報を更新</button>}
+ {message&&<p role="status">{message}</p>}
+ {visible&&slot!==null&&<section aria-label={`${NAMES[slot]} 装備選択`} style={{padding:10,background:'#fff0f6',borderRadius:12,color:'#945677'}}>
+ <strong>{NAMES[slot]} 装備選択</strong><button type="button" onClick={()=>setSlot(null)}> 閉じる</button>
+ {selected&&<p><button type="button" disabled={busy||walking} onClick={()=>void run('unequip',selected.id,slot)}>装備解除</button></p>}
+ {candidates.length===0&&<p>装備できる所有パーツがありません。</p>}
+ {candidates.map(x=><button key={x.id} type="button" disabled={busy||walking} onClick={()=>void run(selected?'replace':'equip',x.id,slot)} style={{display:'inline-flex',flexDirection:'column',alignItems:'center',padding:6}}><img src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(x)}`} alt={`${NAMES[slot]} Lv.${x.level}`} width="64" height="64" loading="lazy"/>Lv.{x.level} {selected?'交換':'装備'}</button>)}
+ </section>}
+ {visible&&<ExplorationFusion key={session?.token} inventory={visible.inventory} session={session} getAuth={getAuth} request={request} walking={walking} busy={busy} onRefresh={()=>run('list')}/>}
+ </div>;
+}

@@ -7,6 +7,7 @@ import {
 } from "./shoe-equipment-view.mjs";
 
 import "./shoe-equipment.css";
+import { explorationArt } from "./exploration-equipment.mjs";
 
 const icons = {
   cushion:"M3 13 Q12 4 21 13 L20 18 Q12 22 4 18Z",
@@ -83,7 +84,11 @@ export default function ShoeEquipment({
             }}
           >
             <div className="mkt-equipment-icon">
-              <PartIcon type={item?.type}/>
+              {explorationArt(item) ? (
+                <img src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(item)}`}
+                  alt={`${item.label} Lv.${item.level}`} loading="lazy" decoding="async"
+                  style={{width:"100%",height:"100%",maxWidth:80,maxHeight:80,objectFit:"contain"}} />
+              ) : <PartIcon type={item?.type}/>}
               {item?.compatibility && (
                 <span
                   className="mkt-equipment-rank"

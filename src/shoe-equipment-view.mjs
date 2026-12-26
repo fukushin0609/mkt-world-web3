@@ -1,3 +1,5 @@
+import { explorationArt, EXPLORATION_NAMES, EXPLORATION_COLORS } from "./exploration-equipment.mjs";
+
 export const RARITY_COLORS = Object.freeze({
   COMMON:"#9ca3af",
   UNCOMMON:"#55aa81",
@@ -29,16 +31,16 @@ export function buildEquipmentSlots(items = []) {
         !Number.isInteger(item.slot) ||
         item.slot < 0 ||
         item.slot > 3 ||
-        !Object.hasOwn(PART_NAMES,item.type) ||
-        !Object.hasOwn(RARITY_COLORS,item.rarity) ||
+        (!explorationArt(item) && (!Object.hasOwn(PART_NAMES,item.type) ||
+        !Object.hasOwn(RARITY_COLORS,item.rarity))) ||
         slots[item.slot]) {
       continue;
     }
 
     slots[item.slot] = {
       ...item,
-      label:PART_NAMES[item.type],
-      color:RARITY_COLORS[item.rarity]
+      label:explorationArt(item) ? EXPLORATION_NAMES[item.type] : PART_NAMES[item.type],
+      color:explorationArt(item) ? EXPLORATION_COLORS[item.type] : RARITY_COLORS[item.rarity]
     };
   }
 

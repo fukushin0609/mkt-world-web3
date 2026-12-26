@@ -35,6 +35,7 @@ import MktShoeStudio from "./MktShoeStudio.jsx";
 import {useContext as usePremiumContext} from 'react';
 import {PremiumGachaConnection} from './premium-gacha-connection.js';
 import ShoeEquipment from "./ShoeEquipment.jsx";
+import ExplorationEquipmentPanel from "./ExplorationEquipmentPanel.jsx";
 import ShoeGrowth from './ShoeGrowth.jsx';
 import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
@@ -3810,9 +3811,14 @@ routePoints={gpsSession.routePoints}
       <span>{equippedSneakerId === shoe.nftId
         ? '装備解除' : 'シューズを装備する'}</span>
     </button></div></div></div>
-    <ShoeEquipment
-      items={[]}
-      disabled={true}
+    <ExplorationEquipmentPanel
+      key={JSON.stringify([gameSession?.wallet, shoe.nftId, network])}
+      shoeAssetId={shoe.nftId}
+      session={gameSession}
+      getAuth={()=>gameSessionRef.current}
+      request={gameApi}
+      enabled={network === 'devnet' && walletState.connected && gameSession?.wallet === walletState.publicKey}
+      walking={gpsSession.active}
     />
     <ShoeGrowth profile={shoeProfile} busy={profileBusy} balance={playerStats.mkwBalance} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)} mode="stats"/>
     <section className="v219-forge" aria-label="シューズを強化する">
