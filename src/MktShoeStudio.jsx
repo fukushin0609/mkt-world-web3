@@ -9,6 +9,7 @@ import MktStudioLibrary
 
 import './mkt-studio-library.css';
 import './mkt-factory-studio.css';
+import MktPartsStudio from './MktPartsStudio.jsx';
 
 const ranks=[
  'COMMON','UNCOMMON','RARE',
@@ -250,6 +251,7 @@ export default function MktShoeStudio({
    <p>世界にひとつのシューズを創造する</p>
   </header>
 
+  <MktPartsStudio request={request}/>
   <nav className="mkt-factory-tabs">
    {[
     ['create','新規制作'],
