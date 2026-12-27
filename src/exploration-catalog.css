@@ -1,1 +1,10 @@
  .mkt-explore-catalog{padding:8px 4px;color:#75415e}.mkt-explore-filters{display:flex;gap:8px;margin-bottom:8px}.mkt-explore-filters label{flex:1;min-width:0;font-size:12px}.mkt-explore-filters select{display:block;width:100%;background:#fff5fa;color:#75415e;border:1px solid #e9b9d0;border-radius:8px;padding:6px}.mkt-explore-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mkt-explore-grid article{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:6px 2px;border:1px solid;border-radius:12px;background:rgba(255,244,250,.94);text-align:center;font-size:12px}.mkt-explore-grid img{width:100%;height:auto;max-width:96px;aspect-ratio:1;object-fit:contain}.mkt-explore-grid small{font-size:10px;overflow-wrap:anywhere}.mkt-explore-grid strong{font-size:12px}
+/* No.393: parts catalog only */
+.mkt-explore-catalog{padding:4px 2px 8px;border-radius:12px;background:radial-gradient(ellipse at 5% 0%,#fff7e5 0%,transparent 45%),radial-gradient(ellipse at 95% 75%,#f0d9fa 0%,transparent 48%),linear-gradient(145deg,#fff0f4,#f8dce7 55%,#fff6e8);}
+.mkt-explore-catalog .mkt-explore-filters{gap:4px;margin-bottom:4px}
+.mkt-explore-catalog .mkt-explore-grid{gap:4px;grid-template-columns:repeat(3,minmax(0,1fr));}
+.mkt-explore-catalog .mkt-explore-grid article{box-sizing:border-box;padding:5px 3px 6px;gap:2px;border-radius:10px;background:radial-gradient(ellipse at 50% 43%,#ffffff 0%,#fffaf6 34%,#fae8f2 78%,#f4dbe9 100%);box-shadow:inset 0 0 0 2px #fff9,0 2px 5px #79516a16;min-height:0;}
+.mkt-explore-catalog .mkt-explore-grid article img{display:block;width:100%;max-width:144px;height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto;image-rendering:auto;}
+.mkt-explore-catalog .mkt-explore-grid article strong{font-size:12px;line-height:1.2;}
+.mkt-explore-catalog .mkt-parts-level{font-size:11px;line-height:1.2;color:#75415e;background:#fff9;border:1px solid #dcb5c7;border-radius:20px;padding:1px 9px;}
+.mkt-explore-catalog .mkt-explore-grid article small{font-size:10px;line-height:1.3;}
