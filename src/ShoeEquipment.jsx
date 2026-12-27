@@ -55,10 +55,10 @@ export default function ShoeEquipment({
   return (
     <section
       className="mkt-equipment"
-      aria-label="シューズ装備"
+      aria-label="アイテム装備"
     >
       <header className="mkt-equipment-header">
-        <strong className="mkt-art-plate equipment-title-art"><img src={jewelEquipmentArt} alt="" aria-hidden="true"/><span className="mkt-plate-label">シューズ装備</span></strong>
+        <strong className="mkt-art-plate equipment-title-art"><img src={jewelEquipmentArt} alt="" aria-hidden="true"/><span className="mkt-plate-label">アイテム装備</span></strong>
         <span>{count}/4</span>
       </header>
 
@@ -88,7 +88,7 @@ export default function ShoeEquipment({
                 <img src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(item)}`}
                   alt={`${item.label} Lv.${item.level}`} loading="lazy" decoding="async"
                   style={{width:"100%",height:"100%",maxWidth:80,maxHeight:80,objectFit:"contain"}} />
-              ) : <PartIcon type={item?.type}/>}
+              ) : (item ? <PartIcon type={item?.type}/> : <EmptyEquipmentMark slot={index}/>)}
               {item?.compatibility && (
                 <span
                   className="mkt-equipment-rank"
@@ -124,4 +124,34 @@ export default function ShoeEquipment({
       )}
     </section>
   );
+}
+
+
+function EmptyEquipmentMark({ slot }) {
+ const paths = [
+  <polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" />,
+  <g>
+   <circle cx="12" cy="12" r="9.5" />
+   <path d="M16.5 7.5 14 14 7.5 16.5 10 10Z" />
+  </g>,
+  <path d="M12 21 4 13C-2 6 7 0 12 7C17 0 26 6 20 13Z" />,
+  <path d="M12 2 21 6V12C21 17 17 20 12 23C7 20 3 17 3 12V6Z" />
+ ];
+
+ return (
+  <svg
+   viewBox="0 0 24 24"
+   width="36"
+   height="36"
+   fill="none"
+   stroke="#cc80a3"
+   strokeWidth="1.65"
+   strokeLinecap="round"
+   strokeLinejoin="round"
+   aria-hidden="true"
+   style={{display:"block",flexShrink:0}}
+  >
+   {paths[slot]}
+  </svg>
+ );
 }
