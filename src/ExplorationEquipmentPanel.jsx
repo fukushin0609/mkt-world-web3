@@ -3,6 +3,7 @@ import ExplorationFusion from './ExplorationFusion.jsx';
 import ShoeEquipment from './ShoeEquipment.jsx';
 import {explorationArt} from './exploration-equipment.mjs';
 import {effectLabel} from './exploration-catalog.mjs';
+import {equipmentAuth,canClaimTestSet} from './exploration-test-ui.mjs';
 const TYPES=['boost','radar','vitality','ward'];
 const NAMES=['Boost','Radar','Vitality','Ward'];
 export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,request,enabled,walking}){
@@ -11,9 +12,10 @@ export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,r
  context.current={session,shoeAssetId,enabled,walking,getAuth,request};
  async function run(action,itemId,index){
   const c=context.current,auth=c.getAuth();
-  if(!c.enabled||!auth||!auth.token||auth.token!==c.session?.token||auth.expires<=Date.now()||locked.current||(action!=='list'&&c.walking))return;
+  if(!c.enabled||!equipmentAuth(auth,c.session)||locked.current||(action!=='list'&&c.walking))return;
+  if(action==='claimTestSet'&&!canClaimTestSet(data))return;
   const seq=++live.current;locked.current=true;setBusy(true);setMessage('');
-  const valid=()=>live.current===seq&&context.current.enabled&&context.current.shoeAssetId===c.shoeAssetId&&context.current.getAuth()===auth;
+  const valid=()=>live.current===seq&&context.current.enabled&&context.current.shoeAssetId===c.shoeAssetId&&context.current.session===c.session&&context.current.getAuth()===auth&&equipmentAuth(auth,c.session);
   try{
    const next=await c.request(auth.url,'/exploration/equipment',{action,shoeAssetId:c.shoeAssetId,...(itemId?{itemId,slot:index}:{})},auth.token);
    if(!valid())return;
@@ -22,7 +24,7 @@ export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,r
   }catch(e){if(valid()){setData(null);setMessage('装備データを取得できません。接続状態を確認して再読み込みしてください。');}}
   finally{if(live.current===seq){locked.current=false;setBusy(false);}}
  }
- useEffect(()=>{live.current++;locked.current=false;setData(null);setSlot(null);setBusy(false);setMessage('');if(enabled)void run('list');return()=>{live.current++;locked.current=false;};},[enabled,shoeAssetId,session?.token]);
+ useEffect(()=>{live.current++;locked.current=false;setData(null);setSlot(null);setBusy(false);setMessage('');if(enabled)void run('list');return()=>{live.current++;locked.current=false;};},[enabled,shoeAssetId,session]);
  const visible=enabled?data:null;
  const items=visible?.items||[];
  const selected=items.find(x=>x.slot===slot);
@@ -31,6 +33,8 @@ export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,r
  {visible&&<p style={{fontSize:12}}>最大HP（装備込み・計算値）: {100+(visible.maxHPBonus||0)}</p>}
  {visible&&<div style={{fontSize:12,display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:4}}>{TYPES.map((t,i)=>{const x=items.find(v=>v.type===t);return <span key={t}>{NAMES[i]}：{x?effectLabel(t,x.level):'未装備'}</span>})}<small style={{gridColumn:'1 / -1'}}>装備性能は計算上の値です。適用状況・HP消耗・探索報酬は未開放です。</small></div>}
  {enabled&&<button type="button" disabled={busy} onClick={()=>void run('list')}>装備情報を更新</button>}
+ {canClaimTestSet(visible)&&<button type="button" disabled={busy||walking} onClick={()=>void run('claimTestSet')}>テスト用アイテム4種を取得</button>}
+ {visible?.testMode===true&&<small>管理者テスト・装備効果は無効</small>}
  {message&&<p role="status">{message}</p>}
  {visible&&slot!==null&&<section aria-label={`${NAMES[slot]} 装備選択`} style={{padding:10,background:'#fff0f6',borderRadius:12,color:'#945677'}}>
  <strong>{NAMES[slot]} 装備選択</strong><button type="button" onClick={()=>setSlot(null)}> 閉じる</button>
@@ -38,6 +42,6 @@ export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,r
  {candidates.length===0&&<p>装備できる所有パーツがありません。</p>}
  {candidates.map(x=><button key={x.id} type="button" disabled={busy||walking} onClick={()=>void run(selected?'replace':'equip',x.id,slot)} style={{display:'inline-flex',flexDirection:'column',alignItems:'center',padding:6}}><img src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(x)}`} alt={`${NAMES[slot]} Lv.${x.level}`} width="64" height="64" loading="lazy"/>Lv.{x.level} {selected?'交換':'装備'}</button>)}
  </section>}
- {visible&&<ExplorationFusion key={session?.token} inventory={visible.inventory} session={session} getAuth={getAuth} request={request} walking={walking} busy={busy} onRefresh={()=>run('list')}/>}
+ {visible&&visible.testMode!==true&&<ExplorationFusion key={session?.token} inventory={visible.inventory} session={session} getAuth={getAuth} request={request} walking={walking} busy={busy} onRefresh={()=>run('list')}/>}
  </div>;
 }

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {equipmentAuth,canClaimTestSet} from './exploration-test-ui.mjs';
+const auth={wallet:'wallet',token:'test-token',expires:200};
+const session={wallet:'wallet',expires:200};
+test('public snapshot without bearer token works',()=>assert.equal(equipmentAuth(auth,session,100),true));
+test('wrong wallet rejected',()=>assert.equal(equipmentAuth(auth,{...session,wallet:'other'},100),false));
+test('expired or stale session rejected',()=>{assert.equal(equipmentAuth(auth,session,200),false);assert.equal(equipmentAuth(auth,{...session,expires:300},100),false);});
+test('missing or mismatching bearer rejected',()=>{assert.equal(equipmentAuth({...auth,token:''},session,100),false);assert.equal(equipmentAuth(auth,{...session,token:'other'},100),false);});
+test('claim only on explicit server test permission',()=>{assert.equal(canClaimTestSet({testMode:true,testClaimAvailable:true}),true);for(const d of [null,{}, {testMode:true,testClaimAvailable:false},{testClaimAvailable:true},{testMode:1,testClaimAvailable:true}])assert.equal(canClaimTestSet(d),false);});
