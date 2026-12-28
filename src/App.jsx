@@ -3819,8 +3819,8 @@ routePoints={gpsSession.routePoints}
       request={gameApi}
       enabled={network === 'devnet' && walletState.connected && gameSession?.wallet === walletState.publicKey}
       walking={gpsSession.active}
+      renderStats={equipmentData=><ShoeGrowth profile={shoeProfile} equipmentData={equipmentData} busy={profileBusy} balance={playerStats.mkwBalance} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)} mode="stats"/>}
     />
-    <ShoeGrowth profile={shoeProfile} busy={profileBusy} balance={playerStats.mkwBalance} onAction={(action,attr)=>changeShoeProfile(shoe.nftId,action,attr)} mode="stats"/>
     <section className="v219-forge" aria-label="シューズを強化する">
       <img className="v219-forgeart" src={myShoesForge} alt="" />
       <div className="v219-controls">

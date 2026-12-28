@@ -2,11 +2,11 @@ import React,{useEffect,useRef,useState} from 'react';
 import ExplorationFusion from './ExplorationFusion.jsx';
 import ShoeEquipment from './ShoeEquipment.jsx';
 import {explorationArt} from './exploration-equipment.mjs';
-import {effectLabel} from './exploration-catalog.mjs';
+import {statItemLabel} from './equipment-stat-bonus.mjs';
 import {equipmentAuth,canClaimTestSet} from './exploration-test-ui.mjs';
 const TYPES=['boost','radar','vitality','ward'];
 const NAMES=['Boost','Radar','Vitality','Ward'];
-export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,request,enabled,walking}){
+export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,request,enabled,walking,renderStats}){
  const [data,setData]=useState(null),[slot,setSlot]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const live=useRef(0),locked=useRef(false),context=useRef(null);
  context.current={session,shoeAssetId,enabled,walking,getAuth,request};
@@ -25,13 +25,11 @@ export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,r
   finally{if(live.current===seq){locked.current=false;setBusy(false);}}
  }
  useEffect(()=>{live.current++;locked.current=false;setData(null);setSlot(null);setBusy(false);setMessage('');if(enabled)void run('list');return()=>{live.current++;locked.current=false;};},[enabled,shoeAssetId,session]);
- const visible=enabled?data:null;
+ const visible=enabled&&data?.shoeAssetId===shoeAssetId?data:null;
  const items=visible?.items||[];
  const selected=items.find(x=>x.slot===slot);
  const candidates=slot===null?[]:(visible?.inventory||[]).filter(x=>x.type===TYPES[slot]&&x.shoe_asset_id===null&&explorationArt(x));
- return <div className="mkt-explore-panel"><ShoeEquipment items={items} disabled={!visible||busy||walking} onSelectSlot={index=>setSlot(slot===index?null:index)}/>
- {visible&&<p className="mkt-explore-hp">最大HP（装備込み・計算値）<strong>{100+(visible.maxHPBonus||0)}</strong></p>}
- {visible&&<div className="mkt-explore-effects">{TYPES.map((t,i)=>{const x=items.find(v=>v.type===t);return <span key={t}>{NAMES[i]}：{x?effectLabel(t,x.level):'未装備'}</span>})}<small className="mkt-explore-note">装備性能は計算上の値です。適用状況・HP消耗・探索報酬は未開放です。</small></div>}
+ return <><div className="mkt-explore-panel"><ShoeEquipment items={items} disabled={!visible||busy||walking} onSelectSlot={index=>setSlot(slot===index?null:index)}/>
  {enabled&&<button className="mkt-explore-action" type="button" disabled={busy} onClick={()=>void run('list')}>{busy?'更新中…':'装備情報を更新'}</button>}
  {canClaimTestSet(visible)&&<button className="mkt-explore-action" type="button" disabled={busy||walking} onClick={()=>void run('claimTestSet')}>テスト用アイテム4種を取得</button>}
  {visible?.testMode===true&&<small className="mkt-explore-test-note">管理者テスト・装備効果は無効</small>}
@@ -40,8 +38,8 @@ export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,r
  <strong>{NAMES[slot]} 装備選択</strong><button type="button" onClick={()=>setSlot(null)}> 閉じる</button>
  {selected&&<p><button type="button" disabled={busy||walking} onClick={()=>void run('unequip',selected.id,slot)}>装備解除</button></p>}
  {candidates.length===0&&<p>装備できる所有パーツがありません。</p>}
- {candidates.map(x=><button key={x.id} type="button" disabled={busy||walking} onClick={()=>void run(selected?'replace':'equip',x.id,slot)} style={{display:'inline-flex',flexDirection:'column',alignItems:'center',padding:6}}><img src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(x)}`} alt={`${NAMES[slot]} Lv.${x.level}`} width="64" height="64" loading="lazy"/>Lv.{x.level} {selected?'交換':'装備'}</button>)}
+ {candidates.map(x=><button key={x.id} type="button" disabled={busy||walking} onClick={()=>void run(selected?'replace':'equip',x.id,slot)} style={{display:'inline-flex',flexDirection:'column',alignItems:'center',padding:6}}><img src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(x)}`} alt={NAMES[slot]} width="64" height="64" loading="lazy"/>{statItemLabel(x)} {selected?'交換':'装備'}</button>)}
  </section>}
  {visible&&visible.testMode!==true&&<ExplorationFusion key={session?.token} inventory={visible.inventory} session={session} getAuth={getAuth} request={request} walking={walking} busy={busy} onRefresh={()=>run('list')}/>}
- </div>;
+ </div>{renderStats?.(visible)}</>;
 }

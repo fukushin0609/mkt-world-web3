@@ -86,7 +86,7 @@ export default function ShoeEquipment({
             <div className="mkt-equipment-icon">
               {explorationArt(item) ? (
                 <img className="mkt-exploration-slot-art" src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(item)}`}
-                  alt={`${item.label} Lv.${item.level}`} loading="lazy" decoding="async"
+                  alt={item.label} loading="lazy" decoding="async"
                   style={{width:"100%",height:"100%",maxWidth:80,maxHeight:80,objectFit:"contain"}} />
               ) : (item ? <PartIcon type={item?.type}/> : <EmptyEquipmentMark slot={index}/>)}
               {item?.compatibility && (
@@ -105,11 +105,7 @@ export default function ShoeEquipment({
             <span className="mkt-equipment-name">
               {item?.label || "未装備"}
             </span>
-            <small>
-              {explorationArt(item) ? `Lv.${item.level}` : Number.isFinite(item?.energyBonus)
-                ? `+${item.energyBonus.toFixed(2)} E`
-                : "―"}
-            </small>
+            {!explorationArt(item) && Number.isFinite(item?.energyBonus) && <small>+{item.energyBonus.toFixed(2)} E</small>}
           </button>
         ))}
       </div>

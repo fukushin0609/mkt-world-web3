@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {equipmentStatBonuses,statItemLabel} from './equipment-stat-bonus.mjs';
+const types=['boost','radar','vitality','ward'],attrs=['efficiency','luck','comfort','resilience'];
+const p={assetId:'A',base:Object.fromEntries(attrs.map(k=>[k,30])),stats:Object.fromEntries(attrs.map(k=>[k,99])),points:29};
+const item=(i,level=1)=>({id:String(i),type:types[i],slot:i,level,shoe_asset_id:'A'});
+const d=(items)=>({shoeAssetId:'A',items});
+test('all 60 combinations exact approved formula',()=>{const f=[2,4,6,9,12,16,22,30,40,55,75,100,140,200,300],r=[5,10,20,30,45,60,80,100,130,170,220,300,400,550,750];for(let i=0;i<4;i++)for(let l=1;l<=15;l++)assert.equal(equipmentStatBonuses(p,d([item(i,l)]))[attrs[i]],Math.round((f[l-1]+30*r[l-1]/100)*100)/100);});
+test('base only; no mutation or point spending',()=>{const before=JSON.stringify(p);assert.equal(equipmentStatBonuses(p,d([item(0)] )).efficiency,3.5);assert.equal(JSON.stringify(p),before);});
+test('four correct slots',()=>assert.deepEqual(equipmentStatBonuses(p,d(types.map((_,i)=>item(i)))),Object.fromEntries(attrs.map(k=>[k,3.5]))));
+test('shoe switch and missing response',()=>{assert.deepEqual(equipmentStatBonuses({...p,assetId:'B'},d([item(0)])),{});assert.deepEqual(equipmentStatBonuses(p,null),{});});
+test('unequip and replace',()=>{assert.deepEqual(equipmentStatBonuses(p,d([])),{});assert.equal(equipmentStatBonuses(p,d([item(0,15)])).efficiency,525);});
+test('invalid, duplicate and foreign items',()=>assert.deepEqual(equipmentStatBonuses(p,d([item(0),item(0,15),{...item(1),slot:0},{...item(2),shoe_asset_id:'B'},item(3,16),null])),{efficiency:3.5}));
+test('missing base never uses allocated stats',()=>assert.deepEqual(equipmentStatBonuses({...p,base:{}},d([item(0)])),{}));
+test('market label distinguishes all stages without level',()=>{assert.equal(new Set(Array.from({length:15},(_,i)=>statItemLabel(item(0,i+1)))).size,15);assert.equal(statItemLabel(item(0)),'Efficiency +2 / 基礎 +5%');assert.equal(statItemLabel(item(0,0)),'能力未確認');});
