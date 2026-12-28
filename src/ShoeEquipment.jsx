@@ -106,7 +106,7 @@ export default function ShoeEquipment({
               {item?.label || "未装備"}
             </span>
             <small>
-              {Number.isFinite(item?.energyBonus)
+              {explorationArt(item) ? `Lv.${item.level}` : Number.isFinite(item?.energyBonus)
                 ? `+${item.energyBonus.toFixed(2)} E`
                 : "―"}
             </small>

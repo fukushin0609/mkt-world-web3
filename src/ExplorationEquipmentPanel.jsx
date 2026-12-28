@@ -29,14 +29,14 @@ export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,r
  const items=visible?.items||[];
  const selected=items.find(x=>x.slot===slot);
  const candidates=slot===null?[]:(visible?.inventory||[]).filter(x=>x.type===TYPES[slot]&&x.shoe_asset_id===null&&explorationArt(x));
- return <div><ShoeEquipment items={items} disabled={!visible||busy||walking} onSelectSlot={index=>setSlot(slot===index?null:index)}/>
- {visible&&<p style={{fontSize:12}}>最大HP（装備込み・計算値）: {100+(visible.maxHPBonus||0)}</p>}
- {visible&&<div style={{fontSize:12,display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:4}}>{TYPES.map((t,i)=>{const x=items.find(v=>v.type===t);return <span key={t}>{NAMES[i]}：{x?effectLabel(t,x.level):'未装備'}</span>})}<small style={{gridColumn:'1 / -1'}}>装備性能は計算上の値です。適用状況・HP消耗・探索報酬は未開放です。</small></div>}
- {enabled&&<button type="button" disabled={busy} onClick={()=>void run('list')}>装備情報を更新</button>}
- {canClaimTestSet(visible)&&<button type="button" disabled={busy||walking} onClick={()=>void run('claimTestSet')}>テスト用アイテム4種を取得</button>}
- {visible?.testMode===true&&<small>管理者テスト・装備効果は無効</small>}
+ return <div className="mkt-explore-panel"><ShoeEquipment items={items} disabled={!visible||busy||walking} onSelectSlot={index=>setSlot(slot===index?null:index)}/>
+ {visible&&<p className="mkt-explore-hp">最大HP（装備込み・計算値）<strong>{100+(visible.maxHPBonus||0)}</strong></p>}
+ {visible&&<div className="mkt-explore-effects">{TYPES.map((t,i)=>{const x=items.find(v=>v.type===t);return <span key={t}>{NAMES[i]}：{x?effectLabel(t,x.level):'未装備'}</span>})}<small className="mkt-explore-note">装備性能は計算上の値です。適用状況・HP消耗・探索報酬は未開放です。</small></div>}
+ {enabled&&<button className="mkt-explore-action" type="button" disabled={busy} onClick={()=>void run('list')}>{busy?'更新中…':'装備情報を更新'}</button>}
+ {canClaimTestSet(visible)&&<button className="mkt-explore-action" type="button" disabled={busy||walking} onClick={()=>void run('claimTestSet')}>テスト用アイテム4種を取得</button>}
+ {visible?.testMode===true&&<small className="mkt-explore-test-note">管理者テスト・装備効果は無効</small>}
  {message&&<p role="status">{message}</p>}
- {visible&&slot!==null&&<section aria-label={`${NAMES[slot]} 装備選択`} style={{padding:10,background:'#fff0f6',borderRadius:12,color:'#945677'}}>
+ {visible&&slot!==null&&<section className="mkt-explore-picker" aria-label={`${NAMES[slot]} 装備選択`} style={{padding:10,background:'#fff0f6',borderRadius:12,color:'#945677'}}>
  <strong>{NAMES[slot]} 装備選択</strong><button type="button" onClick={()=>setSlot(null)}> 閉じる</button>
  {selected&&<p><button type="button" disabled={busy||walking} onClick={()=>void run('unequip',selected.id,slot)}>装備解除</button></p>}
  {candidates.length===0&&<p>装備できる所有パーツがありません。</p>}
