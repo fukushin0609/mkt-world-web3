@@ -942,3 +942,11 @@ button.v219-equip[data-equipped="no"] {
 .myshoes-v206-main .mkt-v20 .v20-card>.v20-growth .v20-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
 .myshoes-v206-main .mkt-v20 .v20-art.classic-art>small{display:block;}
 @media(max-width:340px){.myshoes-v206-main .v136-tools{gap:3px!important;}.myshoes-v206-main .v136-tools button{width:27px!important;height:27px!important;}.myshoes-v206-main .v136-tools svg{width:16px!important;height:16px!important;}}
+
+/* No.489: fit exploration art inside the existing shoe slot. */
+.myshoes-v206-main .mkt-v20 .mkt-equipment-icon { overflow: hidden; min-width: 0; }
+.myshoes-v206-main .mkt-v20 .mkt-equipment-icon > img.mkt-exploration-slot-art {
+  position: absolute; inset: 7%; width: 86% !important; height: 86% !important;
+  max-width: none !important; max-height: none !important;
+  object-fit: contain; display: block; margin: 0 !important;
+}

@@ -85,7 +85,7 @@ export default function ShoeEquipment({
           >
             <div className="mkt-equipment-icon">
               {explorationArt(item) ? (
-                <img src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(item)}`}
+                <img className="mkt-exploration-slot-art" src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(item)}`}
                   alt={`${item.label} Lv.${item.level}`} loading="lazy" decoding="async"
                   style={{width:"100%",height:"100%",maxWidth:80,maxHeight:80,objectFit:"contain"}} />
               ) : (item ? <PartIcon type={item?.type}/> : <EmptyEquipmentMark slot={index}/>)}
