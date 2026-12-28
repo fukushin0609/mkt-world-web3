@@ -36,7 +36,7 @@ import {useContext as usePremiumContext} from 'react';
 import {PremiumGachaConnection} from './premium-gacha-connection.js';
 import ShoeEquipment from "./ShoeEquipment.jsx";
 import ExplorationEquipmentPanel from "./ExplorationEquipmentPanel.jsx";
-import ShoeGrowth from './ShoeGrowth.jsx';
+import ShoeGrowth, { ShoeOverviewGauges } from './ShoeGrowth.jsx';
 import { smoothDisplaySpeed } from './game-speed-smoothing.js';
 import WalkingScreen, { unlockWalkSound, WalkResult } from './WalkingScreen.jsx';
 import { createPortal as createWalkPortal } from 'react-dom';
@@ -3772,35 +3772,7 @@ routePoints={gpsSession.routePoints}
   </div>
 )}
 <div className="v20-info mkt-balanced-info"><p><b>{shoeProfile?.rarity || shoe.rarity}</b> <b>Lv.{shoeProfile?.level ?? shoe.level}/30</b></p>
-<div className="flex items-center gap-3">
-  <span className="text-sm font-semibold whitespace-nowrap">
-    <span className="mkt-dura-label"><svg aria-hidden="true" className="clean-shield" viewBox="0 0 24 24"><path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z" fill="#f6b4d2" stroke="#b95482" strokeWidth="1.6"/><path d="M12 7v8M8 11h8" stroke="white" strokeLinecap="round" strokeWidth="2"/></svg>耐久値</span><span className="mkt-dura-value">{durability ?? '--'}/100</span>
-  </span>
-  <div
-    className="flex-1 h-3 rounded-full bg-pink-100 overflow-hidden"
-    role="progressbar"
-    aria-label="シューズ耐久値"
-    aria-valuemin={0}
-    aria-valuemax={100}
-    aria-valuenow={durability ?? undefined}
-  >
-    <div
-      className="h-full rounded-full transition-all duration-500"
-      style={{
-        width: `${Math.max(0, Math.min(100, durability ?? 0))}%`,
-        backgroundColor:
-          durability == null
-            ? '#D1D5DB'
-            : durability > 50
-              ? '#F5A3C7'
-              : durability > 25
-                ? '#F5A3C7'
-                : '#F5A3C7'
-      }}
-    />
-  </div>
-</div>
-
+<ShoeOverviewGauges profile={shoeProfile} durability={durability}/>
 
       <div className="mkt-v134-equip"><button
       onClick={() => saveEquippedSneaker(

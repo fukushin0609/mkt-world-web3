@@ -52,6 +52,8 @@ export default function ShoeEquipment({
 }) {
   const slots = buildEquipmentSlots(items);
   const count = slots.filter(Boolean).length;
+  const displayNames = ['Efficiency','Luck','Fever','Durability'];
+  const displayColors = ['#b58b24','#43865c','#d57b32','#487eae'];
 
   return (
     <section
@@ -64,11 +66,11 @@ export default function ShoeEquipment({
       </header>
 
       <div className="mkt-equipment-slots">
-        {(explorationOrder ? [0,1,3,2] : [0,1,2,3]).map(index => {const item=slots[index];return (
+        {[0,1,2,3].map(index => {const item=slots[index];return (
           <button
             key={index}
             type="button"
-            className="mkt-equipment-slot"
+            className="mkt-equipment-slot" data-mkt512-explore={explorationOrder ? "yes" : undefined}
             disabled={
               disabled ||
               typeof onSelectSlot !== "function"
@@ -81,7 +83,7 @@ export default function ShoeEquipment({
             }
             style={{
               "--part-color":
-                item?.color || "#c5a6b8"
+                (explorationOrder ? displayColors[index] : item?.color) || "#c5a6b8"
             }}
           >
             <div className="mkt-equipment-icon">
@@ -89,7 +91,7 @@ export default function ShoeEquipment({
                 <img className="mkt-exploration-slot-art" src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(item)}`}
                   alt={item.label} loading="lazy" decoding="async"
                   style={{width:"100%",height:"100%",maxWidth:80,maxHeight:80,objectFit:"contain"}} />
-              ) : (item ? <PartIcon type={item?.type}/> : <EmptyEquipmentMark slot={index}/>)}
+              ) : (item ? <PartIcon type={item?.type}/> : <EmptyEquipmentMark slot={index} modern={explorationOrder}/>)}
               {item?.compatibility && (
                 <span
                   className="mkt-equipment-rank"
@@ -104,9 +106,9 @@ export default function ShoeEquipment({
               )}
             </div>
             <span className="mkt-equipment-name">
-              {item?.label || "未装備"}
+              {explorationOrder ? displayNames[index] : (item?.label || "未装備")}
             </span>
-            <small hidden={!!explorationArt(item)}>
+            <small hidden={explorationOrder || !!explorationArt(item)}>
               {explorationArt(item) ? null : Number.isFinite(item?.energyBonus)
                 ? `+${item.energyBonus.toFixed(2)} E`
                 : "―"}
@@ -128,7 +130,7 @@ export default function ShoeEquipment({
 }
 
 
-function EmptyEquipmentMark({ slot }) {
+function EmptyEquipmentMark({ slot, modern }) {
  const paths = [
   <polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" />,
   <g>
@@ -152,7 +154,7 @@ function EmptyEquipmentMark({ slot }) {
    aria-hidden="true"
    style={{display:"block",flexShrink:0}}
   >
-   {paths[slot]}
+   {modern ? [<g><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></g>,<g><path d="M12 13C2 17 1 6 7 6c-1-6 10-6 10 0 6 0 5 11-5 7Z"/><path d="M12 12v9"/></g>,<path d="M12 2c3 6 1 7 5 9 1-2 2-3 2-4 5 8 0 15-7 15S1 15 7 8c0 4 3 4 3 1z"/>,paths[3]][slot] : paths[slot]}
   </svg>
  );
 }
