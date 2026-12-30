@@ -5,12 +5,15 @@
 ### 完了
 - `npm test` と通信遮断、ビルド・テスト用 CI、`CLAUDE.md`、`.gitignore`
 - テスト 161 件成功（ローカル）、ビルド成功
+- GitHub への反映（`claude/peaceful-tesla-cytmig`）
+- GitHub 上の CI 成功（`1ffb5f1`: ビルド成功、テスト 161 件成功）
+- Fever 廃止と Bonus の確定仕様を `CLAUDE.md` に記録
 
-### 未完了
-- GitHub への反映（プッシュが権限不足の 403 で失敗した場合）
-- GitHub 上の CI の結果確認
+### 未確認
+- Render 側の自動デプロイ設定（このリポジトリからは確認できない）
+- ウォレット接続後の画面、実機 GPS、送金、ガチャ
 
-### 再開手順
-1. https://claude.ai/connect-github で接続し、Claude GitHub App をリポジトリに入れる。
-2. `git push -u origin claude/peaceful-tesla-cytmig`
-3. GitHub Actions の「CI (build and test only)」の結果を確認する。
+### 次の工程の候補（指示があるまで着手しない）
+- ランキングの期間タブ画像の 404 修正
+- main のブランチ保護（所有者による GitHub の設定）
+- Bonus の倍率、抽選確率、最低歩行距離の確定
