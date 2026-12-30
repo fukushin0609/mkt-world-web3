@@ -47,7 +47,8 @@ export default function ShoeEquipment({
   items = [],
   energyBonus = null,
   onSelectSlot,
-  disabled = false
+  disabled = false,
+  explorationOrder = false
 }) {
   const slots = buildEquipmentSlots(items);
   const count = slots.filter(Boolean).length;
@@ -63,7 +64,7 @@ export default function ShoeEquipment({
       </header>
 
       <div className="mkt-equipment-slots">
-        {slots.map((item,index) => (
+        {(explorationOrder ? [0,1,3,2] : [0,1,2,3]).map(index => {const item=slots[index];return (
           <button
             key={index}
             type="button"
@@ -86,7 +87,7 @@ export default function ShoeEquipment({
             <div className="mkt-equipment-icon">
               {explorationArt(item) ? (
                 <img className="mkt-exploration-slot-art" src={`${import.meta.env.BASE_URL}mkt-exploration-equipment/${explorationArt(item)}`}
-                  alt={`${item.label} Lv.${item.level}`} loading="lazy" decoding="async"
+                  alt={item.label} loading="lazy" decoding="async"
                   style={{width:"100%",height:"100%",maxWidth:80,maxHeight:80,objectFit:"contain"}} />
               ) : (item ? <PartIcon type={item?.type}/> : <EmptyEquipmentMark slot={index}/>)}
               {item?.compatibility && (
@@ -105,13 +106,13 @@ export default function ShoeEquipment({
             <span className="mkt-equipment-name">
               {item?.label || "未装備"}
             </span>
-            <small>
-              {explorationArt(item) ? `Lv.${item.level}` : Number.isFinite(item?.energyBonus)
+            <small hidden={!!explorationArt(item)}>
+              {explorationArt(item) ? null : Number.isFinite(item?.energyBonus)
                 ? `+${item.energyBonus.toFixed(2)} E`
                 : "―"}
             </small>
           </button>
-        ))}
+        );})}
       </div>
 
       {Number.isFinite(energyBonus) && (
