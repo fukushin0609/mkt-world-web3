@@ -4,7 +4,7 @@ import ShoeEquipment from './ShoeEquipment.jsx';
 import {explorationArt} from './exploration-equipment.mjs';
 import {equipmentAuth,canClaimTestSet} from './exploration-test-ui.mjs';
 const TYPES=['boost','radar','vitality','ward'];
-const NAMES=['Efficiency','Luck','Fever','Durability'];
+const NAMES=['Efficiency','Luck','Bonus','Durability'];
 export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,request,enabled,walking}){
  const [data,setData]=useState(null),[slot,setSlot]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const live=useRef(0),locked=useRef(false),context=useRef(null);

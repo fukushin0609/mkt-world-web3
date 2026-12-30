@@ -1,0 +1,143 @@
+/* MKT WORLD 共通デザインシステム（桜・ピンク・パールゴールド）。
+   全画面の色・角丸・影・ボタン・カード・見出し・ダイアログ・ナビをここで定義する。
+   レアリティの外枠色はこのファイルでは指定しない。 */
+:root{
+  --mkt-ink:#4a2237; --mkt-ink-soft:#7d5a6b;
+  --mkt-rose:#c63d79; --mkt-rose-deep:#97275a; --mkt-pink:#ec78a7; --mkt-blush:#fde6ef;
+  --mkt-gold:#c9a262; --mkt-gold-soft:#ecd7ac;
+  --mkt-pearl:linear-gradient(150deg,#ffffff 0%,#fff6fa 55%,#fbeaf2 100%);
+  --mkt-jewel:linear-gradient(180deg,#f59cc2 0%,#e2659c 46%,#c63d79 54%,#a92d66 100%);
+  --mkt-r-card:22px; --mkt-r-inner:16px; --mkt-r-pill:999px;
+  --mkt-shadow:0 8px 24px #97275a17, inset 0 1px 0 #fff;
+  --mkt-gap:12px; --mkt-icon-btn:40px; --mkt-nav-h:66px;
+  --mkt-font:"Noto Sans JP","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
+  --mkt-font-title:"Noto Serif JP","Noto Serif","Hiragino Mincho ProN",Georgia,serif;
+}
+html{background:#fff5f8;overflow-x:clip}
+body{font-family:var(--mkt-font);color:var(--mkt-ink);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#root{overflow-x:clip}
+#root [data-mkt-home]{font-family:var(--mkt-font);color:var(--mkt-ink);padding-bottom:calc(var(--mkt-nav-h) + 22px + env(safe-area-inset-bottom,0px))}
+#root button:focus-visible,#root select:focus-visible,#root input:focus-visible{outline:2px solid var(--mkt-rose);outline-offset:2px}
+#root button:not(:disabled):active{transform:scale(.97)}
+#root button:disabled{cursor:not-allowed}
+#root .mkt-dev-banner{font-size:10px;line-height:1.45;padding:4px 10px}
+
+/* ヘッダー: 通知・プロフィール・設定は全ページ同じ大きさと質感 */
+#root [data-mkt-home] :is(.v3-live-header button:not(.v3-live-brand),.mkt-shoe-tools-v198 button,.mkt-sakura-header button[aria-label]){
+  width:var(--mkt-icon-btn)!important;height:var(--mkt-icon-btn)!important;min-width:var(--mkt-icon-btn)!important;flex:0 0 var(--mkt-icon-btn)!important;
+  display:grid!important;place-items:center;padding:0!important;border-radius:50%!important;
+  background:var(--mkt-pearl)!important;border:1px solid var(--mkt-gold-soft)!important;color:var(--mkt-rose-deep)!important;
+  box-shadow:0 3px 10px #97275a1f,inset 0 1px 0 #fff!important}
+#root [data-mkt-home] :is(.v3-live-header button:not(.v3-live-brand),.mkt-shoe-tools-v198 button,.mkt-sakura-header button[aria-label]) svg{width:20px!important;height:20px!important;stroke-width:1.7}
+
+#root .rr-v198 .rv-title .rv-refresh{width:var(--mkt-icon-btn)!important;height:var(--mkt-icon-btn)!important;min-width:var(--mkt-icon-btn)!important;background:var(--mkt-pearl)!important;border-color:var(--mkt-gold-soft)!important;color:var(--mkt-rose-deep)!important;top:-46px!important;right:calc(3 * var(--mkt-icon-btn) + 30px)!important}
+
+/* 下部ナビ */
+#root [data-mkt-home] nav[aria-label="Main Navigation"]{background:#fffafdf2!important;border-top:1px solid var(--mkt-gold-soft)!important;box-shadow:0 -6px 22px #97275a14!important}
+#root [data-mkt-home] .mkt-six-nav{background:transparent!important;border:0!important;box-shadow:none;padding:4px 6px max(4px,env(safe-area-inset-bottom,0px));gap:2px}
+#root [data-mkt-home] .mkt-six-nav .mkt-nav-item{min-height:56px;border-radius:18px!important;color:var(--mkt-ink-soft);background:transparent;box-shadow:none}
+#root [data-mkt-home] .mkt-six-nav .mkt-nav-item[aria-current="page"]{background:linear-gradient(160deg,#ffeaf3,#f7c4db)!important;color:var(--mkt-rose-deep)!important;box-shadow:inset 0 1px 0 #fff,0 0 0 1px var(--mkt-gold-soft)!important}
+#root [data-mkt-home] .mkt-nav-icon{background:transparent;color:inherit}
+
+/* カード */
+#root :is(.premium-v1-wallet,.mkt-missions,[aria-label="歩行・報酬記録"]) :is(section,article,div)[class*="bg-white"]{
+  background:var(--mkt-pearl)!important;border:1px solid var(--mkt-gold-soft)!important;border-radius:var(--mkt-r-card)!important;box-shadow:var(--mkt-shadow)!important}
+
+/* 主要ボタン */
+#root [data-mkt-home] button[class*="bg-[#EC78A7]"],#root [data-mkt-home] main button[class*="from-[#EC78A7]"]:not(.mkt-nav-item):not(.mkt-sakura-controls>button){
+  background:var(--mkt-jewel)!important;color:#fff!important;border:1px solid var(--mkt-gold)!important;border-radius:var(--mkt-r-pill)!important;
+  box-shadow:0 6px 14px #a92d6638,inset 0 1px 1px #ffffffa6!important;text-shadow:0 1px 2px #6d123c66}
+#root [data-mkt-home] button[class*="bg-[#EC78A7]"]:disabled{filter:saturate(.45);opacity:.55}
+
+/* 見出し: 画像の装飾プレートは非表示にし、金の罫線の見出しへ統一（画像ファイルは保持） */
+#root .myshoes-v206-main .mkt-art-plate{display:flex!important;align-items:center;gap:8px;width:max-content!important;max-width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;margin:0 0 6px!important;padding:0 0 0 4px!important;position:static!important;transform:none!important;background:none!important;font:700 17px/1.4 var(--mkt-font-title);color:var(--mkt-rose-deep)}
+#root .myshoes-v206-main .mkt-art-plate>img{display:none!important}
+#root .myshoes-v206-main .mkt-art-plate::before{content:"";flex:none;width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(135deg,#fff3d4,var(--mkt-gold));box-shadow:0 0 0 2px #fff,0 0 0 3px var(--mkt-gold-soft)}
+#root .myshoes-v206-main .mkt-art-plate .mkt-plate-label{display:block!important;position:static!important;inset:auto!important;transform:none!important;width:auto!important;margin:0!important;padding:0 0 2px!important;border-bottom:2px solid var(--mkt-gold-soft);font:inherit!important;color:var(--mkt-rose-deep)!important;text-shadow:none!important;white-space:nowrap}
+#root .myshoes-v206-main h2.mkt-art-plate .mkt-plate-label{white-space:normal;overflow-wrap:anywhere}
+#root .myshoes-v206-main .mkt-art-plate small{font-size:11px;color:var(--mkt-ink-soft);font-weight:600}
+
+/* シューズ: 装備ボタン（装備中=白地、未装備=ピンク） */
+#root .myshoes-v206-main .mkt-v20 .mkt-v134-equip button.v219-equip[data-equipped]{display:flex!important;align-items:center;justify-content:center;aspect-ratio:auto!important;width:100%!important;min-height:46px!important;border-radius:999px!important;border:1px solid var(--mkt-gold)!important;background:var(--mkt-jewel)!important;box-shadow:0 6px 14px #a92d6638,inset 0 1px 1px #ffffffa6!important;padding:0 8px!important}
+#root .myshoes-v206-main .mkt-v20 .mkt-v134-equip button.v219-equip[data-equipped]>span{transform:none;font-size:14px;text-shadow:0 1px 2px #6d123c80}
+#root .myshoes-v206-main .mkt-v20 .mkt-v134-equip button.v219-equip[data-equipped="yes"]{background:var(--mkt-pearl)!important}
+#root .myshoes-v206-main .mkt-v20 .mkt-v134-equip button.v219-equip[data-equipped="yes"]>span{color:var(--mkt-rose-deep);text-shadow:none}
+#root .myshoes-v206-main .mkt-v20 .mkt-v134-equip button.v219-equip[data-equipped="yes"]>span::before{content:"✓ 装備中・";color:#2f7a54}
+
+/* アイテム装備枠: 4枠同寸 */
+#root .myshoes-v206-main .mkt-explore-panel .mkt-explore-action{border-radius:var(--mkt-r-pill);min-height:40px}
+#root .myshoes-v206-main .mkt-explore-picker{border:1px solid var(--mkt-gold-soft)!important;border-radius:var(--mkt-r-inner)!important;background:var(--mkt-pearl)!important}
+#root .myshoes-v206-main .mkt-explore-picker button{min-height:40px;min-width:40px}
+#root .myshoes-v206-main .v20-stats button{min-height:40px}
+
+/* Bonus（蓄積ゲージなし） */
+.mkt-bonus-flame{display:inline-block;vertical-align:-.15em;flex:none}
+#root .mkt-bonus-medallion{display:grid;place-items:center}
+#root .mkt-bonus-face{width:90%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:radial-gradient(circle at 38% 25%,#fff,#fff3e9 68%,#ffdcbc);border:3px solid #fff;box-shadow:0 0 0 1px #efbd8f,0 5px 12px #b4561c2b}
+#root .mkt-bonus-face small{font:700 11px/1.2 var(--mkt-font);color:#9c4612}
+#root .mkt-bonus-face strong{font:800 14px/1.2 var(--mkt-font);color:var(--mkt-ink)}
+#root .myshoes-v206-main .mkt512-bonus p{margin:0;font-size:10px;line-height:1.4;color:var(--mkt-ink-soft)}
+
+/* ホーム */
+#root .mkt-v3 .v3-live-name-button h2{font-family:var(--mkt-font-title)!important;letter-spacing:.04em;color:var(--mkt-rose-deep)!important}
+#root .mkt-v3 .v3-live-hero .mkt-sakura-controls>button .v3-live-start-art{width:min(78%,290px)!important;margin-inline:auto!important;display:block}
+
+/* マーケット */
+#root .mkt-market-sakura .mkt-market-hero{width:min(84%,360px)!important;max-height:180px!important;height:auto;object-fit:contain;margin:0 auto!important}
+#root .mkt-market-sakura .amkt-switch{max-width:380px;margin-inline:auto!important}
+#root .studio-market header h2{font-family:var(--mkt-font-title);color:var(--mkt-rose-deep)}
+#root .studio-market header p,#root .studio-market header small{display:block;margin:2px 0;font-size:10px;line-height:1.45;color:var(--mkt-ink-soft)}
+#root .studio-market .studio-filters{border-radius:var(--mkt-r-inner);border:1px solid var(--mkt-gold-soft);background:var(--mkt-pearl);padding:8px 10px;box-shadow:var(--mkt-shadow)}
+#root .studio-market .studio-filters select{min-height:40px;border-radius:var(--mkt-r-pill);border-color:var(--mkt-gold-soft)}
+
+/* ランキング: タイトルを小さくして順位情報を上に出す */
+#root .rr-v198 .rv-title{width:100%!important;height:21cqw!important;aspect-ratio:auto!important}
+#root .rr-v198 .rv-title img{width:82%!important;height:100%!important;margin:0 auto!important;object-fit:contain!important}
+#root .rr-v198 .rv-list p{white-space:normal;overflow-wrap:anywhere;padding:8px 14px}
+
+/* ウォレット */
+#root .premium-v1-wallet{display:flex;flex-direction:column;gap:var(--mkt-gap)}
+#root .premium-v1-wallet>*{margin:0!important}
+#root .mkt-wallet-card{position:relative;overflow:hidden;border-radius:26px;padding:16px;color:#fff;background:linear-gradient(135deg,#7d1f4d 0%,#b83a74 52%,#e58db2 100%);border:1px solid var(--mkt-gold-soft);box-shadow:0 14px 30px #7d1f4d40,inset 0 1px 0 #ffffff66}
+#root .mkt-wallet-card::after{content:"✿";position:absolute;right:-10px;bottom:-38px;font-size:132px;line-height:1;color:#ffffff1c;pointer-events:none}
+#root .mkt-wallet-label{font:700 11px/1.4 var(--mkt-font);letter-spacing:.08em;color:#ffe8bd}
+#root .mkt-wallet-balance{display:flex;align-items:baseline;gap:6px;margin:6px 0 2px;font:800 30px/1.15 var(--mkt-font);font-variant-numeric:tabular-nums}
+#root .mkt-wallet-balance small{font-size:13px;color:#ffe8bd}
+#root .mkt-wallet-note{font-size:10px;color:#ffe3ef}
+#root .mkt-wallet-address{margin:10px 0;padding:8px 10px;border-radius:12px;background:#ffffff1f;border:1px solid #ffffff3d;font:600 11px/1.6 ui-monospace,monospace;word-break:break-all;user-select:all}
+#root .mkt-wallet-card .mkt-wallet-tools{display:flex;gap:8px;position:relative;z-index:1}
+#root .mkt-wallet-card .mkt-wallet-tools button{min-height:40px;min-width:40px;padding:0 16px;border-radius:var(--mkt-r-pill);background:#fff!important;color:var(--mkt-rose-deep)!important;border:1px solid var(--mkt-gold-soft)!important;text-shadow:none!important;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+#root .premium-v1-wallet .mkt-segment{padding:4px;border-radius:var(--mkt-r-pill)!important;max-width:none;width:100%;gap:4px}
+#root .premium-v1-wallet .mkt-segment button{min-height:44px;line-height:1.3;border-radius:var(--mkt-r-pill)}
+#root .premium-v1-wallet .mkt-segment button[aria-pressed="true"]{background:var(--mkt-jewel)!important;color:#fff!important;box-shadow:0 4px 10px #a92d6638,inset 0 1px 1px #fff8}
+#root .premium-v1-wallet .mkt-segment button small{display:block;font-size:9px;font-weight:600;opacity:.85}
+#root .premium-v1-wallet .mkt-wallet-actions button{background:var(--mkt-pearl)!important;border:1px solid var(--mkt-gold-soft)!important;border-radius:var(--mkt-r-inner)!important;box-shadow:var(--mkt-shadow);min-height:84px}
+#root .premium-v1-wallet .mkt-wallet-actions button>div{background:var(--mkt-jewel);border:1px solid var(--mkt-gold)}
+#root .premium-v1-wallet .mkt-wallet-actions button>div svg{color:#fff}
+#root .mkt-devtools{border:1px dashed #b9a2ad;border-radius:var(--mkt-r-inner);background:#ffffffb3;padding:0 10px}
+#root .mkt-devtools>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--mkt-ink-soft);cursor:pointer;list-style:none}
+#root .mkt-devtools>summary::before{content:"DEV";font-size:9px;letter-spacing:.08em;padding:2px 6px;border-radius:6px;background:#ece4e8;color:#5f4a55}
+#root .mkt-devtools[open]{padding-bottom:10px}
+#root .mkt-devtools>section{box-shadow:none!important}
+
+/* ダイアログ・通知・設定・購入確認 */
+#root div.fixed.inset-0>div[class*="bg-white"],#root .studio-overlay>.rarity-card,#root .mkt-profile-sheet{
+  border-radius:26px!important;box-shadow:0 22px 50px #4a223740,inset 0 1px 0 #fff!important}
+#root div.fixed.inset-0>div[class*="bg-white"]{background:var(--mkt-pearl)!important;border:1px solid var(--mkt-gold)!important;max-height:min(88dvh,100%);overflow-y:auto;overscroll-behavior:contain}
+#root div.fixed.inset-0>div[class*="bg-white"] :is(h3,h4){font-family:var(--mkt-font-title);color:var(--mkt-rose-deep)}
+#root div.fixed.inset-0>div[class*="bg-white"] button[class~="w-8"]{width:40px!important;height:40px!important;flex:none;border:1px solid var(--mkt-gold-soft)}
+
+/* エラー・読み込み */
+#root :is([role="alert"],[role="status"]){overflow-wrap:anywhere}
+#root .myshoes-v206-main>[role="alert"],#root main>div>p[role="alert"]{padding:10px 12px;border-radius:var(--mkt-r-inner);background:#fff1f3;border:1px solid #f0b8c4;color:#8f1f3d;font-size:12px}
+.mkt-loading{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:0;background:#fff5f8f2;color:#97275a;font:700 13px var(--mkt-font,system-ui)}
+.mkt-loading::before{content:"✿";font-size:46px;color:#ec78a7;animation:mkt-spin 1.6s linear infinite}
+@keyframes mkt-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.mkt-loading::before{animation:none}#root button:not(:disabled):active{transform:none}}
+
+/* ウォレット残高行: 狭い画面でも名称と数量が崩れないようにする */
+#root .premium-v1-wallet .divide-y>div{gap:8px}
+#root .premium-v1-wallet .divide-y>div>div{min-width:0}
+#root .premium-v1-wallet .divide-y>div>div>div:last-child>div{flex-wrap:wrap;row-gap:2px;column-gap:6px}
+#root .premium-v1-wallet .divide-y>div>span{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+#root div.fixed.inset-0 button[type="submit"],#root div.fixed.inset-0 input+button{white-space:nowrap;flex:none}

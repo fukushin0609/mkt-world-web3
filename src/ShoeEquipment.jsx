@@ -52,7 +52,7 @@ export default function ShoeEquipment({
 }) {
   const slots = buildEquipmentSlots(items);
   const count = slots.filter(Boolean).length;
-  const displayNames = ['Efficiency','Luck','Fever','Durability'];
+  const displayNames = ['Efficiency','Luck','Bonus','Durability'];
   const displayColors = ['#b58b24','#43865c','#d57b32','#487eae'];
 
   return (

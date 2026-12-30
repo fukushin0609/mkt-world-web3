@@ -117,13 +117,15 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
   const pos=(x,y,w,h)=>({left:`${x/709*100}%`,top:`${y/412*100}%`,width:`${w/709*100}%`,...(h?{height:`${h/412*100}%`}:{})});
   const days=p=>Number.isFinite(p?.streak)?`${p.streak}日`:'—';
   const hd=import.meta.env.BASE_URL+'ranking-v183/';
+  // CSS変数内の相対URLはCSSの場所が基準になるため、ページ基準の絶対URLにする。
+  const cssUrl=name=>typeof document==='undefined'?hd+name:new URL(hd+name,document.baseURI).href;
   const value=p=>activeMetric==='mkw'?
     (Number.isFinite(p?.earnedMKW)?
       p.earnedMKW.toLocaleString('en-US',{
         minimumFractionDigits:2,
         maximumFractionDigits:2
       })+' MKW':'—'):!p?'—':period==='streak'?days(p):Number.isFinite(p.distanceMeters)?`${(p.distanceMeters/1000).toFixed(2)} km`:'—';
-  return <section className="rr-page rr-v5 rr-v198" style={{'--ranking-bg':`url(${hd}background.webp)`}}>
+  return <section className="rr-page rr-v5 rr-v198" style={{'--ranking-bg':`url(${cssUrl('background.webp')})`}}>
     <div className="rv-title"><img src={hd+'title.webp'} alt="RANKING MKT WORLD"/><button className="rv-refresh" onClick={()=>setRefresh(v=>v+1)} aria-label="ランキング更新"><RefreshCw size={17}/></button></div>
     <div className="rv-metric">
       <button aria-pressed={activeMetric==='mkw'}
@@ -136,7 +138,7 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
       </button>
     </div>
     <div className="rv-period-background rv-hd-period"
-       style={{'--ranking-tabs':`url(${hd}tabs.webp)`}}>
+       style={{'--ranking-tabs':`url(${cssUrl('tabs.webp')})`}}>
       <div className="rv-season">
       {period==='streak'?'継続日数':
        `${label} ${activeMetric==='mkw'?'MKW獲得':'歩行距離'}`}ランキング

@@ -24,6 +24,7 @@ import myShoesForge from "./myshoes-v219-forge.png";
 import SakuraGauge from './SakuraGauge.jsx';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
+import BonusMedallion from './BonusMedallion.jsx';
 import './sakura-v3/live.css';
 import sakuraStart from './sakura-v3/start.webp';
 import sakuraMission from './sakura-v3/mission.webp';
@@ -3210,7 +3211,7 @@ function syncSakuraLabelCanvas(event) {
         }}
       />
 
-      <div className="relative z-10 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center p-2">開発プレビュー・Devnetテスト送金・Swap｜Spending入出金は1人用テストサーバー接続時のみ。NFT売買・報酬配布は未実装。実資金を送らないでください。</div>
+      <div className="mkt-dev-banner relative z-10 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center p-2">開発プレビュー・Devnetテスト送金・Swap｜Spending入出金は1人用テストサーバー接続時のみ。NFT売買・報酬配布は未実装。実資金を送らないでください。</div>
       {/* Toast Notification Banner */}
       {toastBanner && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md">
@@ -3520,13 +3521,13 @@ onClick={() => {
 <div className="v3-live-meters"><div className="mkt-sakura-meters">
 <div><SakuraV3Gauge label="エナジー" value={playerStats.currentEnergy} max={playerStats.maxEnergy} energy />
 {walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && <button type="button" onClick={()=>setShowSettingsModal(true)} className="text-xs text-rose-600 underline">同期を確認</button>}</div>
-<SakuraV3Gauge label="耐久値" value={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} max={100}/><SakuraV3Gauge label="フィーバー" value={playerStats.fever?.active?100:playerStats.fever?.percent} max={100} fever multiplier={playerStats.fever?.multiplier} active={playerStats.fever?.active}/></div></div>
+<SakuraV3Gauge label="耐久値" value={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} max={100}/><BonusMedallion/></div></div>
 <button type="button" className="v3-live-mission" onClick={()=>setActiveTab('mission')}><img src={sakuraMission} alt="今月のミッション 今日もコツコツ歩行"/></button>
 
             {/* REAL GPS LIVE TELEMETRY PANEL (When GPS Walk is Active) */}
 
 {walkResult && createWalkPortal(
-  <WalkResult result={walkResult} fever={playerStats.fever} onClose={()=>setWalkResult(null)}/>,document.body
+  <WalkResult result={walkResult} onClose={()=>setWalkResult(null)}/>,document.body
 )}
 <NetworkNotice
   active={gpsSession.active}
@@ -3561,7 +3562,6 @@ routePoints={gpsSession.routePoints}
     totalBalance={playerStats.mkwBalance}
     todayMkw={playerStats.todayMkw}
     todayLimit={playerStats.dailyLimitMKW}
-    fever={playerStats.fever}
     durability={playerStats.serverShoeDurability}
     shoe={equippedSneaker ? {
       ...equippedSneaker,
@@ -4191,76 +4191,67 @@ routePoints={gpsSession.routePoints}
             ------------------------------------------------------------------ */}
         {activeTab === 'wallet' && (
           <div className="premium-v1-page premium-v1-wallet space-y-5">
-            <DevnetBalanceLookup />
             {/* Top Segmented Toggle: Spending vs Vault */}
-            <div className="bg-white/90 p-1.5 rounded-full border border-[#F5B8D0] grid grid-cols-2 max-w-md mx-auto shadow-xs">
+            <div className="mkt-segment bg-white/90 p-1.5 rounded-full border border-[#F5B8D0] grid grid-cols-2 max-w-md mx-auto shadow-xs">
               <button
                 onClick={() => setWalletSubTab('spending')}
+                aria-pressed={walletSubTab === 'spending'}
                 className={`py-2.5 rounded-full text-xs font-extrabold transition ${
                   walletSubTab === 'spending'
                     ? 'bg-gradient-to-r from-[#F9D5E5] to-[#F5B8D0] text-[#49333F] shadow-xs'
                     : 'text-[#49333F]/65 hover:text-[#49333F]'
                 }`}
               >
-                {t.spending} (アプリ内アカウント)
+                {t.spending}<small>アプリ内アカウント</small>
               </button>
               <button
                 onClick={() => setWalletSubTab('vault')}
+                aria-pressed={walletSubTab === 'vault'}
                 className={`py-2.5 rounded-full text-xs font-extrabold transition ${
                   walletSubTab === 'vault'
                     ? 'bg-gradient-to-r from-[#F9D5E5] to-[#F5B8D0] text-[#49333F] shadow-xs'
                     : 'text-[#49333F]/65 hover:text-[#49333F]'
                 }`}
               >
-                {t.vault} (オンチェーンウォレット)
+                {t.vault}<small>オンチェーンウォレット</small>
               </button>
             </div>
 
-            {/* Wallet Address & RPC Status Bar */}
-            <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-bold text-[#EC78A7]">
-                  {walletSubTab === 'spending'
-                    ? 'SPENDING ACCOUNT (プログラム管理型アプリ内台帳)'
-                    : `VAULT ACCOUNT (${SOLANA_NETWORKS[network].label})`}
-                </p>
-                <p className="text-xs font-mono font-bold text-[#49333F] mt-1 break-all">
-                  {walletState.connected
-                    ? walletState.publicKey
-                    : 'ウォレット未接続 — 接続ボタンからSolanaアカウントを認証してください'}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
+            {/* Wallet card: balance, address, connection */}
+            <div className="mkt-wallet-card">
+              <p className="mkt-wallet-label">
+                {walletSubTab === 'spending'
+                  ? 'SPENDING ACCOUNT (プログラム管理型アプリ内台帳)'
+                  : `VAULT ACCOUNT (${SOLANA_NETWORKS[network].label})`}
+              </p>
+              <p className="mkt-wallet-balance">
+                {walletSubTab === 'spending'
+                  ? spendingText('SOL')
+                  : (walletState.connected && vaultBalances.lastFetched && !vaultBalances.fetchError ? vaultBalances.sol.toFixed(4) : '—')}
+                <small>SOL</small>
+              </p>
+              <p className="mkt-wallet-note">{network === 'devnet' ? 'Devnet テスト残高・金銭的価値なし' : SOLANA_NETWORKS[network].label}</p>
+              <p className="mkt-wallet-address">
+                {walletState.connected
+                  ? walletState.publicKey
+                  : 'ウォレット未接続 — 接続ボタンからSolanaアカウントを認証してください'}
+              </p>
+              <div className="mkt-wallet-tools">
                 {walletState.connected ? (
                   <>
-                    <button
-                      onClick={() => fetchOnChainBalances(walletState.publicKey)}
-                      className="p-2.5 rounded-full bg-[#FFF5F8] border border-[#F5B8D0] hover:bg-[#F9D5E5]/50 transition"
-                      title="残高を再取得"
-                    >
-                      <RefreshCw className="w-4 h-4 text-[#49333F]" />
+                    <button type="button" onClick={() => fetchOnChainBalances(walletState.publicKey)} title="残高を再取得" aria-label="残高を再取得">
+                      <RefreshCw className="w-4 h-4" />
                     </button>
-                    <button
-                      onClick={handleDisconnectWallet}
-                      className="px-3.5 py-2 rounded-full bg-white border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50 transition"
-                    >
-                      切断
-                    </button>
+                    <button type="button" onClick={handleDisconnectWallet}>切断</button>
                   </>
                 ) : (
-                  <button
-                    onClick={() => setShowOnboardingModal(true)}
-                    className="px-4 py-2.5 rounded-full bg-[#EC78A7] text-white text-xs font-bold shadow-sm"
-                  >
-                    {t.connectWallet}
-                  </button>
+                  <button type="button" onClick={() => setShowOnboardingModal(true)}>{t.connectWallet}</button>
                 )}
               </div>
             </div>
 
             {/* 6 Core Wallet Action Buttons (Receive, Transfer, Swap, Buy, Deposit, Withdraw) */}
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+            <div className="mkt-wallet-actions grid grid-cols-3 sm:grid-cols-6 gap-2.5">
               {[
                 { id: 'receive', label: 'Receive', jp: '受取', icon: ArrowDownLeft },
                 { id: 'transfer', label: 'Transfer', jp: '送金', icon: ArrowUpRight },
@@ -4406,6 +4397,10 @@ routePoints={gpsSession.routePoints}
                 </div>
               ))}
             </div>
+            <details className="mkt-devtools">
+              <summary>開発・テスト用ツール（Devnet残高照会）</summary>
+              <DevnetBalanceLookup />
+            </details>
           </div>
         )}
       </main>

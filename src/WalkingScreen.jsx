@@ -1,3 +1,4 @@
+import BonusFlame from './BonusFlame.jsx';
 import resultArtV19 from './sakura-v3/result-v19.webp';
 // MKT NO127: preload result artwork before finishing.
 let resultPreload;
@@ -262,7 +263,7 @@ function useWalkingViewport() {
 
 export default function WalkingScreen({ routePoints = [],
   sessionId, earnedMkw, energyNow, energyMax, elapsedSeconds, speedKmh,
-  steps, distanceKm, totalBalance, todayMkw, todayLimit, durability, fever,
+  steps, distanceKm, totalBalance, todayMkw, todayLimit, durability,
   shoe, paused=false, busy=false, soundEnabled=true, targetKm=2,
   targetSpeedLabel, onPause, onFinish, onMap, statusMessage, gpsAccuracy, gpsSignalAt
 }) {
@@ -346,43 +347,7 @@ const [rewardSoundEnabled,setRewardSoundEnabled] =
       );
     } catch {}
   },[rewardSoundEnabled]);
-  // MKT_FEVER_EFFECT_V182
-  const feverWasActive = useRef(Boolean(fever?.active));
-  useEffect(() => {
-    const active = Boolean(fever?.active);
-    const rising = active && !feverWasActive.current;
-    feverWasActive.current = active;
-    if (!rising || !soundEnabled || !rewardSoundEnabled) return;
 
-    let ctx;
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      ctx = new AudioCtx();
-      if (ctx.state !== 'running') {
-        void ctx.close().catch(() => {});
-        return;
-      }
-      const start = ctx.currentTime;
-      [523.25,659.25,783.99,1046.5].forEach((hz,i)=>{
-        const osc=ctx.createOscillator();
-        const gain=ctx.createGain();
-        const t=start+i*0.09;
-        osc.type='sine';
-        osc.frequency.value=hz;
-        gain.gain.setValueAtTime(0.001,t);
-        gain.gain.exponentialRampToValueAtTime(0.09,t+0.025);
-        gain.gain.exponentialRampToValueAtTime(0.001,t+0.23);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t+0.25);
-        if(i===3) osc.onended=()=>void ctx.close().catch(()=>{});
-      });
-    } catch {
-      if(ctx) void ctx.close().catch(()=>{});
-    }
-  },[fever?.active,soundEnabled,rewardSoundEnabled]);
 
 
   const earnings=useHappyReward(
@@ -560,7 +525,7 @@ const image=ownedDisplayArt(shoe, import.meta.env.BASE_URL) || shoe?.imageUrl;
 
 <div className="mw-summary mw-panel"><img className="mw-mini-coin" src={walkingCoin} alt=""/><div><div className="mw-summary-line"><span>本日の獲得</span><strong>{number(todayMkw)} / {number(todayLimit,0)} MKW</strong><span>{finite(todayMkw)&&finite(todayLimit)?percent(todayMkw,todayLimit)+'%':'—'}</span></div><Bar value={todayMkw} max={todayLimit} label="本日の獲得"/></div></div>
       <div className="mw-summary mw-panel mw-dura"><Icon name="shoe" size={25}/><span>シューズ耐久値</span><Bar value={durability} max={100} gold label="シューズ耐久値"/><strong>{number(durability,0)}/100</strong></div>
-      <div className={`mw-summary mw-panel ${fever?.active?'mkt-fever-glow':''}`} style={{color:'#a65b31'}}><svg width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M8 1 C10 5 15 7 13 11 C11 16 2 15 2 9 C2 6 5 4 5 3 C4 7 7 8 8 1 Z M7 8 C3 12 7 15 9 12 C10 10 8 9 7 8 Z"/></svg><div style={{flex:1}}><div className="mw-summary-line"><span>{fever?.active?`FEVER TIME! ×${Number(fever.multiplier??1).toFixed(2)}`:'フィーバー'}</span><strong>{fever?.active?`${fever.remaining} / 2`:fever?`${fever.percent}%`:'—'}</strong></div><div style={{height:7,borderRadius:8,background:'#f4dfd2',overflow:'hidden'}}><div style={{height:'100%',width:`${fever?.active?fever.remaining*50:fever?.percent??0}%`,background:'linear-gradient(90deg,#ffd5a4,#ed8748)',transition:'width .3s'}}/></div></div></div><div className="mw-controls"><button type="button" className="mw-round" onClick={()=>setMapOpen(true)} disabled={busy}><svg width="27" height="27"
+      <div className="mw-summary mw-panel mw-bonus" style={{color:'#b4561c'}}><BonusFlame size={24}/><div style={{flex:1}}><div className="mw-summary-line"><span>Bonus</span><strong>準備中</strong></div><small>歩行開始時に抽選し、終了時に追加報酬（倍率は未定）</small></div></div><div className="mw-controls"><button type="button" className="mw-round" onClick={()=>setMapOpen(true)} disabled={busy}><svg width="27" height="27"
       viewBox="0 0 32 32"
       fill="none" stroke="currentColor"
       strokeWidth="1.8"
@@ -1100,7 +1065,7 @@ const EXTRA_CSS=`
 .mw-result button{border:1px solid var(--wt-accent);border-radius:22px;background:var(--wt-panel);color:var(--wt-ink);padding:12px 18px;min-height:44px}
 .mw-hp{flex-shrink:0}.mw-hp>span:first-child{color:#d86f8e;font-size:21px;line-height:1}.mw-hp .mw-track>div{background:linear-gradient(#f2b0c0,#cf627e)!important}.mw-result{position:fixed;inset:0;z-index:1100;overflow:auto;background:var(--wt-bg);color:var(--wt-ink);font:14px system-ui,sans-serif;padding:16px}.mw-result-inner{max-width:500px;margin:auto;display:grid;gap:12px;padding-bottom:24px}.mw-result h2,.mw-result p{margin:0;text-align:center}.mw-result-card{border:1px solid var(--wt-accent);border-radius:22px;background:var(--wt-panel);padding:14px;text-align:center}.mw-result-card strong{display:block;font:italic bold 27px Georgia,serif;margin-top:5px}.mw-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mw-result-actions{display:flex;gap:8px;flex-wrap:wrap}.mw-result-actions button{flex:1}.mw-result-history{display:grid;gap:8px}.mw-result-history article{border-bottom:1px solid var(--wt-accent);padding:8px;text-align:left}.mw-result .mw-map-overlay{z-index:1200}
 `;
-export function WalkResult({result,onClose,fever}){
+export function WalkResult({result,onClose}){
  const [map,setMap]=useState(false),[historyOpen,setHistoryOpen]=useState(false),[msg,setMsg]=useState('');
  const key=result.owner?'mkt-walk-history-v1:'+result.owner:null;
  const [history,setHistory]=useState([]);
@@ -1109,13 +1074,11 @@ export function WalkResult({result,onClose,fever}){
  const fields=[['歩行距離',number(result.km,3)+' km'],['経過時間',timeLabel(result.elapsed)],['歩数',finite(result.steps)?Math.floor(result.steps).toLocaleString('ja-JP'):'計測なし'],['平均速度（有効区間）',number(result.speed,1)+' km/h'],['消費エナジー',number(result.energy,2)+' E']];
  const shareText=['MKT WORLD | WALK COMPLETE','今回の獲得: '+number(result.reward,2)+' MKW',...fields.map(([a,b])=>a+': '+b)].join('\n');
  async function share(){try{if(navigator.share){await navigator.share({title:'MKT WORLD',text:shareText});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareText);setMsg('結果をコピーしました。');}else{setMsg('共有非対応です。下の結果テキストをコピーしてください。');}}catch(e){if(e?.name!=='AbortError')setMsg('共有できませんでした。結果テキストをコピーしてください。');}}
- const pct=finite(fever?.percent)?Math.min(100,fever.percent):null;
- const liveFever=fever?.active?100:pct;
- const display=[finite(result.reward)?'+'+number(result.reward,2)+' MKW':'— MKW',...fields.map(f=>f[1]),fever?.active?'100%':pct===null?'—':`${pct}%`];
+ const display=[finite(result.reward)?'+'+number(result.reward,2)+' MKW':'— MKW',...fields.map(f=>f[1])];
  return <section className="mw-result mw-result-v19" style={{'--wt-bg':palette[2],'--wt-panel':palette[3],'--wt-accent':palette[4],'--wt-ink':palette[5]}}> <style>{EXTRA_CSS}</style><style>{RESULT_V19_CSS}</style><div className="mw-result-inner"><div className="rv19-art" aria-label="歩行結果">
  <img className="rv19-bg" src={resultArtV19} alt="桜の歩行完了画面"/>
- {display.map((v,i)=><div key={i} className={'rv19-value rv19-v'+i} aria-label={(i===0?'今回の獲得報酬':i===6?'現在のフィーバー蓄積率':fields[i-1][0])+': '+v}>{v}</div>)}
- <div className="rv19-track" role="progressbar" aria-label="フィーバー蓄積率" aria-valuemin={0} aria-valuemax={100} aria-valuenow={liveFever??undefined}><span style={{width:`${liveFever??0}%`}}/></div>
+ {display.map((v,i)=><div key={i} className={'rv19-value rv19-v'+i} aria-label={(i===0?'今回の獲得報酬':fields[i-1][0])+': '+v}>{v}</div>)}
+ <div className="rv19-bonus"><span><BonusFlame size="1.3em"/> Bonus</span><strong>準備中</strong><small>倍率抽選は未実装です</small></div>
  <button className="rv19-map" type="button" disabled={!result.route?.length} onClick={()=>setMap(true)} aria-label="GPSルートを表示"/>
  <button className="rv19-share" type="button" onClick={share} aria-label="結果を共有"/>
  <button className="rv19-home" type="button" onClick={onClose} aria-label="ホームへ戻る"/>
@@ -1246,6 +1209,8 @@ const RESULT_V19_CSS = `
 .mw-result.mw-result-v19{padding:0;background:#fce3ed;color:#8e164e;overflow:auto;overscroll-behavior:contain}
 .mw-result-v19 .mw-result-inner{max-width:500px;width:100%;gap:8px;padding:0 0 env(safe-area-inset-bottom);margin:0 auto}
 .rv19-art{position:relative;width:100%;aspect-ratio:709/1536;container-type:inline-size;isolation:isolate}
+.rv19-bonus{position:absolute;left:52.6%;top:48.6%;width:42.2%;height:9%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw;border-radius:4.5cqw;border:1px solid #f0c29a;background:linear-gradient(160deg,#fffdfb,#fff0e4);box-shadow:0 1cqw 3cqw #b4561c22,inset 0 1px #fff;color:#9c4612}
+.rv19-bonus span{display:flex;align-items:center;gap:1cqw;font:700 4cqw/1.2 system-ui}.rv19-bonus strong{font:800 4.6cqw/1.2 system-ui}.rv19-bonus small{font:500 2.7cqw/1.2 system-ui;color:#8a6a58}
 .rv19-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .rv19-value{position:absolute;display:flex;align-items:center;justify-content:center;color:#a71958;font:bold italic 7.1cqw Georgia,serif;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
 .rv19-v0{left:33%;top:20.9%;width:49%;height:4.8%;font-size:8cqw}

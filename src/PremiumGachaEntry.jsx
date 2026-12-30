@@ -22,12 +22,8 @@ export default function PremiumGachaEntry(props){
     </PremiumGachaConnection.Provider>
 
     {open&&<Suspense fallback={
-      <button onClick={()=>setOpen(false)}
-        style={{
-          position:'fixed',inset:0,zIndex:9999,
-          background:'#211724',color:'#fff'
-        }}>
-        読み込み中… ×
+      <button type="button" className="mkt-loading" onClick={()=>setOpen(false)}>
+        読み込み中…（タップで閉じる）
       </button>
     }>
       <PremiumGacha
