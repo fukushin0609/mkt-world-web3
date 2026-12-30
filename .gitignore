@@ -1,0 +1,23 @@
+# 依存関係・生成物
+node_modules/
+dist/
+dev-dist/
+coverage/
+
+# 環境変数・秘密情報
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*keypair*.json
+id.json
+
+# ログ・OS・エディタ
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.idea/
+.vscode/

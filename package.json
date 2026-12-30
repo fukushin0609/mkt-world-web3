@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --import ./scripts/test-network-guard.mjs --test tests/*.test.mjs src/*.test.mjs",
     "postinstall": "node scripts/disable-bigint-native.cjs",
     "prebuild": "node scripts/disable-bigint-native.cjs"
   },

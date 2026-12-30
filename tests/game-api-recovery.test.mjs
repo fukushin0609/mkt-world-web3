@@ -13,7 +13,7 @@ import {
 } from '../src/game-walk-checkpoint.js';
 
 const url=
-  'https://mkt-world-fever-test.onrender.com';
+  'https://mkt-world-spending-server.onrender.com';
 
 const token='a'.repeat(64);
 
