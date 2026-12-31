@@ -3,6 +3,7 @@ import React,{useState,useRef,useEffect} from 'react';
 export default function MktStudioLibrary({request}){
  const [items,setItems]=useState([]);
  const [order,setOrder]=useState('newest');
+ const [publicationFilter,setPublicationFilter]=useState('listed');
  const [metadata,setMetadata]=useState({});
  const [supported,setSupported]=useState(false);
  const [next,setNext]=useState(null);
@@ -148,6 +149,13 @@ export default function MktStudioLibrary({request}){
   }
  }
 
+ const publicationGroups={listed:[],unlisted:[],unknown:[]};
+ for(const id of items){
+  const status=metadata[id]?.published;
+  publicationGroups[status===true?'listed':status===false?'unlisted':'unknown'].push(id);
+ }
+ const visibleItems=publicationGroups[publicationFilter];
+ const complete=next===null&&items.length===total;
  const colors={
   COMMON:'#888888',
   UNCOMMON:'#27a66b',
@@ -170,10 +178,20 @@ export default function MktStudioLibrary({request}){
   {opened&&items.length===0&&
    <p>まだ登録されていません。</p>}
 
+  {opened&&<div role="group" aria-label="マーケット出品状態" style={{display:'flex',gap:8,flexWrap:'wrap',margin:'10px 0'}}>
+   {Object.entries({listed:'出品中',unlisted:'未出品',unknown:'状態不明'}).filter(([key])=>key!=='unknown'||publicationGroups.unknown.length>0||publicationFilter==='unknown').map(([key,label])=>
+    <button key={key} type="button" aria-pressed={publicationFilter===key} disabled={busy}
+     style={publicationFilter===key?{background:'#a44b71',color:'#fff',fontWeight:700}:{}}
+     onClick={()=>{setPublicationFilter(key);setPreview(null);setPublicationMessage('');}}>
+     {label}（{publicationGroups[key].length}足）
+    </button>)}
+  </div>}
+  {opened&&!complete&&<p>取得済み {items.length} / {total} 足の分類です。次のページで件数が更新されます。</p>}
+  {opened&&items.length>0&&visibleItems.length===0&&<p>{complete?'該当するシューズはありません。':'取得済みの範囲に該当するシューズはありません。'}</p>}
   <div className="mkt-library-grid">
-   {items.map(id=>{
+   {visibleItems.map(id=>{
     const m=metadata[id];
-    const status=m?.published===true?'公開中':m?.published===false?'非公開':'状態不明';
+    const status=m?.published===true?'出品中':m?.published===false?'未出品':'状態不明';
     const color=m?.published===true?'#16834c':m?.published===false?'#b42332':'#686868';
     return <button style={{border:'2px solid '+color,backgroundColor:color,color:'#fff',whiteSpace:'normal',overflowWrap:'anywhere'}} type="button" key={id}
      disabled={busy}
@@ -200,7 +218,7 @@ export default function MktStudioLibrary({request}){
     <img src={preview.image} alt={preview.name}/>
     <strong>{preview.name}</strong>
     <span>{preview.type}</span>
-    <small>{preview.published===true?'公開済み':preview.published===false?'非公開':'状態不明'}</small>
+    <small>{preview.published===true?'出品中':preview.published===false?'未出品':'状態不明'}</small>
     <div className="mkt-publication-actions">
      <button type="button"
       className="mkt-publish-button"
