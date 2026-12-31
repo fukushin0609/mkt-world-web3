@@ -6,6 +6,7 @@ export default function MktStudioLibrary({request}){
  const [metadata,setMetadata]=useState({});
  const [supported,setSupported]=useState(false);
  const [next,setNext]=useState(null);
+ const [snapshot,setSnapshot]=useState(null);
  const [total,setTotal]=useState(0);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
@@ -28,9 +29,10 @@ export default function MktStudioLibrary({request}){
   setError('');
 
   try{
-   const limit=Math.min(100,Math.max(30,offset+30));
+   const paging=offset>0&&typeof snapshot==='string';
+   const limit=paging?30:Math.min(100,Math.max(30,offset+30));
    const result=await request('/studio/list',{
-    offset:0,limit,details:true,sort
+    offset:paging?offset:0,limit,details:true,sort,snapshot:paging?snapshot:true
    });
 
    if(!Array.isArray(result.ids))
@@ -38,19 +40,24 @@ export default function MktStudioLibrary({request}){
 
    if(!active.current)return;
 
-   setItems([...new Set(result.ids)]);
+   const token=typeof result.snapshot==='string'&&/^[a-f0-9]{64}$/.test(result.snapshot)?result.snapshot:null;
+   if(paging&&(!token||(token!==snapshot&&result.restarted!==true)))
+    throw Error('Snapshot verification failed');
+   const append=paging&&token===snapshot&&result.restarted!==true;
+   setSnapshot(token);
+   setItems(old=>[...new Set([...(append?old:[]),...result.ids])]);
 
    const rows=Array.isArray(result.items)?result.items:[];
    setSupported(Array.isArray(result.items));
-   setMetadata(Object.fromEntries(rows.map(row=>[row.id,row])));
+   setMetadata(old=>({...(append?old:{}),...Object.fromEntries(rows.map(row=>[row.id,row]))}));
    setPreview(old=>{
     if(!old)return old;
     const row=rows.find(row=>row.id===old.id);
-    return row?{...old,published:row.published}:null;
+    return row?{...old,published:row.published}:append?old:null;
    });
    setOrder(sort);
    setTotal(result.total);
-   setNext(limit>=100?null:(result.nextOffset??null));
+   setNext(token?(result.nextOffset??null):limit>=100?null:(result.nextOffset??null));
    setOpened(true);
 
   }catch(e){
@@ -176,7 +183,7 @@ export default function MktStudioLibrary({request}){
    })}
   </div>
 
-  {opened&&total>100&&items.length>=100&&<p>先頭100足を表示しています。全件表示は今後の対応です。</p>}
+  {opened&&!snapshot&&total>100&&items.length>=100&&<p>先頭100足を表示しています。全件表示は今後の対応です。</p>}
 
   {next!==null&&
    <button type="button" disabled={busy}
