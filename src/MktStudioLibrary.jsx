@@ -2,6 +2,9 @@ import React,{useState,useRef,useEffect} from 'react';
 
 export default function MktStudioLibrary({request}){
  const [items,setItems]=useState([]);
+ const [order,setOrder]=useState('newest');
+ const [metadata,setMetadata]=useState({});
+ const [supported,setSupported]=useState(false);
  const [next,setNext]=useState(null);
  const [total,setTotal]=useState(0);
  const [busy,setBusy]=useState(false);
@@ -18,7 +21,7 @@ export default function MktStudioLibrary({request}){
   return ()=>{active.current=false};
  },[]);
 
- async function load(offset=0){
+ async function load(offset=0,sort=order){
   if(lock.current)return;
   lock.current=true;
   setBusy(true);
@@ -26,7 +29,7 @@ export default function MktStudioLibrary({request}){
 
   try{
    const result=await request('/studio/list',{
-    offset,limit:30
+    offset,limit:30,details:true,sort
    });
 
    if(!Array.isArray(result.ids))
@@ -37,6 +40,10 @@ export default function MktStudioLibrary({request}){
    setItems(old=>offset===0?
     result.ids:[...new Set([...old,...result.ids])]);
 
+   const rows=Array.isArray(result.items)?result.items:[];
+   setSupported(Array.isArray(result.items));
+   setMetadata(old=>({...offset===0?{}:old,...Object.fromEntries(rows.map(row=>[row.id,row]))}));
+   setOrder(sort);
    setTotal(result.total);
    setNext(result.nextOffset??null);
    setOpened(true);
@@ -69,7 +76,7 @@ export default function MktStudioLibrary({request}){
       ))
     throw Error('Verification failed');
 
-   if(active.current)setPreview(r);
+   if(active.current)setPreview({...r,published:metadata[id]?.published});
 
   }catch(e){
    if(active.current)
@@ -106,6 +113,7 @@ export default function MktStudioLibrary({request}){
     throw Error('Publication failed');
 
    if(active.current){
+    setMetadata(old=>({...old,[id]:{...old[id],id,published}}));
     setPreview(old=>old?{
      ...old,published
     }:old);
@@ -144,20 +152,23 @@ export default function MktStudioLibrary({request}){
    {busy?'読み込み中…':'保存一覧を更新'}
   </button>
 
-  {opened&&<p>登録済み：{total}足</p>}
+  {opened&&<><p>登録済み：{total}足</p><label>登録日時順 <select value={order} disabled={busy||!supported} onChange={e=>load(0,e.target.value)}><option value="newest">新しい順</option><option value="oldest">古い順</option></select></label>{!supported&&<p>詳細情報の取得にはサーバー更新が必要です。</p>}</>}
   {error&&<p role="alert">{error}</p>}
 
   {opened&&items.length===0&&
    <p>まだ登録されていません。</p>}
 
   <div className="mkt-library-grid">
-   {items.map(id=>
-    <button type="button" key={id}
+   {items.map(id=>{
+    const m=metadata[id];
+    const status=m?.published===true?'公開中':m?.published===false?'非公開':'状態不明';
+    const color=m?.published===true?'#16834c':m?.published===false?'#b42332':'#686868';
+    return <button style={{border:'2px solid '+color,backgroundColor:color,color:'#fff',whiteSpace:'normal',overflowWrap:'anywhere'}} type="button" key={id}
      disabled={busy}
      onClick={()=>restore(id)}>
-     シューズ {id.slice(7,15)}
-    </button>
-   )}
+     <strong>{m?.name||'シューズ'}</strong><br/><small>{id.slice(7,15)} ・ {status}</small>
+    </button>;
+   })}
   </div>
 
   {next!==null&&
