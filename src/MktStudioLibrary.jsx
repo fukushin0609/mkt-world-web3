@@ -43,6 +43,11 @@ export default function MktStudioLibrary({request}){
    const rows=Array.isArray(result.items)?result.items:[];
    setSupported(Array.isArray(result.items));
    setMetadata(old=>({...offset===0?{}:old,...Object.fromEntries(rows.map(row=>[row.id,row]))}));
+   setPreview(old=>{
+    if(!old)return old;
+    const row=rows.find(row=>row.id===old.id);
+    return row?{...old,published:row.published}:offset===0?null:old;
+   });
    setOrder(sort);
    setTotal(result.total);
    setNext(result.nextOffset??null);
@@ -58,9 +63,9 @@ export default function MktStudioLibrary({request}){
  }
 
  async function restore(id){
-  setPublicationMessage('');
-
   if(lock.current)return;
+  setPublicationMessage('');
+  setPreview(null);
   lock.current=true;
   setBusy(true);
   setError('');
@@ -186,10 +191,7 @@ export default function MktStudioLibrary({request}){
     <img src={preview.image} alt={preview.name}/>
     <strong>{preview.name}</strong>
     <span>{preview.type}</span>
-    {typeof preview.published==='boolean'&&
-     <small>
-      {preview.published?'公開済み':'非公開'}
-     </small>}
+    <small>{preview.published===true?'公開済み':preview.published===false?'非公開':'状態不明'}</small>
     <div className="mkt-publication-actions">
      <button type="button"
       className="mkt-publish-button"
