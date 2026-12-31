@@ -228,7 +228,7 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
    .filter(id=>!legacyShown.includes(id))
  );
 
- const pool=[...studioShoes,...extra]
+ const pool=studioShoes
   .filter(s=>!hiddenLegacyIds.has(s.id));
 
  const normal=pool.filter(x=>x.rank!=='LEGENDARY'), rare=pool.filter(x=>x.rank==='LEGENDARY');
@@ -238,12 +238,11 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
  const visiblePublished=
   publishedKey===cacheKey?published:[];
 
- const items=[...visiblePublished,...manual,...display].filter(s=>(rank==='ALL'||rank===s.rank)&&(type==='ALL'||type===s.type));
+ const items=[...visiblePublished,...display].filter(s=>(rank==='ALL'||rank===s.rank)&&(type==='ALL'||type===s.type));
  const url=s=>s.livePublished?s.image:s.id.startsWith("manual-")?`${import.meta.env.BASE_URL}mkt-manual-shoes/${s.file}`:`${import.meta.env.BASE_URL}mkt-studio-preview/${s.id}.webp`;
  if(
-  (!staticReady||readyKey!==cacheKey)
+  readyKey!==cacheKey
   && pool.length===0
-  && manual.length===0
   && visiblePublished.length===0
  )
   return <section
@@ -264,7 +263,7 @@ export default function StudioMarket({studioSession,studioGetAuth,studioUrl}){
   </section>;
 
  return <section className="studio-market" aria-label="シューズマーケット">
- <header><h2>シューズマーケット</h2><p>新デザイン展示（毎時更新・売却ではありません） · {pool.length+manual.length+visiblePublished.length}足 / 1,000種類目標</p><small>画像確認版・NFT未発行・売買未開放。タイプは仮設定です。</small></header>
+ <header><h2>シューズマーケット</h2><p>新デザイン展示（毎時更新・売却ではありません） · {display.length+visiblePublished.length}足 / 1,000種類目標</p><small>画像確認版・NFT未発行・売買未開放。タイプは仮設定です。</small></header>
  {marketBusy&&!published.length&&<span role="status" style={{position:'absolute',width:1,height:1,overflow:'hidden'}}>公開シューズ取得中</span>}
  {marketError&&<p role="alert">{marketError}</p>}
  <div className="studio-filters"><label>レアリティ<select value={rank} onChange={e=>setRank(e.target.value)}><option value="ALL">すべて</option>{ranks.map(r=><option key={r}>{r}</option>)}</select></label><label>タイプ<select value={type} onChange={e=>setType(e.target.value)}><option value="ALL">すべて</option>{types.map(t=><option key={t}>{t}</option>)}</select></label></div>
