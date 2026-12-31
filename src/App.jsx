@@ -23,6 +23,7 @@ import myShoesBanner from "./myshoes-v219-banner.png";
 import myShoesForge from "./myshoes-v219-forge.png";
 import SakuraGauge from './SakuraGauge.jsx';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
+import {useTestShoeDesigns,TestShoeDesignPanel} from './TestShoeDesign.jsx';
 import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
 import './sakura-v3/live.css';
 import sakuraStart from './sakura-v3/start.webp';
@@ -2330,6 +2331,8 @@ const [gpsSession, setGpsSession] = useState({
     () => { const s=ownedSneakers.find(s=>s.nftId===equippedSneakerId); return s ? {...s,...(playerStats.shoeProfiles||[]).find(p=>p.assetId===s.nftId)} : null; },
     [ownedSneakers, equippedSneakerId,playerStats.shoeProfiles]
   );
+  const testShoeDesigns=useTestShoeDesigns({network,wallet:walletState.connected?walletState.publicKey:null,session:gameSession,authRef:gameSessionRef,serverUrl:gameServerUrl,shoes:ownedSneakers,walking:gpsSession.active});
+  const equippedDisplay=testShoeDesigns.design(equippedSneaker);
 
   // Elapsed timer while GPS session is active and not paused
   useEffect(() => {
@@ -3483,12 +3486,12 @@ function syncSakuraLabelCanvas(event) {
                   <div className="v4-art-frame" key={equippedSneaker.image || "fallback"}>
 <div className="v7-shoe-labels"><span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span><span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">Lv.{equippedSneaker.level} / 30</span></div>
                     <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
-                      {equippedSneaker.image ? <img src={ownedDisplayArt(equippedSneaker, import.meta.env.BASE_URL)} className="v3-art" onLoad={syncSakuraLabelCanvas} alt={equippedSneaker.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
+                      {equippedSneaker.image ? <img src={ownedDisplayArt(equippedDisplay, import.meta.env.BASE_URL)} className="v3-art" onLoad={syncSakuraLabelCanvas} alt={equippedDisplay.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
                     </button>
                   </div>
 
 <button type="button" className="v3-live-name-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
-                    <h2 className="v3-name">{String(equippedSneaker.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
+                    <h2 className="v3-name">{String(equippedDisplay.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
                     <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>
 
@@ -3741,6 +3744,7 @@ routePoints={gpsSession.routePoints}
 
 {coreNftStatus === 'verified' && ownedSneakers.map((shoe, index) => {
   if (index !== myShoeIndex) return null;
+  const displayShoe=testShoeDesigns.design(shoe);
 
   const shoeProfile = (playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId);
   const durability = shoe.durability ?? (ownedSneakers.length === 1 ? playerStats.serverShoeDurability : null);
@@ -3750,8 +3754,8 @@ routePoints={gpsSession.routePoints}
 <div className="mkt-shoe-tools-v198 v136-tools"><button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
 <button type="button" aria-label="プロフィール" onClick={openPlayerProfile}><User aria-hidden="true"/></button>
 <button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button></div>
-<h2 className="v137-shoe-name mkt-art-plate shoe-title-art"><img src={jewelNameArt} alt="" aria-hidden="true"/><span className="mkt-plate-label">{String(shoe.name ?? "").replace(/\s*#\d+\s*$/, "")} {String(shoe.name ?? "").match(/#\d+\s*$/) && <small>{String(shoe.name).match(/#\d+\s*$/)[0]}</small>}</span></h2>
-<div className="v20-art classic-art">{equippedSneakerId !== shoe.nftId && <small>未装備</small>}<img src={ownedDisplayArt(shoe, import.meta.env.BASE_URL)} className="new-shoe-original" data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={shoe.name}/></div>
+<h2 className="v137-shoe-name mkt-art-plate shoe-title-art"><img src={jewelNameArt} alt="" aria-hidden="true"/><span className="mkt-plate-label">{String(displayShoe.name ?? "").replace(/\s*#\d+\s*$/, "")} {String(displayShoe.name ?? "").match(/#\d+\s*$/) && <small>{String(displayShoe.name).match(/#\d+\s*$/)[0]}</small>}</span></h2>
+<div className="v20-art classic-art">{equippedSneakerId !== shoe.nftId && <small>未装備</small>}<img src={ownedDisplayArt(displayShoe, import.meta.env.BASE_URL)} className="new-shoe-original" data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={displayShoe.name}/></div>
 {coreNftStatus === 'verified' && ownedSneakers.length > 0 && (
   <div className="mkt-shoe-switcher-v197">
     <button type="button" aria-label="前のシューズ"
@@ -3811,6 +3815,7 @@ routePoints={gpsSession.routePoints}
       <span>{equippedSneakerId === shoe.nftId
         ? '装備解除' : 'シューズを装備する'}</span>
     </button></div></div></div>
+    <TestShoeDesignPanel model={testShoeDesigns} shoe={shoe} walking={gpsSession.active}/>
     <ExplorationEquipmentPanel
       key={JSON.stringify([gameSession?.wallet, shoe.nftId, network])}
       shoeAssetId={shoe.nftId}
