@@ -1,7 +1,38 @@
 import React,{useState,useRef,useEffect} from 'react';
 
+async function loadPublicationIds(request){
+ const ids=new Set();
+ let offset=0;
+ for(let page=0;page<100;page++){
+  const result=await request('/market/studio/list',{offset,limit:30});
+  if(!Array.isArray(result.items))throw Error('Invalid market catalog');
+  for(const row of result.items){
+   if(!/^studio-[a-f0-9]{64}$/.test(row?.id))throw Error('Invalid market ID');
+   ids.add(row.id);
+  }
+  if(result.nextOffset==null){
+   if(result.hasMore===true)throw Error('Incomplete market catalog');
+   return ids;
+  }
+  if(!Number.isSafeInteger(result.nextOffset)||result.nextOffset<=offset)
+   throw Error('Invalid market pagination');
+  offset=result.nextOffset;
+ }
+ throw Error('Market catalog limit');
+}
+
+function classifyShoes(items,published){
+ const groups={listed:[],unlisted:[],unknown:[]};
+ for(const id of items)
+  groups[published===null?'unknown':published.has(id)?'listed':'unlisted'].push(id);
+ return groups;
+}
+
 export default function MktStudioLibrary({request}){
  const [items,setItems]=useState([]);
+ const [publishedIds,setPublishedIds]=useState(null);
+ const [filter,setFilter]=useState('listed');
+ const [marketError,setMarketError]=useState('');
  const [next,setNext]=useState(null);
  const [total,setTotal]=useState(0);
  const [busy,setBusy]=useState(false);
@@ -32,8 +63,17 @@ export default function MktStudioLibrary({request}){
    if(!Array.isArray(result.ids))
     throw Error('一覧取得失敗');
 
+   let published=null;
+   try{
+    published=await loadPublicationIds(request);
+   }catch{
+    // A failed or incomplete market lookup must not imply unpublished.
+   }
    if(!active.current)return;
-
+   setPublishedIds(published);
+   setMarketError(published===null?'出品状態を取得できませんでした。保存一覧を更新してください。':'');
+   setPreview(null);
+   setPublicationMessage('');
    setItems(old=>offset===0?
     result.ids:[...new Set([...old,...result.ids])]);
 
@@ -106,6 +146,12 @@ export default function MktStudioLibrary({request}){
     throw Error('Publication failed');
 
    if(active.current){
+    setPublishedIds(old=>{
+     if(old===null)return null;
+     const updated=new Set(old);
+     if(published)updated.add(id);else updated.delete(id);
+     return updated;
+    });
     setPreview(old=>old?{
      ...old,published
     }:old);
@@ -128,6 +174,9 @@ export default function MktStudioLibrary({request}){
   }
  }
 
+ const groups=classifyShoes(items,publishedIds);
+ const selected=publishedIds===null?'unknown':filter;
+ const complete=next===null&&items.length===total;
  const colors={
   COMMON:'#888888',
   UNCOMMON:'#27a66b',
@@ -150,8 +199,19 @@ export default function MktStudioLibrary({request}){
   {opened&&items.length===0&&
    <p>まだ登録されていません。</p>}
 
+  {opened&&<div role="group" aria-label="マーケット出品状態" style={{display:'flex',gap:8,flexWrap:'wrap',margin:'10px 0'}}>
+   {Object.entries({listed:'出品中',unlisted:'未出品'}).map(([key,label])=>
+    <button key={key} type="button" aria-pressed={selected===key} disabled={busy||publishedIds===null}
+     style={selected===key?{background:'#a44b71',color:'#fff',fontWeight:700}:{}}
+     onClick={()=>{setFilter(key);setPreview(null);setPublicationMessage('');}}>
+     {label}（{publishedIds===null?'—':groups[key].length+'足'}）
+    </button>)}
+  </div>}
+  {marketError&&<p role="alert">{marketError}</p>}
+  {opened&&!complete&&<p>取得済み {items.length} / {total} 足の分類です。</p>}
+  {opened&&items.length>0&&groups[selected].length===0&&<p>{complete?'該当するシューズはありません。':'取得済みの範囲に該当するシューズはありません。'}</p>}
   <div className="mkt-library-grid">
-   {items.map(id=>
+   {groups[selected].map(id=>
     <button type="button" key={id}
      disabled={busy}
      onClick={()=>restore(id)}>
@@ -177,7 +237,7 @@ export default function MktStudioLibrary({request}){
     <span>{preview.type}</span>
     {typeof preview.published==='boolean'&&
      <small>
-      {preview.published?'公開済み':'非公開'}
+      {preview.published?'出品中':'未出品'}
      </small>}
     <div className="mkt-publication-actions">
      <button type="button"
