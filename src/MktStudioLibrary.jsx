@@ -28,8 +28,9 @@ export default function MktStudioLibrary({request}){
   setError('');
 
   try{
+   const limit=Math.min(100,Math.max(30,offset+30));
    const result=await request('/studio/list',{
-    offset,limit:30,details:true,sort
+    offset:0,limit,details:true,sort
    });
 
    if(!Array.isArray(result.ids))
@@ -37,20 +38,19 @@ export default function MktStudioLibrary({request}){
 
    if(!active.current)return;
 
-   setItems(old=>offset===0?
-    result.ids:[...new Set([...old,...result.ids])]);
+   setItems([...new Set(result.ids)]);
 
    const rows=Array.isArray(result.items)?result.items:[];
    setSupported(Array.isArray(result.items));
-   setMetadata(old=>({...offset===0?{}:old,...Object.fromEntries(rows.map(row=>[row.id,row]))}));
+   setMetadata(Object.fromEntries(rows.map(row=>[row.id,row])));
    setPreview(old=>{
     if(!old)return old;
     const row=rows.find(row=>row.id===old.id);
-    return row?{...old,published:row.published}:offset===0?null:old;
+    return row?{...old,published:row.published}:null;
    });
    setOrder(sort);
    setTotal(result.total);
-   setNext(result.nextOffset??null);
+   setNext(limit>=100?null:(result.nextOffset??null));
    setOpened(true);
 
   }catch(e){
@@ -175,6 +175,8 @@ export default function MktStudioLibrary({request}){
     </button>;
    })}
   </div>
+
+  {opened&&total>100&&items.length>=100&&<p>先頭100足を表示しています。全件表示は今後の対応です。</p>}
 
   {next!==null&&
    <button type="button" disabled={busy}
