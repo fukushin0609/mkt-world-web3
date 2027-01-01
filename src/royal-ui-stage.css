@@ -1,0 +1,38 @@
+/* Royal UI staging, all live values and existing actions remain data-driven. */
+[data-mkt-royal-ui] .royal-ui-title{margin:6px auto 10px;padding:12px 8px;background:linear-gradient(125deg,#fff4f8,#f4aed0,#fff1f5);border:3px double #d5a03d;border-radius:24px;color:#862047;font:bold clamp(20px,5.7vw,28px) Georgia,serif;text-align:center;box-shadow:0 3px 8px #b95d8030}
+[data-mkt-royal-ui] .royal-ui-title-art{width:100%;height:auto;object-fit:contain;display:block;margin:auto}
+[data-mkt-royal-ui] .royal-ui-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 10px;color:#92224f;border:1px solid #d8a44c;border-radius:24px;background:#fff0f6}
+[data-mkt-royal-ui] .royal-ui-back svg{width:20px;height:20px}
+[data-mkt-royal-ui] .royal-ui-balances{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px 3.5%;margin:0!important}
+[data-mkt-royal-ui] .royal-ui-balances button{display:flex;align-items:center;gap:6px;text-align:left;min-width:0;padding:5px 7px;border:1px solid #dda957;border-radius:24px;background:linear-gradient(#fff8fc,#f7cfe2);color:#862047;min-height:44px}
+[data-mkt-royal-ui] .royal-ui-balances button>span:last-child{min-width:0;font-size:10px;overflow-wrap:anywhere}
+[data-mkt-royal-ui] .royal-ui-balances strong{display:block;font-size:clamp(10px,3vw,14px);font-variant-numeric:tabular-nums}
+.royal-ui-coin{display:inline-flex;flex:0 0 32px;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 35% 22%,#fff1b2,#d99a24 60%,#ad6416);border:2px solid #f9dc7a;color:white;overflow:hidden;vertical-align:middle}
+.royal-ui-coin-mkw{background:radial-gradient(circle at 35% 22%,#fff2fa,#f36da9 60%,#ba2764);border-color:#b8bcc7}
+.royal-ui-coin svg{width:17px;height:17px}.royal-ui-coin small{font-size:8px;line-height:1}.royal-ui-coin img{width:100%;height:100%;object-fit:cover}
+[data-mkt-royal-ui] .mkt-v3 .v4-stat-chip{padding:5px 2px;gap:2px}
+[data-mkt-royal-ui] .mkt-v3 .v3-live-hero{border:3px double #dba643!important;box-shadow:inset 0 0 0 2px #fff6e4,0 4px 12px #c9809430!important;background:radial-gradient(ellipse at 50% 35%,#fff2cd,#f7c4db 68%,#f9dbe8)!important}
+[data-mkt-royal-ui] .mkt-v3 .v4-art-frame{width:100%;max-width:380px;overflow:visible;border:0;background:transparent;box-shadow:none}
+[data-mkt-royal-ui] .royal-ui-shoe-arrow{position:absolute;z-index:8;top:54%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:2px solid #e1b15e;border-radius:50%;color:#9c2b58;background:linear-gradient(#fff7fb,#f5c6df);box-shadow:0 2px 6px #ad57703b}
+[data-mkt-royal-ui] .royal-ui-prev{left:0}[data-mkt-royal-ui] .royal-ui-next{right:0}
+[data-mkt-royal-ui] .royal-ui-shoe-arrow+button.v3-art-button{width:calc(100% - 82px)!important;margin:auto!important}
+[data-mkt-royal-ui] .royal-ui-edit-button{display:flex;align-items:center;justify-content:center;gap:6px;width:min(85%,340px);min-height:44px;margin:8px auto 5px;background:linear-gradient(#fff8fc,#f8d0e5);border:2px solid #dba754;border-radius:30px;color:#90254f;font-weight:800;position:relative;z-index:2}
+[data-mkt-royal-ui] .royal-ui-edit-button svg{width:18px;height:18px}
+[data-mkt-royal-ui] .royal-ui-edit-button:disabled{opacity:.5}
+[data-mkt-royal-ui] :is(.mkt-sakura-header,.mkt-six-nav){background:linear-gradient(#fff7fb,#f5cbe0);border-color:#d6a750}
+[data-mkt-royal-ui] .mkt-six-nav{border:2px solid #d6a750;border-radius:24px;padding:3px;box-shadow:inset 0 0 0 2px #fff5e2}
+[data-mkt-royal-ui] .mkt-six-nav button[aria-current=page]{background:linear-gradient(#f872b3,#cf216c)!important;color:#fff!important}
+[data-mkt-royal-ui] .mkt-six-nav button[aria-current=page] svg{color:#fff!important}
+[data-mkt-royal-ui] :is(.studio-market .rarity-card,.premium-v1-wallet .rounded-3xl,.mkt-equipment,.royal-ui-mint-card,.royal-ui-mint-cost,.royal-ui-mint-info){border:2px solid #d6a750!important;box-shadow:inset 0 0 0 2px #fff2e1,0 3px 9px #c1819c30!important}
+.royal-ui-mint{max-width:440px;margin:auto;color:#862047;display:grid;gap:14px}
+.royal-ui-preview{background:#fff5e8;padding:10px;border:1px solid #d6a750;border-radius:12px;font-size:12px}
+.royal-ui-mint-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.royal-ui-mint-card,.royal-ui-mint-result,.royal-ui-mint-info,.royal-ui-mint-cost{background:radial-gradient(ellipse at 50% 40%,#fff4d7,#fbd8e9 75%);border:2px solid #d6a750;border-radius:20px;padding:12px;display:grid;gap:8px;text-align:center;font-weight:700}
+.royal-ui-mint-card{min-width:0}.royal-ui-mint-card img{width:100%;aspect-ratio:1.5;object-fit:contain}.royal-ui-mint-empty,.royal-ui-mint-result>span{display:grid;place-items:center;font-size:42px;min-height:80px;color:#b74a7c}
+.royal-ui-mint-card select{width:100%;min-height:44px;border:1px solid #d6a750;border-radius:12px;background:#fff4f9;color:#862047;font-size:12px;padding:4px}
+.royal-ui-mint-cost{grid-template-columns:1fr 1fr;font-size:12px}
+.royal-ui-mint-cost>span{display:flex;align-items:center;justify-content:center;gap:4px}
+.royal-ui-mint-action{border:2px solid #d6a750;background:linear-gradient(#f9b1d3,#d16a9c);color:white;padding:14px;border-radius:30px;font-size:18px;font-weight:800;cursor:not-allowed}
+.royal-ui-rarities{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}.royal-ui-rarities span{font-size:10px;padding:3px 6px;border-radius:20px;background:#fff3f8;border:1px solid #d6a750}
+.mw-walking[data-walk-theme=pink] :is(.mw-panel,.mw-v3-dial,.mw-round,.mw-back,.mw-theme-toggle){border:2px solid #d9a74f!important;box-shadow:inset 0 0 0 2px #fff3e2,0 3px 9px #b8799430!important}
+.mw-walking[data-walk-theme=pink] .mw-pause{background:radial-gradient(ellipse at 50% 15%,#ffb0d4,#db2978 65%,#b21959)!important;color:white!important}
