@@ -4,7 +4,7 @@ import {ownedDisplayArt} from './sakura-v3/owned-display-art.mjs';
 
 // Optional original-resolution artwork. Missing files keep a text/CSS fallback;
 // no asset requests or blank UI when this staging branch has no uploaded PNGs.
-const art=import.meta.glob('./royal-ui-assets/*.png',{eager:true,query:'?url',import:'default'});
+const art=import.meta.glob(['./royal-ui-assets/mint-title.png','./royal-ui-assets/market-title.png','./royal-ui-assets/ranking-title.png','./royal-ui-assets/wallet-title.png','./royal-ui-assets/coin-mkt.png','./royal-ui-assets/coin-mkw.png'],{eager:true,query:'?url',import:'default'});
 function asset(name){return art['./royal-ui-assets/'+name+'.png']||null;}
 export function RoyalTitle({name,label}){
  const url=asset(name);
