@@ -124,7 +124,7 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
         maximumFractionDigits:2
       })+' MKW':'—'):!p?'—':period==='streak'?days(p):Number.isFinite(p.distanceMeters)?`${(p.distanceMeters/1000).toFixed(2)} km`:'—';
   return <section className="rr-page rr-v5 rr-v198" style={{'--ranking-bg':`url(${hd}background.webp)`}}>
-    <div className="rv-title"><img src={hd+'title.webp'} alt="RANKING MKT WORLD"/><button className="rv-refresh" onClick={()=>setRefresh(v=>v+1)} aria-label="ランキング更新"><RefreshCw size={17}/></button></div>
+    <div className="rv-title"><img src={import.meta.env.BASE_URL+'mkt-sakura-2027/ranking-title.png'} alt="ランキング"/><button className="rv-refresh" onClick={()=>setRefresh(v=>v+1)} aria-label="ランキング更新"><RefreshCw size={17}/></button></div>
     <div className="rv-metric">
       <button aria-pressed={activeMetric==='mkw'}
         onClick={()=>{setMetric('mkw');if(period==='streak')setPeriod('weekly')}}>
