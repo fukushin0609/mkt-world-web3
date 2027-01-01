@@ -20,7 +20,7 @@ export default function ApprovedMarket({children,studioSession,studioGetAuth,stu
  const isParts=mode==='parts';
  const items=(isParts?parts:shoes).map(([name,rank,category],i)=>({name,rank,category,src:`${import.meta.env.BASE_URL}mkt-approved-market/${isParts?'part':'shoe'}-${i+1}.png?v=clean2`,id:`${isParts?'P':'S'}-${String(i+1).padStart(2,'0')}`})).filter(x=>(rarity==='ALL'||x.rank===rarity)&&(!isParts||cat==='すべて'||x.category===cat));
  return <section className="amkt mkt-market-sakura" aria-label="マーケット">
-  {!isParts&&<img className="mkt-market-hero" src={`${import.meta.env.BASE_URL}mkt-market-sakura/hero.webp`} alt="シューズマーケット"/>}
+  {!isParts&&<img className="mkt-market-hero" src={`${import.meta.env.BASE_URL}mkt-sakura-2027/market-title.png`} alt="シューズマーケット"/>}
   <div className="amkt-switch" role="group" aria-label="マーケット切り替え">
    {isParts&&<button className="mkt-market-return" type="button" aria-pressed={false} onClick={()=>selectMode('shoes')}><Footprints size={18}/>シューズに戻る</button>}
    <button type="button" aria-pressed={isParts} onClick={()=>selectMode('parts')}><img src={`${import.meta.env.BASE_URL}mkt-market-sakura/parts.webp`} alt="パーツ"/></button>
