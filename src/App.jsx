@@ -3483,15 +3483,15 @@ function syncSakuraLabelCanvas(event) {
                 /* EQUIPPED SNEAKER VIEW (When real on-chain NFT is verified) */
                 <div className="v3-live-equipped">
 
-                  <div className="v4-art-frame" key={equippedSneaker.image || "fallback"}>
+                  <div className="v4-art-frame" key={testShoeDesigns.awaitingDesign(equippedSneaker) ? "design-pending" : (equippedDisplay.image || "fallback")}>
 <div className="v7-shoe-labels"><span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span><span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">Lv.{equippedSneaker.level} / 30</span></div>
                     <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
-                      {equippedSneaker.image ? <img src={ownedDisplayArt(equippedDisplay, import.meta.env.BASE_URL)} className="v3-art" onLoad={syncSakuraLabelCanvas} alt={equippedDisplay.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
+                      {testShoeDesigns.awaitingDesign(equippedSneaker) ? <div className="v3-live-fallback" role="status">シューズデザイン確認中</div> : equippedSneaker.image ? <img src={ownedDisplayArt(equippedDisplay, import.meta.env.BASE_URL)} className="v3-art" onLoad={syncSakuraLabelCanvas} alt={equippedDisplay.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
                     </button>
                   </div>
 
 <button type="button" className="v3-live-name-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
-                    <h2 className="v3-name">{String(equippedDisplay.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
+                    <h2 className="v3-name">{testShoeDesigns.awaitingDesign(equippedSneaker) ? "デザイン確認待ち" : String(equippedDisplay.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
                     <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>
 
@@ -3745,6 +3745,7 @@ routePoints={gpsSession.routePoints}
 {coreNftStatus === 'verified' && ownedSneakers.map((shoe, index) => {
   if (index !== myShoeIndex) return null;
   const displayShoe=testShoeDesigns.design(shoe);
+  const designPending=testShoeDesigns.awaitingDesign(shoe);
 
   const shoeProfile = (playerStats.shoeProfiles||[]).find(p=>p.assetId===shoe.nftId);
   const durability = shoe.durability ?? (ownedSneakers.length === 1 ? playerStats.serverShoeDurability : null);
@@ -3754,8 +3755,8 @@ routePoints={gpsSession.routePoints}
 <div className="mkt-shoe-tools-v198 v136-tools"><button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
 <button type="button" aria-label="プロフィール" onClick={openPlayerProfile}><User aria-hidden="true"/></button>
 <button type="button" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button></div>
-<h2 className="v137-shoe-name mkt-art-plate shoe-title-art"><img src={jewelNameArt} alt="" aria-hidden="true"/><span className="mkt-plate-label">{String(displayShoe.name ?? "").replace(/\s*#\d+\s*$/, "")} {String(displayShoe.name ?? "").match(/#\d+\s*$/) && <small>{String(displayShoe.name).match(/#\d+\s*$/)[0]}</small>}</span></h2>
-<div className="v20-art classic-art">{equippedSneakerId !== shoe.nftId && <small>未装備</small>}<img src={ownedDisplayArt(displayShoe, import.meta.env.BASE_URL)} className="new-shoe-original" data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={displayShoe.name}/></div>
+<h2 className="v137-shoe-name mkt-art-plate shoe-title-art"><img src={jewelNameArt} alt="" aria-hidden="true"/><span className="mkt-plate-label">{designPending ? "デザイン確認待ち" : String(displayShoe.name ?? "").replace(/\s*#\d+\s*$/, "")} {!designPending && String(displayShoe.name ?? "").match(/#\d+\s*$/) && <small>{String(displayShoe.name).match(/#\d+\s*$/)[0]}</small>}</span></h2>
+<div className="v20-art classic-art">{equippedSneakerId !== shoe.nftId && <small>未装備</small>}{designPending ? <div role="status">シューズデザイン確認中</div> : <img src={ownedDisplayArt(displayShoe, import.meta.env.BASE_URL)} className="new-shoe-original" data-premium-art="owned" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt={displayShoe.name}/> }</div>
 {coreNftStatus === 'verified' && ownedSneakers.length > 0 && (
   <div className="mkt-shoe-switcher-v197">
     <button type="button" aria-label="前のシューズ"
