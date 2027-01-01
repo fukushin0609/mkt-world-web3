@@ -3538,6 +3538,10 @@ onClick={() => {
 <div><SakuraV3Gauge label="エナジー" value={playerStats.currentEnergy} max={playerStats.maxEnergy} energy />
 {walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && <button type="button" onClick={()=>setShowSettingsModal(true)} className="text-xs text-rose-600 underline">同期を確認</button>}</div>
 <SakuraV3Gauge label="耐久値" value={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} max={100}/><SakuraV3Gauge label="フィーバー" value={playerStats.fever?.active?100:playerStats.fever?.percent} max={100} fever multiplier={playerStats.fever?.multiplier} active={playerStats.fever?.active}/></div></div>
+{equippedSneaker&&coreNftStatus==='verified'&&<div className="royal-home-details">
+  <ExplorationEquipmentPanel key={JSON.stringify([gameSession?.wallet,equippedSneaker.nftId,network])} shoeAssetId={equippedSneaker.nftId} session={gameSession} getAuth={()=>gameSessionRef.current} request={gameApi} enabled={network==='devnet'&&walletState.connected&&gameSession?.wallet===walletState.publicKey} walking={gpsSession.active} readOnly onOpenEditor={openShoeEditor}/>
+  <ShoeGrowth profile={equippedSneaker} mode="summary"/>
+</div>}
 <button type="button" className="v3-live-mission" onClick={()=>setActiveTab('mission')}><img src={sakuraMission} alt="今月のミッション 今日もコツコツ歩行"/></button>
 
             {/* REAL GPS LIVE TELEMETRY PANEL (When GPS Walk is Active) */}
@@ -3743,7 +3747,7 @@ routePoints={gpsSession.routePoints}
             ------------------------------------------------------------------ */}
         {activeTab === 'sneakers' && (
           <div className="premium-v1-page premium-v1-sneakers mkt-v20 space-y-3">
-            <button type="button" className="royal-edit-back" onClick={()=>setActiveTab('home')}>‹ ホームに戻る</button>
+            <button type="button" className="royal-edit-back" onClick={()=>setActiveTab('home')}>‹ ホームに戻る</button><h1 className="royal-editor-title">シューズ編集</h1>
 
     {(coreNftStatus !== 'verified' || ownedSneakers.length === 0) && (<div className="mkt-shoe-tools-v198 v136-tools"><button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
 <button type="button" aria-label="プロフィール" onClick={openPlayerProfile}><User aria-hidden="true"/></button>
@@ -4464,7 +4468,7 @@ routePoints={gpsSession.routePoints}
           FIXED BOTTOM 5-TAB NAVIGATION BAR
           ==================================================================== */}
       <nav
-        aria-label="Main Navigation"
+        data-royal-nav="true" aria-label="Main Navigation"
         className="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-xl border-t border-[#F5B8D0]/80 shadow-[0_-8px_30px_rgba(236,120,167,0.12)]"
       >
         <div className="max-w-4xl mx-auto mkt-six-nav">
