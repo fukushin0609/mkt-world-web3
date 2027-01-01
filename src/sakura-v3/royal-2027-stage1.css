@@ -47,6 +47,18 @@
 [data-mkt-royal-stage="2"] .mkt-nav-item{border:1px solid transparent}
 [data-mkt-royal-stage="2"] .mkt-nav-item[aria-current="page"]{border-color:#e0b45c;background:linear-gradient(#ef81ad,#c83479)!important;color:white!important}
 [data-mkt-royal-stage="2"] .mkt-nav-item[aria-current="page"] svg{color:white!important}
-.mw-walking .mw-panel{border-color:#d7ad56;box-shadow:inset 0 0 0 2px #fff7df,0 3px 10px #af6a7720}
-.mw-walking .mw-round{border-color:#d7ad56}
-.mw-walking .mw-pause{border-color:#e0b45c}
+.mw-walking[data-walk-theme="pink"] .mw-panel{border-color:#d7ad56;box-shadow:inset 0 0 0 2px #fff7df,0 3px 10px #af6a7720}
+.mw-walking[data-walk-theme="pink"] .mw-round{border-color:#d7ad56}
+.mw-walking[data-walk-theme="pink"] .mw-pause{border-color:#e0b45c}
+
+/* Respect live controls and non-pink walking themes. */
+[data-mkt-royal-stage="2"] .royal-secondary-brand{display:none!important}
+[data-mkt-royal-stage="2"] .mkt-sakura-header>div{justify-content:flex-end}
+[data-mkt-royal-stage="2"] .v4-stat-chip{padding:0!important;min-height:46px}
+[data-mkt-royal-stage="2"] .rv-title{height:auto!important;aspect-ratio:2364/954}
+[data-mkt-royal-stage="2"] .rv-title img{height:100%!important;object-fit:contain!important}
+.royal-wallet-action-art,.royal-mint-submit img{display:block;width:100%;height:auto;object-fit:contain}
+[data-mkt-royal-stage="2"] [data-royal-wallet-action="deposit"],[data-mkt-royal-stage="2"] [data-royal-wallet-action="withdraw"]{padding:3px!important;background:none!important;border:0!important;box-shadow:none!important;justify-content:center}
+.royal-mint-submit:disabled{background:none;border:0;opacity:.6}
+.mw-walking[data-walk-theme="pink"] .mw-v3-dial{background:transparent url('/mkt-sakura-2027/walking-speed-panel.png') center/100% 100% no-repeat;border-radius:20px}
+.mw-walking[data-walk-theme="pink"] .mw-v3-dial[style*="border-color"]{outline:2px solid #ed3545;outline-offset:-2px}
