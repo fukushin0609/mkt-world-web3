@@ -138,7 +138,12 @@ export function useTestShoeDesigns({network,wallet,session,authRef,serverUrl,sho
   window.addEventListener('mkt:studio-publication',invalidate);
   return ()=>window.removeEventListener('mkt:studio-publication',invalidate);
  },[ready,scope,session?.expires,shoeKey]);
- return {ready,rows:ready?state.rows:[],busy:state.busy,error:state.error,load,choose,reset,design:shoe=>ready?displayDesign(shoe,state.designs[shoe?.nftId]):shoe};
+ function awaitingDesign(shoe){
+  if(!shoe||!scope||!DEMO_IDS.has(shoe.nftId))return false;
+  const id=readSaved()[shoe.nftId];
+  return ID.test(id??'')&&(!ready||state.designs[shoe.nftId]?.id!==id||!validDesign(shoe,state.designs[shoe.nftId]));
+ }
+ return {ready,rows:ready?state.rows:[],busy:state.busy,error:state.error,load,choose,reset,awaitingDesign,design:shoe=>ready?displayDesign(shoe,state.designs[shoe?.nftId]):shoe};
 }
 export function TestShoeDesignPanel({model,shoe,walking}){
  if(!model.ready||!DEMO_IDS.has(shoe?.nftId))return null;
@@ -147,11 +152,11 @@ export function TestShoeDesignPanel({model,shoe,walking}){
  return <section className="mkt-studio-library" aria-label="管理者テスト用シューズデザイン">
   <h3>管理者テスト：デザイン入れ替え</h3>
   <small>同じレアリティの公開中シューズのみ。NFT・能力値・装備は変更しません。この端末の表示設定です。</small>
-  <p>{shoe.rarity}：{selected.name}</p>
+  <p>{shoe.rarity}：{model.awaitingDesign(shoe)?'デザイン確認待ち':selected.name}</p>
   <button type="button" disabled={walking||model.busy} onClick={model.load}>{model.busy?'処理中…':'公開中の同レアリティを取得'}</button>
   <div className="mkt-library-grid">{candidates.map(row=><button type="button" key={row.id} disabled={walking||model.busy} onClick={()=>model.choose(shoe,row.id)}>{row.name}</button>)}</div>
   {model.rows.length>0&&!candidates.length&&<p>同じレアリティの公開中シューズはありません。</p>}
-  <button type="button" disabled={walking||model.busy||selected===shoe} onClick={()=>model.reset(shoe)}>元のデザインに戻す</button>
+  <button type="button" disabled={walking||model.busy||(selected===shoe&&!model.awaitingDesign(shoe))} onClick={()=>model.reset(shoe)}>元のデザインに戻す</button>
   {model.error&&<p role="alert">{model.error}</p>}
  </section>;
 }
