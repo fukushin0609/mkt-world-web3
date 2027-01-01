@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {RefreshCw,CalendarDays,UserRound} from 'lucide-react';
 import {gameApi} from './game-api.js';
 import './royal-ranking.css';
+import { RoyalTitle } from './RoyalUiStage.jsx';
 import {validAvatar} from './PlayerProfile.jsx';
 
 const periods=[
@@ -124,7 +125,7 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
         maximumFractionDigits:2
       })+' MKW':'—'):!p?'—':period==='streak'?days(p):Number.isFinite(p.distanceMeters)?`${(p.distanceMeters/1000).toFixed(2)} km`:'—';
   return <section className="rr-page rr-v5 rr-v198" style={{'--ranking-bg':`url(${hd}background.webp)`}}>
-    <div className="rv-title"><img src={hd+'title.webp'} alt="RANKING MKT WORLD"/><button className="rv-refresh" onClick={()=>setRefresh(v=>v+1)} aria-label="ランキング更新"><RefreshCw size={17}/></button></div>
+    <div className="rv-title"><RoyalTitle name="ranking-title" label="ランキング / RANKING"/><button className="rv-refresh" onClick={()=>setRefresh(v=>v+1)} aria-label="ランキング更新"><RefreshCw size={17}/></button></div>
     <div className="rv-metric">
       <button aria-pressed={activeMetric==='mkw'}
         onClick={()=>{setMetric('mkw');if(period==='streak')setPeriod('weekly')}}>
