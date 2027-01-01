@@ -5,7 +5,7 @@ import {explorationArt} from './exploration-equipment.mjs';
 import {equipmentAuth,canClaimTestSet} from './exploration-test-ui.mjs';
 const TYPES=['boost','radar','vitality','ward'];
 const NAMES=['Efficiency','Luck','Fever','Durability'];
-export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,request,enabled,walking}){
+export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,request,enabled,walking,readOnly=false,onOpenEditor}){
  const [data,setData]=useState(null),[slot,setSlot]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const live=useRef(0),locked=useRef(false),context=useRef(null);
  context.current={session,shoeAssetId,enabled,walking,getAuth,request};
@@ -26,6 +26,7 @@ export default function ExplorationEquipmentPanel({shoeAssetId,session,getAuth,r
  useEffect(()=>{live.current++;locked.current=false;setData(null);setSlot(null);setBusy(false);setMessage('');if(enabled)void run('list');return()=>{live.current++;locked.current=false;};},[enabled,shoeAssetId,session]);
  const visible=enabled?data:null;
  const items=visible?.items||[];
+ if(readOnly)return <div className="mkt-explore-panel royal-readonly-equipment"><ShoeEquipment items={items} explorationOrder disabled={!visible||busy||walking} onSelectSlot={onOpenEditor}/>{!visible&&<small role="status">{busy?'装備確認中…':enabled?'装備情報未取得':'ゲーム認証後に表示'}</small>}{message&&<small role="status">{message}</small>}</div>;
  const selected=items.find(x=>x.slot===slot);
  const candidates=slot===null?[]:(visible?.inventory||[]).filter(x=>x.type===TYPES[slot]&&x.shoe_asset_id===null&&explorationArt(x));
  return <div className="mkt-explore-panel"><ShoeEquipment items={items} explorationOrder disabled={!visible||busy||walking} onSelectSlot={index=>setSlot(slot===index?null:index)}/>
