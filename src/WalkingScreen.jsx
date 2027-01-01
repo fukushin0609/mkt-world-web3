@@ -523,7 +523,7 @@ const image=ownedDisplayArt(shoe, import.meta.env.BASE_URL) || shoe?.imageUrl;
   <SakuraMeter speed={speedKmh}
     shoe={shoe} paused={paused}/>
 
-  <div className="mw-panel mw-v3-stats royal-walk-stats">
+  <div className="mw-panel mw-v3-stats royal-walk-stats" data-steps-estimated={!pedometer.supported&&!finite(steps)?"yes":"no"}>
     <div>
       <span>経過時間</span>
       <strong className="mw-serif">
