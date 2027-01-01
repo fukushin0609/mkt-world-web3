@@ -28,7 +28,7 @@ import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
 import './sakura-v3/live.css';
 import './sakura-v3/royal-2027-stage1.css';
 import MintLayoutPreview from './MintLayoutPreview.jsx';
-import sakuraStart from './sakura-v3/start.webp';
+const sakuraStart = `${import.meta.env.BASE_URL}mkt-sakura-2027/home-start-button.png`;
 import sakuraMission from './sakura-v3/mission.webp';
 import { exhibitionIds } from './mkt-rotation.mjs';
 import { approvedShoeImage, rotationBucket, uniqueExhibitionIds } from './mkt-approved-shoes.mjs';
@@ -3216,7 +3216,7 @@ function syncSakuraLabelCanvas(event) {
   const formatAddress = (addr) => (addr ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : '未接続');
 
   return (
-    <div data-mkt-royal-stage="1" data-mkt-home={activeTab === 'home' ? 'true' : 'false'} className="min-h-screen bg-[#FFF5F8] text-[#49333F] font-sans antialiased selection:bg-[#F5B8D0] selection:text-[#49333F] pb-24">
+    <div data-mkt-royal-stage="2" data-mkt-tab={activeTab} data-mkt-home={activeTab === 'home' ? 'true' : 'false'} className="min-h-screen bg-[#FFF5F8] text-[#49333F] font-sans antialiased selection:bg-[#F5B8D0] selection:text-[#49333F] pb-24">
       {/* Subtle Ambient Background Gradient */}
       <div
         className="v15-ambient fixed inset-0 pointer-events-none z-0 opacity-70"
@@ -3360,6 +3360,9 @@ function syncSakuraLabelCanvas(event) {
             ------------------------------------------------------------------ */}
         {activeTab === 'home' && (
           <div className="mkt-sakura-home v3-live-home mkt-v3 space-y-5">
+            <div className="royal-home-balances" aria-label="Spending 残高">
+              {['MKT','MKW'].map(asset=><button type="button" key={asset} data-coin={asset} onClick={()=>{setWalletSubTab('spending');setActiveTab('wallet')}}><span className="sr-only">{asset} Spending 残高</span><strong>{spendingText(asset)}</strong></button>)}
+            </div>
             {/* CENTER STAGE: EQUIPPED SNEAKER OR MANDATORY MARKETPLACE GATE */}
             {equippedSneaker && (<div className="v4-player-strip" aria-label="プレイヤー進捗">
                     <span className="v4-stat-chip"><span className="v7-stat-label"><Footprints aria-hidden="true"/>累計距離</span><b>{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? playerStats.totalDistanceKm.toFixed(3) : '—'} km</b></span>
@@ -3509,7 +3512,7 @@ function syncSakuraLabelCanvas(event) {
                     <h2 className="v3-name">{testShoeDesigns.awaitingDesign(equippedSneaker) ? "デザイン確認待ち" : String(equippedDisplay.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
                     <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>
-                  <button type="button" className="royal-edit-button" onClick={openShoeEditor}><Footprints aria-hidden="true"/><Settings aria-hidden="true"/><span>シューズ編集</span><span aria-hidden="true">›</span></button>
+                  <button type="button" className="royal-edit-button" onClick={openShoeEditor}><img src={import.meta.env.BASE_URL+'mkt-sakura-2027/home-edit-button.png'} alt="シューズ編集"/></button>
                 </div>
               )}
 <div className="relative z-10 mt-3 space-y-3 mkt-sakura-controls"><button
@@ -4244,6 +4247,7 @@ routePoints={gpsSession.routePoints}
             ------------------------------------------------------------------ */}
         {activeTab === 'wallet' && (
           <div className="premium-v1-page premium-v1-wallet space-y-5">
+            <img className="royal-wallet-title" src={import.meta.env.BASE_URL+'mkt-sakura-2027/wallet-title.png'} alt="ウォレット"/>
             <DevnetBalanceLookup />
             {/* Top Segmented Toggle: Spending vs Vault */}
             <div className="bg-white/90 p-1.5 rounded-full border border-[#F5B8D0] grid grid-cols-2 max-w-md mx-auto shadow-xs">
@@ -4326,6 +4330,7 @@ routePoints={gpsSession.routePoints}
                 return (
                   <button
                     key={act.id}
+                    data-royal-wallet-action={act.id}
                     onClick={() => setWalletActionModal(act.id)}
                     className="bg-white/95 rounded-2xl p-3 border border-[#F5B8D0]/80 hover:border-[#EC78A7] hover:bg-[#FFF5F8] transition flex flex-col items-center gap-1 shadow-xs"
                   >
@@ -4380,9 +4385,7 @@ routePoints={gpsSession.routePoints}
                 {/* MKW (Silver Utility Coin) */}
                 <div className="py-3 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#C0C0C0] to-[#8E8E93] text-[#49333F] border border-[#C0C0C0] font-black text-xs flex items-center justify-center shadow-inner">
-                      MKW
-                    </div>
+                    <div className="royal-coin royal-coin-mkw" role="img" aria-label="MKW"/>
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-extrabold">MKW Token</p>
@@ -4401,9 +4404,7 @@ routePoints={gpsSession.routePoints}
                 {/* MKT (Gold Governance Coin) */}
                 <div className="py-3 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#FFF3B0] via-[#D4AF37] to-[#AA771C] text-white font-black text-xs flex items-center justify-center shadow-inner">
-                      MKT
-                    </div>
+                    <div className="royal-coin royal-coin-mkt" role="img" aria-label="MKT"/>
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-extrabold">MKT Governance</p>
