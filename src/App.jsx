@@ -3263,7 +3263,7 @@ function syncSakuraLabelCanvas(event) {
       </header> : activeTab === 'sneakers' ? null : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           {/* Left: Brand & Player Level Pill */}
-          <div className="flex items-center gap-2.5">
+          <div className="royal-secondary-brand flex items-center gap-2.5">
             <button
               onClick={() => setActiveTab('home')}
               className="flex items-center gap-2 text-left group"
@@ -3296,9 +3296,7 @@ function syncSakuraLabelCanvas(event) {
               onClick={() => setActiveTab('wallet')}
               className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFFDF7] border border-[#D4AF37]/60 shadow-xs hover:bg-[#FFF8E7] transition"
             >
-              <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#FFF3B0] via-[#D4AF37] to-[#AA771C] flex items-center justify-center text-[10px] font-black text-white shadow-inner">
-                M
-              </span>
+              <span className="royal-coin royal-coin-mkt" aria-hidden="true"/>
               <span className="text-xs font-bold text-[#49333F]">
                 {spendingText('MKT')} <span className="text-[#B8860B]">MKT</span>
               </span>
@@ -3309,9 +3307,7 @@ function syncSakuraLabelCanvas(event) {
               onClick={() => setActiveTab('wallet')}
               className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#C0C0C0]/80 shadow-xs hover:bg-[#FFF5F8] transition"
             >
-              <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#C0C0C0] to-[#8E8E93] flex items-center justify-center text-[10px] font-black text-[#49333F] shadow-inner">
-                W
-              </span>
+              <span className="royal-coin royal-coin-mkw" aria-hidden="true"/>
               <span className="text-xs font-bold text-[#49333F]">
                 {spendingText('MKW')} <span className="text-slate-500">MKW</span>
               </span>
@@ -4334,11 +4330,11 @@ routePoints={gpsSession.routePoints}
                     onClick={() => setWalletActionModal(act.id)}
                     className="bg-white/95 rounded-2xl p-3 border border-[#F5B8D0]/80 hover:border-[#EC78A7] hover:bg-[#FFF5F8] transition flex flex-col items-center gap-1 shadow-xs"
                   >
-                    <div className="w-9 h-9 rounded-full bg-[#FFF5F8] border border-[#F5B8D0] flex items-center justify-center">
+                    {['deposit','withdraw'].includes(act.id)?<img className="royal-wallet-action-art" src={import.meta.env.BASE_URL+'mkt-sakura-2027/wallet-'+act.id+'.png'} alt={act.jp}/>:<><div className="w-9 h-9 rounded-full bg-[#FFF5F8] border border-[#F5B8D0] flex items-center justify-center">
                       <IconComp className="w-4 h-4 text-[#EC78A7]" />
                     </div>
                     <span className="text-xs font-extrabold text-[#49333F]">{act.label}</span>
-                    <span className="text-[10px] text-[#49333F]/60">{act.jp}</span>
+                    <span className="text-[10px] text-[#49333F]/60">{act.jp}</span></>}
                   </button>
                 );
               })}
