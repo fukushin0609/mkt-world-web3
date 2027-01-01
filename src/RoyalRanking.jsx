@@ -145,7 +145,7 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
     </div>
     {activeMetric==='mkw'?
     <div className="rv-hd-stage" aria-label="上位3名">
-      <img src={hd+'podium.webp'} alt="金銀銅の表彰台"/>
+      <img src={import.meta.env.BASE_URL+'mkt-sakura-2027/ranking-podium.png'} alt="金銀銅の表彰台"/>
       {players.filter(p=>p.rank<=3&&validAvatar(p.avatar)).map(p=><img key={p.rank} className={`mkt-podium-avatar rank-${p.rank}`} src={p.avatar} alt=""/>)}
       {[2,1,3].map(rank=>{
         const player=players.find(p=>p.rank===rank);
