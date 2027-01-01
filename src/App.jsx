@@ -24,7 +24,13 @@ import myShoesForge from "./myshoes-v219-forge.png";
 import SakuraGauge from './SakuraGauge.jsx';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import {useTestShoeDesigns,TestShoeDesignPanel} from './TestShoeDesign.jsx';
-import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
+// Display only: use the existing authoritative player stats.
+function RoyalHomeMeter({kind,label,value,max,active=false,multiplier}){
+ const valid=Number.isFinite(value)&&Number.isFinite(max)&&max>0;
+ const percent=valid?Math.min(100,Math.max(0,value/max*100)):0;
+ const caption=kind==='energy'?(valid?value.toFixed(2)+' / '+max.toFixed(2):'—'):active&&Number.isFinite(multiplier)?'×'+multiplier.toFixed(2):valid?Math.round(percent)+'%':'—';
+ return <div className={'royal-home-meter royal-home-meter-'+kind+(active?' mkt-fever-glow':'')} aria-label={label+' '+caption}><span className="sr-only">{label}</span><strong>{caption}</strong><div className="royal-meter-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={valid?percent:undefined}><i style={{width:percent+'%'}}/></div></div>;
+}
 import './sakura-v3/live.css';
 import './sakura-v3/royal-2027-stage1.css';
 import MintLayoutPreview from './MintLayoutPreview.jsx';
@@ -3359,6 +3365,7 @@ function syncSakuraLabelCanvas(event) {
             <div className="royal-home-balances" aria-label="Spending 残高">
               {['MKT','MKW'].map(asset=><button type="button" key={asset} data-coin={asset} onClick={()=>{setWalletSubTab('spending');setActiveTab('wallet')}}><span className="sr-only">{asset} Spending 残高</span><strong>{spendingText(asset)}</strong></button>)}
             </div>
+            <div className="royal-home-topmeters"><RoyalHomeMeter kind="energy" label="エナジー" value={playerStats.currentEnergy} max={playerStats.maxEnergy}/><RoyalHomeMeter kind="fever" label="フィーバー" value={playerStats.fever?.active?100:playerStats.fever?.percent} max={100} active={playerStats.fever?.active} multiplier={playerStats.fever?.multiplier}/></div>
             {/* CENTER STAGE: EQUIPPED SNEAKER OR MANDATORY MARKETPLACE GATE */}
             {equippedSneaker && (<div className="v4-player-strip" aria-label="プレイヤー進捗">
                     <span className="v4-stat-chip"><span className="v7-stat-label"><Footprints aria-hidden="true"/>累計距離</span><b>{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? playerStats.totalDistanceKm.toFixed(3) : '—'} km</b></span>
@@ -3534,10 +3541,8 @@ onClick={() => {
               </button>
 </div>
             </section>
-<div className="v3-live-meters"><div className="mkt-sakura-meters">
-<div><SakuraV3Gauge label="エナジー" value={playerStats.currentEnergy} max={playerStats.maxEnergy} energy />
-{walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && <button type="button" onClick={()=>setShowSettingsModal(true)} className="text-xs text-rose-600 underline">同期を確認</button>}</div>
-<SakuraV3Gauge label="耐久値" value={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} max={100}/><SakuraV3Gauge label="フィーバー" value={playerStats.fever?.active?100:playerStats.fever?.percent} max={100} fever multiplier={playerStats.fever?.multiplier} active={playerStats.fever?.active}/></div></div>
+{equippedSneaker&&<div className="royal-home-durability"><span>耐久値</span><strong>{equippedSneaker?.durability ?? (playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null) ?? '—'} / 100</strong></div>}
+{walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && <button type="button" onClick={()=>setShowSettingsModal(true)} className="text-xs text-rose-700 underline">同期を確認</button>}
 {equippedSneaker&&coreNftStatus==='verified'&&<div className="royal-home-details">
   <ExplorationEquipmentPanel key={JSON.stringify([gameSession?.wallet,equippedSneaker.nftId,network])} shoeAssetId={equippedSneaker.nftId} session={gameSession} getAuth={()=>gameSessionRef.current} request={gameApi} enabled={network==='devnet'&&walletState.connected&&gameSession?.wallet===walletState.publicKey} walking={gpsSession.active} readOnly onOpenEditor={openShoeEditor}/>
   <ShoeGrowth profile={equippedSneaker} mode="summary"/>
