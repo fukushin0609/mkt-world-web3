@@ -3259,6 +3259,7 @@ function syncSakuraLabelCanvas(event) {
         </div>
       )}
 
+      {import.meta.env.VITE_MKT_UI_PREVIEW === '1' && <div className="royal-preview-version" role="status">UI STAGE6 · LOCAL PREVIEW</div>}
       {/* ====================================================================
           TOP HEADER BAR (User Profile, Balances, Energy, Notifications, Settings)
           ==================================================================== */}
@@ -3368,7 +3369,7 @@ function syncSakuraLabelCanvas(event) {
             </div>
             <div className="royal-home-topmeters"><RoyalHomeMeter kind="energy" label="エナジー" value={playerStats.currentEnergy} max={playerStats.maxEnergy}/><RoyalHomeMeter kind="fever" label="フィーバー" value={playerStats.fever?.active?100:playerStats.fever?.percent} max={100} active={playerStats.fever?.active} multiplier={playerStats.fever?.multiplier}/></div>
             {/* CENTER STAGE: EQUIPPED SNEAKER OR MANDATORY MARKETPLACE GATE */}
-            {equippedSneaker && (<div className="v4-player-strip" aria-label="プレイヤー進捗">
+            {(<div className="v4-player-strip" aria-label="プレイヤー進捗">
                     <span className="v4-stat-chip"><span className="v7-stat-label"><Footprints aria-hidden="true"/>累計距離</span><b>{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? playerStats.totalDistanceKm.toFixed(3) : '—'} km</b></span>
                     <span className="v4-stat-chip"><span className="v7-stat-label"><Clock aria-hidden="true"/>継続日数</span><b>{gameSession && Number.isFinite(playerStats.streakDays) ? playerStats.streakDays : '—'} 日</b></span>
                     <span className="v4-stat-chip"><span className="v7-stat-label"><Star aria-hidden="true"/>プレイヤー</span><b>Lv.{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? Math.floor(playerStats.totalDistanceKm / 2) + 1 : '—'}</b></span>
@@ -3416,7 +3417,7 @@ function syncSakuraLabelCanvas(event) {
                        ?'シューズを確認しています'
                        :coreNftStatus==='error'
                        ?'NFTの確認に失敗しました'
-                       :t.buyPrompt}
+                       :!walletState.connected?'ウォレットを接続してください':t.buyPrompt}
                     </h1>
                     <p className="text-xs sm:text-sm text-[#49333F]/75 leading-relaxed">
                       {ownedSneakers.length>0
@@ -3425,7 +3426,7 @@ function syncSakuraLabelCanvas(event) {
                        ?'所有権確認が完了するまでお待ちください。'
                        :coreNftStatus==='error'
                        ?'通信状況を確認して再取得してください。'
-                       :t.buyPromptSub}
+                       :!walletState.connected?'接続後、所有するシューズを確認できます。':t.buyPromptSub}
                     </p>
                   </div>
 
@@ -3531,7 +3532,7 @@ onClick={() => {
                     : 'bg-[#F9D5E5]/60 text-[#49333F]/45 border border-[#F5B8D0] cursor-not-allowed'
                 }`}
               >
-                {equippedSneaker ? <img className="v3-live-start-art" src={sakuraStart} alt={t.startWalk}/> : <span>{t.startWalk}</span>}
+                <img className="v3-live-start-art" src={sakuraStart} alt={t.startWalk}/>
                 {!equippedSneaker && (
                   <span className="text-[10px] font-semibold tracking-normal mt-0.5">
                     {t.noSneakerLocked}
@@ -4077,7 +4078,8 @@ routePoints={gpsSession.routePoints}
         {activeTab === 'mint' && (
           <MintLayoutPreview key={equipmentStorageKey||'disconnected'} shoes={coreNftStatus==='verified'?ownedSneakers:[]} displayDesign={testShoeDesigns.design} awaitingDesign={testShoeDesigns.awaitingDesign} />
         )}
-        {activeTab === 'market' && (
+        {activeTab === 'market' && (<>
+          <div className="royal-home-balances royal-market-balances" aria-label="Spending 残高">{['MKT','MKW'].map(asset=><button type="button" key={asset} data-coin={asset} onClick={()=>{setWalletSubTab('spending');setActiveTab('wallet')}}><span className="sr-only">{asset} Spending 残高</span><strong>{spendingText(asset)}</strong></button>)}</div>
           <ApprovedMarket studioSession={gameSession} studioGetAuth={()=>gameSessionRef.current} studioUrl={gameServerUrl}>
           <div className="space-y-5">
 
@@ -4230,7 +4232,7 @@ routePoints={gpsSession.routePoints}
             </div>
           </div>
           </ApprovedMarket>
-        )}
+        </>)}
 
         {/* ------------------------------------------------------------------
             TAB 4: GLOBAL RANKING & LEAGUES
@@ -4280,7 +4282,7 @@ routePoints={gpsSession.routePoints}
             </div>
 
             {/* Wallet Address & RPC Status Bar */}
-            <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="royal-wallet-connection bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <p className="text-[11px] font-bold text-[#EC78A7]">
                   {walletSubTab === 'spending'

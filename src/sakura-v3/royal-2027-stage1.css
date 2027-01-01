@@ -1,18 +1,9 @@
+@import "./royal-mint.css";
 /* Stage 1: controls and layout, no backend or NFT transaction changes. */
-[data-mkt-royal-stage="1"] .v3-live-hero{border:2px solid #cfa34c!important;box-shadow:0 0 0 2px #fff1ca,inset 0 0 12px #fff!important}
 .royal-edit-button,.royal-edit-back{display:flex;align-items:center;justify-content:center;gap:7px;margin:7px auto;padding:9px 16px;border:1px solid #ce9c43;border-radius:999px;background:linear-gradient(#fff8fc,#f5c1d8);color:#8a204b;font-weight:800;min-height:44px}
 .royal-edit-button svg{width:18px;height:18px}
 .royal-shoe-arrow{position:absolute;top:48%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border:2px solid #d7af60;border-radius:50%;background:linear-gradient(#fff8fc,#f5c8de);color:#96244f;font-size:30px;font-weight:700;line-height:1;box-shadow:0 2px 5px #8f355940}
 .royal-shoe-prev{left:-10px}.royal-shoe-next{right:-10px}.royal-shoe-arrow:disabled{opacity:.35}
-.royal-mint-preview{max-width:440px;margin:auto;display:grid;gap:12px;color:#8a204b;text-align:center}
-.royal-mint-preview h1{font:bold 32px Georgia,serif;color:#985c12}
-.royal-mint-parents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.royal-mint-parent,.royal-mint-info,.royal-mint-result{border:2px solid #d7ad56;border-radius:20px;padding:12px;background:radial-gradient(ellipse at center,#fff5d9,#f8c8df);box-shadow:inset 0 0 0 2px #fff8ed}
-.royal-mint-stage{display:grid;place-items:center;min-height:100px;aspect-ratio:3/2;font-size:42px;color:#b9688e}
-.royal-mint-stage img{max-width:100%;max-height:100%;object-fit:contain}
-.royal-mint-parent select{width:100%;min-height:44px;border:1px solid #d9a5bc;border-radius:12px;background:#fff5fa;color:#81224a;font-size:12px}
-.royal-mint-result{font-size:48px;font-weight:bold}.royal-mint-submit{min-height:48px;border:2px solid #d8ae61;border-radius:999px;background:#e6a9c5;color:#661a3b;font-weight:bold}
-.royal-mint-rarities{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}.royal-mint-rarities span{border-radius:12px;border:1px solid #d7ae60;background:#fff5fa;padding:4px 7px;font-size:11px}
 
 /* Stage 2: approved PNG decoration; all balances, GPS, rarity and selection remain live. */
 .royal-home-balances{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:0 3%;margin:5px 0}
@@ -29,13 +20,11 @@
 [data-mkt-royal-stage="2"] .v4-stat-chip b{position:absolute;top:50%;left:0;right:0;text-align:center;font-size:clamp(12px,3.5vw,19px);line-height:1.1;white-space:nowrap}
 [data-mkt-royal-stage="2"] .mkt-v3 .v3-live-hero{border:2px solid #cfa34c!important;box-shadow:0 0 0 2px #fff1ca,inset 0 0 12px #fff!important;background:radial-gradient(ellipse at 50% 36%,#fff5ce,#f8c9e0 68%,#fbe0e9)!important}
 [data-mkt-royal-stage="2"] .royal-edit-button{display:block;background:none;border:0;padding:0;width:min(78%,320px);min-height:44px}
-.royal-edit-button img,.royal-mint-title,.royal-wallet-title,.royal-mint-result img{display:block;width:100%;height:auto;object-fit:contain}
+.royal-edit-button img,.royal-wallet-title{display:block;width:100%;height:auto;object-fit:contain}
 .royal-wallet-title{max-width:400px;margin:0 auto}
 .royal-coin{width:42px;height:42px;flex:none;background-repeat:no-repeat;background-size:220% 100%;background-position:left center}
 .royal-coin-mkt{background-image:url('/mkt-sakura-2027/home-balance-mkt.png')}
 .royal-coin-mkw{background-image:url('/mkt-sakura-2027/home-balance-mkw.png')}
-[data-mkt-royal-stage="2"] .royal-mint-result{background:none;border:0;box-shadow:none;padding:0;width:76%;margin:auto}
-[data-mkt-royal-stage="2"] .royal-mint-preview h1{margin:0}
 [data-mkt-royal-stage="2"] .studio-grid .rarity-card{border-width:2px;border-color:#d7ad56;box-shadow:inset 0 0 0 2px #fff7df,0 4px 12px #b8527720;background:linear-gradient(#fff4f9,#f9d6e5)}
 [data-mkt-royal-stage="2"] .studio-grid .rarity-art{background:radial-gradient(ellipse at center,#fff8d9,#fce0eb 75%);border-radius:12px}
 [data-mkt-royal-stage="2"] .studio-grid .rarity-purchase button{background:linear-gradient(#ed78a9,#c32972);color:white;border:1px solid #e8bb64;border-radius:999px}
@@ -57,9 +46,8 @@
 [data-mkt-royal-stage="2"] .v4-stat-chip{padding:0!important;min-height:46px}
 [data-mkt-royal-stage="2"] .rv-title{height:auto!important;aspect-ratio:2364/954}
 [data-mkt-royal-stage="2"] .rv-title img{height:100%!important;object-fit:contain!important}
-.royal-wallet-action-art,.royal-mint-submit img{display:block;width:100%;height:auto;object-fit:contain}
+.royal-wallet-action-art{display:block;width:100%;height:auto;object-fit:contain}
 [data-mkt-royal-stage="2"] [data-royal-wallet-action="deposit"],[data-mkt-royal-stage="2"] [data-royal-wallet-action="withdraw"]{padding:3px!important;background:none!important;border:0!important;box-shadow:none!important;justify-content:center}
-.royal-mint-submit:disabled{background:none;border:0;opacity:.6}
 .mw-walking[data-walk-theme="pink"] .mw-v3-dial{background:transparent url('/mkt-sakura-2027/walking-speed-panel.png') center/100% 100% no-repeat;border-radius:20px}
 .mw-walking[data-walk-theme="pink"] .mw-v3-dial[style*="border-color"]{outline:2px solid #ed3545;outline-offset:-2px}
 
@@ -93,28 +81,12 @@
 [data-mkt-royal-stage="2"] .v20-stats>div>small{grid-row:2;grid-column:1}
 [data-mkt-royal-stage="2"] .v20-stats>div>strong{grid-row:1/3;grid-column:2;margin:0!important}
 [data-mkt-royal-stage="2"] .v20-stats>div>button{grid-row:1/3;grid-column:3;min-height:36px;min-width:42px}
-.royal-mint-cost-art{position:relative}
-.royal-mint-cost-art img{width:100%;height:auto;display:block}
-.royal-mint-cost-art strong{position:absolute;bottom:16%;font-size:clamp(13px,4vw,20px);color:#861c47}
-.royal-mint-cost-mkw{left:25%}.royal-mint-cost-mkt{left:77%}
-.royal-mint-cost p{font-size:12px}
-.royal-mint-parents[data-empty="yes"]{background:url('/mkt-sakura-2027/mint-parents.png') top center/100% auto no-repeat;gap:6px;padding:4px 4px 0}
-.royal-mint-parents[data-empty="yes"] .royal-mint-parent{background:none;border:0;box-shadow:none;padding:0 4px 6px}
-.royal-mint-parents[data-empty="yes"] .royal-mint-stage{aspect-ratio:auto;min-height:0;height:clamp(96px,34vw,155px)}
-.royal-mint-parents[data-empty="yes"] .royal-mint-empty-mark{opacity:0}
-.royal-mint-info button:disabled{border:1px solid #d9a5bc;border-radius:999px;padding:6px 10px;color:#856074}
 [data-royal-nav="true"]{background:linear-gradient(#fff9fc,#f7cddd)!important;border:1px solid #d7ad56!important;border-radius:26px 26px 0 0;box-shadow:inset 0 0 0 2px #fff8e5,0 -3px 10px #a95b7a24}
 [data-royal-nav="true"] .mkt-six-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;padding:4px 5px max(4px,env(safe-area-inset-bottom))}
 [data-royal-nav="true"] .mkt-nav-item{min-width:0;min-height:48px}
 [data-royal-nav="true"] .mkt-nav-label{white-space:nowrap;font-size:clamp(9px,2.8vw,12px)}
 
 /* Reusable floral frame uses the blank approved speed panel, not labels or values. */
-[data-mkt-royal-stage="2"] .mkt-v3 .v3-live-hero,
-[data-mkt-royal-stage="2"] .v20-card,
-[data-mkt-royal-stage="2"] .studio-grid .rarity-card{
- border:12px solid transparent!important;border-image:url('/mkt-sakura-2027/walking-speed-panel.png') 180 fill stretch!important;
- background:none!important;box-shadow:none!important;
-}
 [data-mkt-royal-stage="2"] .mkt-v3 .v4-art-frame{
  background:radial-gradient(ellipse at 50% 50%,#fff9e6,#fce4ed 74%)!important;
 }
@@ -165,13 +137,6 @@
 [data-mkt-royal-stage="2"] .rr-v198 .royal-live-period .rv-tabs button{color:#861c47!important;min-height:36px;font-size:clamp(10px,3.4cqw,16px)!important;text-shadow:none}
 [data-mkt-royal-stage="2"] .rr-v198 .royal-live-period .rv-tabs button.active{color:#fff!important;border:1px solid #dfb360!important;background:linear-gradient(#ef78aa,#c72b74)!important}
 [data-mkt-royal-stage="2"] .rr-v198 .rv-metric button{min-height:42px}
-.royal-mint-daily{border-radius:999px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
-.royal-mint-daily h2,.royal-mint-daily p{font-size:12px;margin:0}
-.royal-mint-rarities span:nth-child(1){background:#edf0f3;color:#555963}
-.royal-mint-rarities span:nth-child(2){background:#e0f4e9;color:#28794d}
-.royal-mint-rarities span:nth-child(3){background:#e4eeff;color:#3265ae}
-.royal-mint-rarities span:nth-child(4){background:#f1e3ff;color:#8143b7}
-.royal-mint-rarities span:nth-child(5){background:#fff0bd;color:#8b681a}
 .mw-walking[data-walk-theme="pink"] .royal-walk-stats[data-steps-estimated="no"]{border:0!important;border-image:none!important;background:transparent url('/mkt-sakura-2027/walking-stats-panel.png') center/100% 100% no-repeat!important;box-shadow:none!important;padding:12px 9px!important}
 .mw-walking[data-walk-theme="pink"] .royal-walk-stats[data-steps-estimated="no"]>div{min-height:0;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;padding-top:16px!important}
 .mw-walking[data-walk-theme="pink"] .royal-walk-stats[data-steps-estimated="no"]>div>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -205,17 +170,7 @@
 .royal-wallet-actions button:not([data-royal-wallet-action="deposit"]):not([data-royal-wallet-action="withdraw"]){min-width:0;padding:7px 2px!important}
 .royal-devnet-lookup{border:1px solid #d7ad56;border-radius:16px;background:#fff6fa;padding:10px;color:#861c47}
 .royal-devnet-lookup summary{cursor:pointer;font-weight:700}
-.royal-mint-title{clip-path:polygon(0 0,60% 0,60% 13%,100% 13%,100% 100%,0 100%)}
 [data-mkt-royal-stage="2"] .rr-v198 .rv-title img{clip-path:polygon(0 0,55% 0,55% 10%,100% 10%,100% 100%,0 100%)}
-.royal-mint-preview{gap:7px!important}
-.royal-mint-preview>p{font-size:12px;margin:0}
-.royal-mint-parents[data-empty="yes"]{background-position:0 24px!important}
-.royal-mint-parent-label{display:block;height:24px;line-height:20px;font-size:13px;font-weight:700}
-.royal-mint-parents[data-empty="yes"] .royal-mint-stage{height:auto!important;aspect-ratio:1.05!important}
-.royal-mint-parent select{margin-top:4px;min-height:40px!important}
-.royal-mint-result img{clip-path:inset(3% 0 0)}
-.royal-mint-cost-art strong{bottom:20%;font-size:clamp(12px,3.5vw,18px)}
-.royal-mint-cost-mkw{left:25%}.royal-mint-cost-mkt{left:75%}
 [data-mkt-royal-stage="2"] .mkt-v3 .v3-live-hero,
 [data-mkt-royal-stage="2"] .v20-card,
 [data-mkt-royal-stage="2"] .studio-grid .rarity-card{border-image:none!important;border:2px solid #cfa34c!important;border-radius:26px!important;background:linear-gradient(#fff3f9d9,#f8c8dfb5)!important;box-shadow:inset 0 0 0 2px #fff7e5,0 0 0 1px #fff0c4!important}
@@ -224,3 +179,27 @@
 [data-mkt-royal-stage="2"] .v3-live-hero>div.text-center h1{font-size:clamp(15px,4vw,19px)!important}
 [data-mkt-royal-stage="2"] .v3-live-hero>div.text-center p{font-size:11px!important}
 @media(max-width:350px){[data-mkt-royal-stage="2"] .v3-live-header button:not(.v3-live-brand){width:34px!important;height:34px!important;flex-basis:34px!important}}
+
+/* Stage 6 — approved PNGs, responsive overlays and independent preview identity. */
+.royal-preview-version{position:relative;z-index:31;text-align:center;background:#7e1744;color:#fff;font-size:10px;font-weight:800;letter-spacing:.12em;padding:3px 8px}
+[data-mkt-royal-stage="2"] [data-royal-nav="true"]{background:linear-gradient(#fffafc,#f9d7e5)!important;border-top:2px solid #d7a64e!important;border-radius:18px 18px 0 0!important;padding:2px 0!important}
+[data-mkt-royal-stage="2"] [data-royal-nav="true"] .mkt-nav-item{border-radius:15px!important;min-height:56px;padding:4px 1px!important}
+[data-mkt-royal-stage="2"] [data-royal-nav="true"] .mkt-nav-item[aria-current="page"]{background:linear-gradient(#fa94c4,#dc438e 52%,#b61c63)!important;border:1px solid #c8953e!important;box-shadow:inset 0 0 0 1px #fff2cb,inset 0 2px 4px #fff9,0 2px 4px #a43b6820!important}
+[data-mkt-royal-stage="2"] [data-royal-nav="true"] .mkt-nav-item .mkt-nav-icon{background:transparent!important;border:0!important;box-shadow:none!important}
+[data-mkt-royal-stage="2"] [data-royal-nav="true"] .mkt-nav-item[aria-current="page"] svg{stroke:#fff!important;fill:none!important}
+[data-mkt-royal-stage="2"] :is(.v3-live-header,.mkt-sakura-header) button:is(.v3-live-notice,.v3-live-profile,.v3-live-settings,[aria-label="Notifications"],[aria-label="Profile"],[aria-label="Settings"]){background-color:transparent!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;border:none!important;box-shadow:none!important;border-radius:0!important}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-title img{clip-path:polygon(0 0,57% 0,57% 9%,100% 9%,100% 100%,0 100%)}
+[data-mkt-royal-stage="2"] .mkt-v3 .v4-art-frame{background:transparent url('/mkt-sakura-2027/edit-showcase.png') center/100% 100% no-repeat!important;min-height:0!important;aspect-ratio:2364/1802;display:grid;place-items:center;padding:9% 12% 19%!important;border:0!important;box-shadow:none!important}
+[data-mkt-royal-stage="2"] .mkt-v3 .v4-art-frame .v3-art-button{width:100%!important;height:100%!important;min-height:0!important;display:grid;place-items:center}
+[data-mkt-royal-stage="2"] .mkt-v3 .v4-art-frame .v3-art{max-height:100%!important;max-width:100%!important;object-fit:contain!important}
+.royal-empty-stage{padding:9% 12% 25%!important;max-width:none!important}
+[data-mkt-royal-stage="2"] .mkt-v3 .v3-live-hero{overflow:hidden!important}
+[data-mkt-royal-stage="2"] .mkt-sakura-controls button:disabled .v3-live-start-art{opacity:.45;filter:grayscale(.4)}
+[data-mkt-royal-stage="2"] .mkt-sakura-controls .v3-live-start-art{width:100%!important;max-width:340px;height:auto!important;object-fit:contain!important}
+.royal-market-balances{max-width:440px;margin:0 auto 8px!important;padding:0!important}
+.royal-wallet-balances{max-width:440px;margin-inline:auto}
+.royal-wallet-connection{border:2px solid #d7ad56!important;background:linear-gradient(#fff7fb,#f8cfe1)!important;box-shadow:inset 0 0 0 2px #fff4d9!important}
+.royal-wallet-connection::before{content:"ウォレット接続 / WALLET CONNECTION";display:block;text-align:center;color:#861c47;font-size:12px;font-weight:800;letter-spacing:.04em}
+.royal-wallet-balance strong{top:49%;left:32%;right:15%;text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:clamp(12px,3.8vw,20px)}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-metric button,[data-mkt-royal-stage="2"] .rr-v198 .rv-tabs button{border-radius:999px!important;border:1px solid #d5a75a!important;box-shadow:inset 0 0 0 1px #fff3d2!important}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-metric button[aria-pressed="true"],[data-mkt-royal-stage="2"] .rr-v198 .rv-tabs button[aria-pressed="true"]{background:linear-gradient(#f58db8,#d43c83)!important;color:white!important}

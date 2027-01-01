@@ -10,7 +10,7 @@ export default function MintLayoutPreview({shoes,displayDesign,awaitingDesign}){
     const shoe=available(id);const art=shoe&&!awaitingDesign(shoe)?displayDesign(shoe):null;
     return <div className="royal-mint-parent" key={i}>
      <label className="royal-mint-parent-label" htmlFor={'royal-parent-'+i}>シューズ {i+1}</label>
-     <div className="royal-mint-stage">{art?<img src={ownedDisplayArt(art,import.meta.env.BASE_URL)} alt={art.name}/>:<span className="royal-mint-empty-mark">{shoe?'確認中':'＋'}</span>}</div>
+     <div className="royal-mint-stage" data-has-art={art?"yes":"no"}>{art?<img src={ownedDisplayArt(art,import.meta.env.BASE_URL)} alt={art.name}/>:<span className="royal-mint-empty-mark">{shoe?'確認中':'＋'}</span>}</div>
      <select id={'royal-parent-'+i} value={shoe?id:''} onChange={e=>{const value=e.target.value;setIds(old=>old.map((v,j)=>j===i?value:v));}}>
        <option value="">選択してください</option>{shoes.filter(s=>s.nftId!==ids[1-i]).map(s=><option key={s.nftId} value={s.nftId}>{awaitingDesign(s)?s.formattedId:displayDesign(s).name}</option>)}
      </select>
