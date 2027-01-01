@@ -26,6 +26,8 @@ import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import {useTestShoeDesigns,TestShoeDesignPanel} from './TestShoeDesign.jsx';
 import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
 import './sakura-v3/live.css';
+import './royal-ui-stage.css';
+import { RoyalTitle, RoyalCoin, RoyalMintPreview } from './RoyalUiStage.jsx';
 import sakuraStart from './sakura-v3/start.webp';
 import sakuraMission from './sakura-v3/mission.webp';
 import { exhibitionIds } from './mkt-rotation.mjs';
@@ -3201,9 +3203,23 @@ function syncSakuraLabelCanvas(event) {
 }
 
   const formatAddress = (addr) => (addr ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : '未接続');
+  const openRoyalShoeEditor = () => {
+    const index = ownedSneakers.findIndex(shoe => shoe.nftId === equippedSneakerId);
+    setMyShoePage(Math.max(0,index));
+    setActiveTab('sneakers');
+  };
+  const canCycleRoyalShoe = network === 'devnet' && coreNftStatus === 'verified' &&
+    Boolean(equipmentStorageKey) && !gpsSession.active && ownedSneakers.length > 1;
+  const cycleRoyalShoe = direction => {
+    if (!canCycleRoyalShoe) return;
+    const index = ownedSneakers.findIndex(shoe => shoe.nftId === equippedSneakerId);
+    const next = index < 0 ? (direction > 0 ? 0 : ownedSneakers.length - 1) :
+      (index + direction + ownedSneakers.length) % ownedSneakers.length;
+    saveEquippedSneaker(ownedSneakers[next].nftId);
+  };
 
   return (
-    <div data-mkt-home={activeTab === 'home' ? 'true' : 'false'} className="min-h-screen bg-[#FFF5F8] text-[#49333F] font-sans antialiased selection:bg-[#F5B8D0] selection:text-[#49333F] pb-24">
+    <div data-mkt-royal-ui="true" data-mkt-home={activeTab === 'home' ? 'true' : 'false'} className="min-h-screen bg-[#FFF5F8] text-[#49333F] font-sans antialiased selection:bg-[#F5B8D0] selection:text-[#49333F] pb-24">
       {/* Subtle Ambient Background Gradient */}
       <div
         className="v15-ambient fixed inset-0 pointer-events-none z-0 opacity-70"
@@ -3249,32 +3265,7 @@ function syncSakuraLabelCanvas(event) {
         <button type="button" className="v3-live-settings" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
       </header> : activeTab === 'sneakers' ? null : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-          {/* Left: Brand & Player Level Pill */}
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={() => setActiveTab('home')}
-              className="flex items-center gap-2 text-left group"
-            >
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#F9D5E5] via-[#EC78A7] to-[#D4AF37] p-[1.5px] shadow-sm">
-                <div className="w-full h-full rounded-[14px] bg-white flex items-center justify-center">
-                  <Crown className="w-5 h-5 text-[#EC78A7]" />
-                </div>
-              </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold tracking-wider text-sm sm:text-base text-[#49333F]">
-                    MKT WORLD
-                  </span>
-                  <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F9D5E5] text-[#49333F]">
-                    Lv.{playerStats.level}
-                  </span>
-                </div>
-                <p className="text-[10px] tracking-[0.18em] text-[#EC78A7] font-semibold">
-                  {t.subtitle === 'MOVE TO EARN' ? 'MOVE TO EARN' : t.subtitle}
-                </p>
-              </div>
-            </button>
-          </div>
+          <button type="button" className="royal-ui-back" aria-label="ホームに戻る" onClick={()=>setActiveTab('home')}><ChevronLeft aria-hidden="true"/></button>
 
           {/* Center: Compact Token Pills (MKT & MKW - Real Balances) */}
           <div className="hidden md:flex items-center gap-2">
@@ -3347,6 +3338,9 @@ function syncSakuraLabelCanvas(event) {
             ------------------------------------------------------------------ */}
         {activeTab === 'home' && (
           <div className="mkt-sakura-home v3-live-home mkt-v3 space-y-5">
+            <div className="royal-ui-balances" aria-label="残高">
+              {['MKT','MKW'].map(symbol=><button type="button" key={symbol} onClick={()=>setActiveTab('wallet')}><RoyalCoin symbol={symbol}/><span>{symbol}<strong>{spendingText(symbol)}</strong></span></button>)}
+            </div>
             {/* CENTER STAGE: EQUIPPED SNEAKER OR MANDATORY MARKETPLACE GATE */}
             {equippedSneaker && (<div className="v4-player-strip" aria-label="プレイヤー進捗">
                     <span className="v4-stat-chip"><span className="v7-stat-label"><Footprints aria-hidden="true"/>累計距離</span><b>{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? playerStats.totalDistanceKm.toFixed(3) : '—'} km</b></span>
@@ -3485,18 +3479,21 @@ function syncSakuraLabelCanvas(event) {
 
                   <div className="v4-art-frame" key={testShoeDesigns.awaitingDesign(equippedSneaker) ? "design-pending" : (equippedDisplay.image || "fallback")}>
 <div className="v7-shoe-labels"><span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span><span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">Lv.{equippedSneaker.level} / 30</span></div>
-                    <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
+                    {canCycleRoyalShoe && <button type="button" className="royal-ui-shoe-arrow royal-ui-prev" aria-label="前の所有シューズを装備" onClick={()=>cycleRoyalShoe(-1)}><ChevronLeft aria-hidden="true"/></button>}
+                    <button type="button" className="v3-art-button" onClick={openRoyalShoeEditor} aria-label="シューズ変更・育成ステータス確認">
                       {testShoeDesigns.awaitingDesign(equippedSneaker) ? <div className="v3-live-fallback" role="status">シューズデザイン確認中</div> : equippedSneaker.image ? <img src={ownedDisplayArt(equippedDisplay, import.meta.env.BASE_URL)} className="v3-art" onLoad={syncSakuraLabelCanvas} alt={equippedDisplay.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
                     </button>
+                    {canCycleRoyalShoe && <button type="button" className="royal-ui-shoe-arrow royal-ui-next" aria-label="次の所有シューズを装備" onClick={()=>cycleRoyalShoe(1)}><ChevronRight aria-hidden="true"/></button>}
                   </div>
 
-<button type="button" className="v3-live-name-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
+<button type="button" className="v3-live-name-button" onClick={openRoyalShoeEditor} aria-label="シューズ変更・育成ステータス確認">
                     <h2 className="v3-name">{testShoeDesigns.awaitingDesign(equippedSneaker) ? "デザイン確認待ち" : String(equippedDisplay.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
                     <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>
 
                 </div>
               )}
+              <button type="button" className="royal-ui-edit-button" onClick={openRoyalShoeEditor} disabled={gpsSession.active}><Footprints aria-hidden="true"/><Settings aria-hidden="true"/> シューズ編集</button>
 <div className="relative z-10 mt-3 space-y-3 mkt-sakura-controls"><button
 
 onClick={() => {
@@ -3729,6 +3726,7 @@ routePoints={gpsSession.routePoints}
             ------------------------------------------------------------------ */}
         {activeTab === 'sneakers' && (
           <div className="premium-v1-page premium-v1-sneakers mkt-v20 space-y-3">
+            <button type="button" className="royal-ui-back" onClick={()=>setActiveTab('home')} aria-label="ホームに戻る"><ChevronLeft aria-hidden="true"/> ホームに戻る</button>
 
     {(coreNftStatus !== 'verified' || ownedSneakers.length === 0) && (<div className="mkt-shoe-tools-v198 v136-tools"><button type="button" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
 <button type="button" aria-label="プロフィール" onClick={openPlayerProfile}><User aria-hidden="true"/></button>
@@ -4051,6 +4049,9 @@ routePoints={gpsSession.routePoints}
 
 </section>
 </div>)}
+        {activeTab === 'mint' && (
+          <RoyalMintPreview shoes={coreNftStatus === 'verified' ? ownedSneakers : []} resolveDesign={shoe=>testShoeDesigns.awaitingDesign(shoe)?null:testShoeDesigns.design(shoe)}/>
+        )}
         {activeTab === 'market' && (
           <ApprovedMarket studioSession={gameSession} studioGetAuth={()=>gameSessionRef.current} studioUrl={gameServerUrl}>
           <div className="space-y-5">
@@ -4225,6 +4226,7 @@ routePoints={gpsSession.routePoints}
             ------------------------------------------------------------------ */}
         {activeTab === 'wallet' && (
           <div className="premium-v1-page premium-v1-wallet space-y-5">
+            <RoyalTitle name="wallet-title" label="ウォレット / WALLET"/>
             <DevnetBalanceLookup />
             {/* Top Segmented Toggle: Spending vs Vault */}
             <div className="bg-white/90 p-1.5 rounded-full border border-[#F5B8D0] grid grid-cols-2 max-w-md mx-auto shadow-xs">
@@ -4454,14 +4456,14 @@ routePoints={gpsSession.routePoints}
         <div className="max-w-4xl mx-auto mkt-six-nav">
           {[
             { id: 'home', label: t.navHome, icon: Home },
-            { id: 'sneakers', label: t.navSneakers, icon: Footprints },
+            { id: 'mint', label: 'MINT', icon: Sparkles },
 
             { id: 'market', label: t.navMarket, icon: Store },
             { id: 'ranking', label: t.navRanking, icon: Trophy },
             { id: 'wallet', label: t.navWallet, icon: Wallet },
           ].map((nav) => {
             const Icon = nav.icon;
-            const active = activeTab === nav.id;
+            const active = activeTab === nav.id || (activeTab === 'sneakers' && nav.id === 'home');
             return (
               <button
                 key={nav.id}
