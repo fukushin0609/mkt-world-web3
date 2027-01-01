@@ -13,3 +13,40 @@
 .royal-mint-parent select{width:100%;min-height:44px;border:1px solid #d9a5bc;border-radius:12px;background:#fff5fa;color:#81224a;font-size:12px}
 .royal-mint-result{font-size:48px;font-weight:bold}.royal-mint-submit{min-height:48px;border:2px solid #d8ae61;border-radius:999px;background:#e6a9c5;color:#661a3b;font-weight:bold}
 .royal-mint-rarities{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}.royal-mint-rarities span{border-radius:12px;border:1px solid #d7ae60;background:#fff5fa;padding:4px 7px;font-size:11px}
+
+/* Stage 2: approved PNG decoration; all balances, GPS, rarity and selection remain live. */
+.royal-home-balances{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:0 3%;margin:5px 0}
+.royal-home-balances button{border:0;background:transparent center/100% 100% no-repeat;aspect-ratio:2.2;min-width:0;padding:0 5% 0 40%;color:#861c47;display:grid;place-items:center;font-size:clamp(11px,3.4vw,19px);font-variant-numeric:tabular-nums}
+.royal-home-balances button[data-coin="MKT"]{background-image:url('/mkt-sakura-2027/home-balance-mkt.png')}
+.royal-home-balances button[data-coin="MKW"]{background-image:url('/mkt-sakura-2027/home-balance-mkw.png')}
+.royal-home-balances strong{max-width:100%;overflow-wrap:anywhere;line-height:1.1}
+[data-mkt-royal-stage="2"] .v4-player-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 3%;margin:4px 0}
+[data-mkt-royal-stage="2"] .v4-stat-chip{background:transparent center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;aspect-ratio:2.42;min-height:45px;padding:36% 2% 5%;display:flex;align-items:center;justify-content:center;position:relative}
+[data-mkt-royal-stage="2"] .v4-stat-chip:nth-child(1){background-image:url('/mkt-sakura-2027/home-distance-panel.png')!important}
+[data-mkt-royal-stage="2"] .v4-stat-chip:nth-child(2){background-image:url('/mkt-sakura-2027/home-days-panel.png')!important}
+[data-mkt-royal-stage="2"] .v4-stat-chip:nth-child(3){background-image:url('/mkt-sakura-2027/home-level-panel.png')!important}
+[data-mkt-royal-stage="2"] .v4-stat-chip .v7-stat-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-mkt-royal-stage="2"] .v4-stat-chip b{position:absolute;top:50%;left:0;right:0;text-align:center;font-size:clamp(12px,3.5vw,19px);line-height:1.1;white-space:nowrap}
+[data-mkt-royal-stage="2"] .mkt-v3 .v3-live-hero{border:2px solid #cfa34c!important;box-shadow:0 0 0 2px #fff1ca,inset 0 0 12px #fff!important;background:radial-gradient(ellipse at 50% 36%,#fff5ce,#f8c9e0 68%,#fbe0e9)!important}
+[data-mkt-royal-stage="2"] .royal-edit-button{display:block;background:none;border:0;padding:0;width:min(78%,320px);min-height:44px}
+.royal-edit-button img,.royal-mint-title,.royal-wallet-title,.royal-mint-result img{display:block;width:100%;height:auto;object-fit:contain}
+.royal-wallet-title{max-width:400px;margin:0 auto}
+.royal-coin{width:42px;height:42px;flex:none;background-repeat:no-repeat;background-size:220% 100%;background-position:left center}
+.royal-coin-mkt{background-image:url('/mkt-sakura-2027/home-balance-mkt.png')}
+.royal-coin-mkw{background-image:url('/mkt-sakura-2027/home-balance-mkw.png')}
+[data-mkt-royal-stage="2"] .royal-mint-result{background:none;border:0;box-shadow:none;padding:0;width:76%;margin:auto}
+[data-mkt-royal-stage="2"] .royal-mint-preview h1{margin:0}
+[data-mkt-royal-stage="2"] .studio-grid .rarity-card{border-width:2px;border-color:#d7ad56;box-shadow:inset 0 0 0 2px #fff7df,0 4px 12px #b8527720;background:linear-gradient(#fff4f9,#f9d6e5)}
+[data-mkt-royal-stage="2"] .studio-grid .rarity-art{background:radial-gradient(ellipse at center,#fff8d9,#fce0eb 75%);border-radius:12px}
+[data-mkt-royal-stage="2"] .studio-grid .rarity-purchase button{background:linear-gradient(#ed78a9,#c32972);color:white;border:1px solid #e8bb64;border-radius:999px}
+[data-mkt-royal-stage="2"] .rv-title img{object-fit:contain;height:auto}
+[data-mkt-royal-stage="2"] .rv-stat,[data-mkt-royal-stage="2"] .premium-v1-wallet>.rounded-3xl{border:1px solid #d7ad56;box-shadow:inset 0 0 0 2px #fff7df;background:linear-gradient(#fff8fc,#f9d7e6)}
+[data-mkt-royal-stage="2"] [data-royal-wallet-action]{border-color:#d7ad56;background:linear-gradient(#fff8fc,#f9d7e6)}
+[data-mkt-royal-stage="2"] .v20-card{border:2px solid #d7ad56;box-shadow:inset 0 0 0 2px #fff7df;border-radius:24px}
+[data-mkt-royal-stage="2"] .v20-stats>div{border-color:#d7ad56;background:linear-gradient(#fff8fc,#f9d7e6)}
+[data-mkt-royal-stage="2"] .mkt-nav-item{border:1px solid transparent}
+[data-mkt-royal-stage="2"] .mkt-nav-item[aria-current="page"]{border-color:#e0b45c;background:linear-gradient(#ef81ad,#c83479)!important;color:white!important}
+[data-mkt-royal-stage="2"] .mkt-nav-item[aria-current="page"] svg{color:white!important}
+.mw-walking .mw-panel{border-color:#d7ad56;box-shadow:inset 0 0 0 2px #fff7df,0 3px 10px #af6a7720}
+.mw-walking .mw-round{border-color:#d7ad56}
+.mw-walking .mw-pause{border-color:#e0b45c}
