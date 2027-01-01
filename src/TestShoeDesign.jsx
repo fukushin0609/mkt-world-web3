@@ -9,6 +9,14 @@ export function validDesign(shoe,design){
   typeof design.name==='string'&&design.name.trim().length>0&&design.name.length<=80&&
   typeof design.image==='string'&&/^data:image\/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(design.image);
 }
+// Display-only, short-lived cache. Never grants admin access or NFT ownership.
+const CACHE_TTL=10*60*1000;
+export function readCachedDesign(storage,key,shoe,id,now=Date.now()){
+ try{
+  const entry=JSON.parse(storage.getItem(key+':'+shoe.nftId)||'null');
+  return entry&&entry.design?.id===id&&Number.isFinite(entry.at)&&entry.at<=now&&now-entry.at<CACHE_TTL&&validDesign(shoe,entry.design)?entry.design:null;
+ }catch{return null;}
+}
 export function displayDesign(shoe,design){
  return validDesign(shoe,design)?{...shoe,name:design.name,image:design.image}:shoe;
 }
@@ -41,12 +49,25 @@ export function useTestShoeDesigns({network,wallet,session,authRef,serverUrl,sho
  walkingRef.current=walking;
  const storageKey=scope?'mkt:test-shoe-design:v1:'+scope:null;
  const lock=useRef(false);
+ const cacheKey=scope?'mkt:test-shoe-art:v1:'+scope:null;
+ const [cacheBlocked,setCacheBlocked]=useState(false);
+ function saveCached(shoe,d){
+  if(!cacheKey||!validDesign(shoe,d))return;
+  try{localStorage.setItem(cacheKey+':'+shoe.nftId,JSON.stringify({at:Date.now(),design:{id:d.id,name:d.name,image:d.image,rank:d.rank,published:true,verified:true}}));}catch{}
+ }
+ function clearCached(shoe){
+  try{if(cacheKey)localStorage.removeItem(cacheKey+':'+shoe.nftId);}catch{}
+ }
+ function cached(shoe,id){
+  if(!scope||!cacheKey||cacheBlocked||!shoe||!ID.test(id??''))return null;
+  try{return readCachedDesign(localStorage,cacheKey,shoe,id);}catch{return null;}
+ }
  function current(g){return generation.current===g&&scopeRef.current===scope&&scope!==null;}
  async function request(path,data){
   const auth=authRef.current;
   if(!scope||scopeRef.current!==scope||auth?.wallet!==scope||auth?.url!==serverUrl||!auth.token||Date.now()>=auth.expires)throw Error('Authentication required');
-  const response=await fetch(serverUrl+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.token},body:JSON.stringify(data),cache:'no-store'});
-  if(!response.ok)throw Error('Request failed');
+  const response=await fetch(serverUrl+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.token},body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if(!response.ok){const e=Error('Request failed');e.status=response.status;throw e;}
   return response.json();
  }
  async function verifyAdmin(){
@@ -65,6 +86,7 @@ export function useTestShoeDesigns({network,wallet,session,authRef,serverUrl,sho
   async function initialize(){
    try{
     await verifyAdmin();
+    if(!current(g))return;
     const saved=readSaved();
     const designs={};
     for(const shoe of shoes){
@@ -72,11 +94,12 @@ export function useTestShoeDesigns({network,wallet,session,authRef,serverUrl,sho
      if(!DEMO_IDS.has(shoe.nftId)||!ID.test(id??''))continue;
      try{
       const d=await request('/market/studio/item',{id});
-      if(d.id===id&&validDesign(shoe,d))designs[shoe.nftId]=d;
-     }catch{}
+      if(!current(g))return;
+      if(d.id===id&&validDesign(shoe,d)){designs[shoe.nftId]=d;saveCached(shoe,d);}else clearCached(shoe);
+     }catch{if(current(g))clearCached(shoe);}
     }
-    if(current(g))setState({scope,admin:true,designs,rows:[],busy:false,error:''});
-   }catch{}
+    if(current(g)){setCacheBlocked(false);setState({scope,admin:true,designs,rows:[],busy:false,error:''});}
+   }catch{if(current(g)){setCacheBlocked(true);for(const shoe of shoes)clearCached(shoe);}}
   }
   initialize();
   return ()=>{generation.current++;};
@@ -107,10 +130,12 @@ export function useTestShoeDesigns({network,wallet,session,authRef,serverUrl,sho
   if(!current(g)||walkingRef.current)return;
   const saved=readSaved();
   localStorage.setItem(storageKey,JSON.stringify({...saved,[shoe.nftId]:id}));
+  saveCached(shoe,d);
   setState(s=>({...s,designs:{...s.designs,[shoe.nftId]:d}}));
  });}
  function reset(shoe){return run(async g=>{
   if(!current(g)||walkingRef.current)return;
+  clearCached(shoe);
   const saved=readSaved();delete saved[shoe.nftId];
   localStorage.setItem(storageKey,JSON.stringify(saved));
   setState(s=>{const designs={...s.designs};delete designs[shoe.nftId];return {...s,designs};});
@@ -121,6 +146,8 @@ export function useTestShoeDesigns({network,wallet,session,authRef,serverUrl,sho
    // Revalidate saved designs on publication changes; never show unverified replacements.
    const g=++generation.current;
    lock.current=false;
+   setCacheBlocked(true);
+   for(const shoe of shoes)clearCached(shoe);
    setState(s=>({...s,designs:{},rows:[],busy:false,error:''}));
    (async()=>{
     try{
@@ -129,21 +156,25 @@ export function useTestShoeDesigns({network,wallet,session,authRef,serverUrl,sho
      for(const shoe of shoes){
       const id=saved[shoe.nftId];
       if(!ID.test(id??''))continue;
-      try{const d=await request('/market/studio/item',{id});if(d.id===id&&validDesign(shoe,d))designs[shoe.nftId]=d;}catch{}
+      try{const d=await request('/market/studio/item',{id});if(!current(g))return;if(d.id===id&&validDesign(shoe,d)){designs[shoe.nftId]=d;saveCached(shoe,d);}}catch{}
      }
-     if(current(g))setState(s=>({...s,designs}));
+     if(current(g)){setCacheBlocked(false);setState(s=>({...s,designs}));}
     }catch{}
    })();
   }
   window.addEventListener('mkt:studio-publication',invalidate);
   return ()=>window.removeEventListener('mkt:studio-publication',invalidate);
  },[ready,scope,session?.expires,shoeKey]);
- function awaitingDesign(shoe){
-  if(!shoe||!scope||!DEMO_IDS.has(shoe.nftId))return false;
+ function resolved(shoe){
+  if(!shoe||!scope)return null;
   const id=readSaved()[shoe.nftId];
-  return ID.test(id??'')&&(!ready||state.designs[shoe.nftId]?.id!==id||!validDesign(shoe,state.designs[shoe.nftId]));
+  const d=ready?state.designs[shoe.nftId]:null;
+  return ID.test(id??'')&&d?.id===id&&validDesign(shoe,d)?d:cached(shoe,id);
  }
- return {ready,rows:ready?state.rows:[],busy:state.busy,error:state.error,load,choose,reset,awaitingDesign,design:shoe=>ready?displayDesign(shoe,state.designs[shoe?.nftId]):shoe};
+ function awaitingDesign(shoe){
+  return Boolean(shoe&&scope&&DEMO_IDS.has(shoe.nftId)&&ID.test(readSaved()[shoe.nftId]??'')&&!resolved(shoe));
+ }
+ return {ready,rows:ready?state.rows:[],busy:state.busy,error:state.error,load,choose,reset,awaitingDesign,design:shoe=>displayDesign(shoe,resolved(shoe))};
 }
 export function TestShoeDesignPanel({model,shoe,walking}){
  if(!model.ready||!DEMO_IDS.has(shoe?.nftId))return null;
