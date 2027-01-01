@@ -1,0 +1,24 @@
+import React,{useState} from 'react';
+import {ownedDisplayArt} from './sakura-v3/owned-display-art.mjs';
+// Layout preview only. No mint transactions, fee estimates or balance changes.
+export default function MintLayoutPreview({shoes,displayDesign,awaitingDesign}){
+ const [ids,setIds]=useState(['','']);
+ const available=(id)=>shoes.find(s=>s.nftId===id);
+ return <section className="royal-mint-preview" aria-label="MINT 開発プレビュー">
+   <h1>MINT</h1><p>新しいシューズを生成する画面・準備中</p>
+   <div className="royal-mint-parents">{ids.map((id,i)=>{
+    const shoe=available(id);const art=shoe&&!awaitingDesign(shoe)?displayDesign(shoe):null;
+    return <div className="royal-mint-parent" key={i}>
+     <label htmlFor={'royal-parent-'+i}>シューズ {i+1}</label>
+     <div className="royal-mint-stage">{art?<img src={ownedDisplayArt(art,import.meta.env.BASE_URL)} alt={art.name}/>:<span>{shoe?'確認中':'＋'}</span>}</div>
+     <select id={'royal-parent-'+i} value={shoe?id:''} onChange={e=>{const value=e.target.value;setIds(old=>old.map((v,j)=>j===i?value:v));}}>
+       <option value="">選択してください</option>{shoes.filter(s=>s.nftId!==ids[1-i]).map(s=><option key={s.nftId} value={s.nftId}>{awaitingDesign(s)?s.formattedId:displayDesign(s).name}</option>)}
+     </select>
+    </div>;
+   })}</div>
+   <div className="royal-mint-result" aria-label="生成結果未確定">？</div>
+   <div className="royal-mint-info"><h2>ミントに必要なコスト</h2><p>MKW —　 MKT —</p><p>費用・生成確率・条件は未確定です。</p></div>
+   <button type="button" disabled className="royal-mint-submit">ミントする（準備中）</button>
+   <div className="royal-mint-info"><h2>生成されるシューズのレアリティ（表示案）</h2><div className="royal-mint-rarities">{['COMMON','UNCOMMON','RARE','SUPER RARE','LEGENDARY'].map(rank=><span key={rank}>{rank}</span>)}</div></div>
+ </section>;
+}
