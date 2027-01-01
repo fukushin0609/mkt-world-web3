@@ -172,9 +172,12 @@
 .royal-mint-rarities span:nth-child(3){background:#e4eeff;color:#3265ae}
 .royal-mint-rarities span:nth-child(4){background:#f1e3ff;color:#8143b7}
 .royal-mint-rarities span:nth-child(5){background:#fff0bd;color:#8b681a}
-.mw-walking[data-walk-theme="pink"] .royal-walk-stats{border:0!important;border-image:none!important;background:transparent url('/mkt-sakura-2027/walking-stats-panel.png') center/100% 100% no-repeat!important;box-shadow:none!important;padding:12px 9px!important}
-.mw-walking[data-walk-theme="pink"] .royal-walk-stats>div{min-height:0;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;padding-top:16px!important}
-.mw-walking[data-walk-theme="pink"] .royal-walk-stats>div>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.mw-walking[data-walk-theme="pink"] .royal-walk-stats>div+div{border-top:0!important}
-.mw-walking[data-walk-theme="pink"] .royal-walk-stats>div>strong{font-size:clamp(17px,5vw,27px)!important;line-height:1.15}
+.mw-walking[data-walk-theme="pink"] .royal-walk-stats[data-steps-estimated="no"]{border:0!important;border-image:none!important;background:transparent url('/mkt-sakura-2027/walking-stats-panel.png') center/100% 100% no-repeat!important;box-shadow:none!important;padding:12px 9px!important}
+.mw-walking[data-walk-theme="pink"] .royal-walk-stats[data-steps-estimated="no"]>div{min-height:0;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;padding-top:16px!important}
+.mw-walking[data-walk-theme="pink"] .royal-walk-stats[data-steps-estimated="no"]>div>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mw-walking[data-walk-theme="pink"] .royal-walk-stats[data-steps-estimated="no"]>div+div{border-top:0!important}
+.mw-walking[data-walk-theme="pink"] .royal-walk-stats[data-steps-estimated="no"]>div>strong{font-size:clamp(17px,5vw,27px)!important;line-height:1.15}
 @media(max-width:350px){.royal-home-meter>strong{font-size:10px}.royal-home-topmeters{gap:3px}.royal-shoe-arrow{width:36px;height:36px}}
+
+/* Keep estimated step counts explicitly labeled; no fixed labels when the source changes. */
+.mw-walking[data-walk-theme="pink"] .royal-walk-stats[data-steps-estimated="yes"]{background:linear-gradient(#fff8fc,#f7d9e7)!important;border:2px solid #d7ad56!important;border-image:none!important;border-radius:20px!important;box-shadow:inset 0 0 0 2px #fff8e5!important}
