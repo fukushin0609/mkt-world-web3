@@ -18,7 +18,7 @@ export default function MintLayoutPreview({shoes,displayDesign,awaitingDesign}){
    })}</div>
    <div className="royal-mint-result" aria-label="生成結果未確定"><img src={import.meta.env.BASE_URL+"mkt-sakura-2027/mint-result-silhouette.png"} alt="生成されるシューズは未確定"/></div>
    <div className="royal-mint-info"><h2>ミントに必要なコスト</h2><p>MKW —　 MKT —</p><p>費用・生成確率・条件は未確定です。</p></div>
-   <button type="button" disabled className="royal-mint-submit">ミントする（準備中）</button>
+   <button type="button" disabled className="royal-mint-submit"><img src={import.meta.env.BASE_URL+'mkt-sakura-2027/mint-mint-button.png'} alt="ミントする（準備中）"/></button><small>ミント機能は未開放です。</small>
    <div className="royal-mint-info"><h2>生成されるシューズのレアリティ（表示案）</h2><div className="royal-mint-rarities">{['COMMON','UNCOMMON','RARE','SUPER RARE','LEGENDARY'].map(rank=><span key={rank}>{rank}</span>)}</div></div>
  </section>;
 }
