@@ -135,8 +135,7 @@ export default function RoyalRanking({session,serverUrl,getAuth}){
         歩行距離
       </button>
     </div>
-    <div className="rv-period-background rv-hd-period"
-       style={{'--ranking-tabs':`url(${hd}tabs.webp)`}}>
+    <div className="rv-period-background rv-hd-period royal-live-period">
       <div className="rv-season">
       {period==='streak'?'継続日数':
        `${label} ${activeMetric==='mkw'?'MKW獲得':'歩行距離'}`}ランキング
