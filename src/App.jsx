@@ -1422,7 +1422,8 @@ export default function App() {
   // Language & Navigation State
   const [lang, setLang] = useState('ja');
   const t = TRANSLATIONS[lang] || TRANSLATIONS.ja;
-  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'sneakers' | 'market' | 'ranking' | 'wallet'
+  const [activeTab, setActiveTab] = useState('home');
+  useEffect(()=>{window.scrollTo(0,0);},[activeTab]); // 'home' | 'sneakers' | 'market' | 'ranking' | 'wallet'
 
   // Network & Solana RPC Configuration
   const [network, setNetwork] = useState('devnet');
@@ -3399,11 +3400,9 @@ function syncSakuraLabelCanvas(event) {
                   </div>
 
                   {/* Silhouette Preview Frame (Explicitly labeled as unowned silhouette) */}
-                  <div className="relative mx-auto w-56 h-40 rounded-3xl bg-gradient-to-b from-[#FFF5F8] to-[#F9D5E5]/50 border border-dashed border-[#EC78A7]/60 flex flex-col items-center justify-center p-4">
+                  <div className="royal-empty-stage relative mx-auto flex flex-col items-center justify-center">
                     <Footprints className="w-12 h-12 text-[#EC78A7]/40 mb-2" />
-                    <span className="text-[11px] font-bold text-[#49333F]/60">
-                      NO NFT SNEAKER EQUIPPED
-                    </span>
+                    <span className="text-sm font-bold text-[#861c47]">シューズ未装備</span>
                     <span className="text-[10px] text-[#49333F]/45">
                       初期無料配布なし • オンチェーン所有権必須
                     </span>
@@ -4253,7 +4252,9 @@ routePoints={gpsSession.routePoints}
         {activeTab === 'wallet' && (
           <div className="premium-v1-page premium-v1-wallet space-y-5">
             <img className="royal-wallet-title" src={import.meta.env.BASE_URL+'mkt-sakura-2027/wallet-title.png'} alt="ウォレット"/>
-            <DevnetBalanceLookup />
+            <div className="royal-wallet-balances" aria-label="アプリ内残高">
+ {['MKT','MKW'].map(asset=><div className="royal-wallet-balance" key={asset} data-coin={asset}><span className="sr-only">{asset} Spending 残高</span><strong>{spendingText(asset)}</strong></div>)}
+ </div>
             {/* Top Segmented Toggle: Spending vs Vault */}
             <div className="bg-white/90 p-1.5 rounded-full border border-[#F5B8D0] grid grid-cols-2 max-w-md mx-auto shadow-xs">
               <button
@@ -4322,7 +4323,7 @@ routePoints={gpsSession.routePoints}
             </div>
 
             {/* 6 Core Wallet Action Buttons (Receive, Transfer, Swap, Buy, Deposit, Withdraw) */}
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+            <div className="royal-wallet-actions grid grid-cols-2 gap-2.5">
               {[
                 { id: 'receive', label: 'Receive', jp: '受取', icon: ArrowDownLeft },
                 { id: 'transfer', label: 'Transfer', jp: '送金', icon: ArrowUpRight },
@@ -4330,7 +4331,7 @@ routePoints={gpsSession.routePoints}
                 { id: 'buy', label: 'Buy', jp: '購入', icon: CreditCard },
                 { id: 'deposit', label: 'Deposit', jp: '入金', icon: ChevronRight },
                 { id: 'withdraw', label: 'Withdraw', jp: '出金', icon: ChevronLeft },
-              ].map((act) => {
+              ].sort((a,b)=>Number(!['deposit','withdraw'].includes(a.id))-Number(!['deposit','withdraw'].includes(b.id))).map((act) => {
                 const IconComp = act.icon;
                 return (
                   <button
@@ -4349,6 +4350,7 @@ routePoints={gpsSession.routePoints}
               })}
             </div>
 
+            <details className="royal-devnet-lookup"><summary>Devnet テスト残高照会</summary><DevnetBalanceLookup /></details>
             {/* Token Balances Card (SOL, MKW, MKT, USDC) */}
             <div className="bg-white/95 rounded-3xl p-5 border border-[#F5B8D0] space-y-3">
               <div className="flex items-center justify-between">
@@ -4499,7 +4501,7 @@ routePoints={gpsSession.routePoints}
                     : 'text-[#49333F]/60 hover:text-[#49333F] hover:bg-[#FFF5F8]'
                 }`}
               >
-                <span className="mkt-nav-icon"><Icon className={`w-5 h-5 ${active ? 'text-[#EC78A7]' : ''}`} /></span>
+                <span className="mkt-nav-icon">{nav.id==='mint'?<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 15 7 8l4 3 4 1 5 3q2 1 1 4H4q-3 0-1-4Z M9 12l2-2m1 4 2-2m1 4 2-2M4 3v4M2 5h4M19 3v4m-2-2h4"/></svg>:<Icon className="w-5 h-5" />}</span>
                 <span className="mkt-nav-label">{nav.label}</span>
               </button>
             );
