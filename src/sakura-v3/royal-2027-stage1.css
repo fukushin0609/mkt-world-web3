@@ -107,3 +107,38 @@
 [data-royal-nav="true"] .mkt-six-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;padding:4px 5px max(4px,env(safe-area-inset-bottom))}
 [data-royal-nav="true"] .mkt-nav-item{min-width:0;min-height:48px}
 [data-royal-nav="true"] .mkt-nav-label{white-space:nowrap;font-size:clamp(9px,2.8vw,12px)}
+
+/* Reusable floral frame uses the blank approved speed panel, not labels or values. */
+[data-mkt-royal-stage="2"] .mkt-v3 .v3-live-hero,
+[data-mkt-royal-stage="2"] .v20-card,
+[data-mkt-royal-stage="2"] .studio-grid .rarity-card{
+ border:12px solid transparent!important;border-image:url('/mkt-sakura-2027/walking-speed-panel.png') 180 fill stretch!important;
+ background:none!important;box-shadow:none!important;
+}
+[data-mkt-royal-stage="2"] .mkt-v3 .v4-art-frame{
+ background:radial-gradient(ellipse at 50% 50%,#fff9e6,#fce4ed 74%)!important;
+}
+[data-mkt-royal-stage="2"] .studio-grid .rarity-art{
+ background-image:linear-gradient(180deg,#fff7e6b0,#fce4eda0),url('/mkt-sakura-2027/edit-showcase.png');
+ background-size:cover,135% auto;background-position:center,center 76%;
+}
+[data-mkt-royal-stage="2"] .studio-filters{border:1px solid #d8aa60;border-radius:20px;background:linear-gradient(#fff6fb,#f7cddd);padding:9px}
+[data-mkt-royal-stage="2"] .studio-filters select{background:#fff3f9;color:#862249;border-radius:999px;border:1px solid #c88ca8;min-height:42px}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-hd-stage{aspect-ratio:2364/1563!important;height:auto!important}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-hd-player{height:23%;width:26%;text-align:center}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-hd-place-1{left:37%;top:53.5%}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-hd-place-2{left:6%;top:57%}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-hd-place-3{left:68%;top:57%}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-hd-name{font-size:clamp(9px,2.65cqw,14px);line-height:1.1;color:#641833}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-hd-score{top:24%!important;left:25%!important;width:70%!important;font-size:clamp(9px,3cqw,16px)!important}
+[data-mkt-royal-stage="2"] .rr-v198 .rv-hd-days{top:69%!important;left:25%!important;width:70%!important;font-size:clamp(9px,3cqw,15px)!important}
+[data-mkt-royal-stage="2"] .rv-hd-stage>img.mkt-podium-avatar{position:absolute!important;object-fit:cover!important;border-radius:50%!important;transform:translate(-50%,-50%)!important;height:auto!important;aspect-ratio:1;z-index:1}
+[data-mkt-royal-stage="2"] .rv-hd-stage>img.mkt-podium-avatar.rank-1{width:18%!important;left:50%!important;top:27%!important}
+[data-mkt-royal-stage="2"] .rv-hd-stage>img.mkt-podium-avatar.rank-2{width:15.7%!important;left:19%!important;top:34%!important}
+[data-mkt-royal-stage="2"] .rv-hd-stage>img.mkt-podium-avatar.rank-3{width:15.7%!important;left:81%!important;top:35%!important}
+.mw-walking[data-walk-theme="pink"] :is(.mw-v3-top,.mw-v3-stats){
+ border:10px solid transparent!important;border-image:url('/mkt-sakura-2027/walking-speed-panel.png') 180 fill stretch!important;
+ background:none!important;box-shadow:none!important
+}
+.mw-walking[data-walk-theme="pink"] .mw-v3-balance,.mw-walking[data-walk-theme="pink"] .mw-summary{border:2px solid #d7ad56!important;border-radius:24px;background:linear-gradient(#fff8fc,#f6cce1)!important;box-shadow:inset 0 0 0 2px #fff8e5!important}
+.mw-walking[data-walk-theme="pink"] .mw-controls .mw-pause{background:radial-gradient(ellipse at 35% 15%,#ffb5da,#ea398d 48%,#ac155e)!important;color:white!important;border:3px solid #d8af58!important}
