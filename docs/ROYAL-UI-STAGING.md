@@ -1,0 +1,5 @@
+# Royal UI staging — not deployable as a completed redesign
+
+Base: 87f21623d9e11e99338f2caa018a7528f4fbf4ea, verified live on mkt-world-studio-test before branching.
+
+Only a development preview: existing game and wallet handlers remain in place; home equipment selection uses the existing ownership-checked persistence function. Mint is a disabled visual preview. No mint cost, probability, transaction, or reward logic has been invented. The provided PNGs must be copied into src/royal-ui-assets/ before the actual decorative image integration; the original-resolution asset kit is separate. Current title and coin integration has CSS fallbacks. Do not deploy until the artwork upload, complete placement, build and real-device regression tests are finished. No backend or Render settings change. The home source supplied was JPEG, not genuine alpha. Ranking reference nav incorrectly highlights MINT; use actual active state. Review the crop edges before activating all parts; do not use reference pictures as interactive buttons or fixed balances.
