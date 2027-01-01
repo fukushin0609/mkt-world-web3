@@ -5,7 +5,7 @@ export default function MintLayoutPreview({shoes,displayDesign,awaitingDesign}){
  const [ids,setIds]=useState(['','']);
  const available=(id)=>shoes.find(s=>s.nftId===id);
  return <section className="royal-mint-preview" aria-label="MINT 開発プレビュー">
-   <h1>MINT</h1><p>新しいシューズを生成する画面・準備中</p>
+   <h1><img className="royal-mint-title" src={import.meta.env.BASE_URL+"mkt-sakura-2027/mint-title.png"} alt="MINT"/></h1><p>新しいシューズを生成する画面・準備中</p>
    <div className="royal-mint-parents">{ids.map((id,i)=>{
     const shoe=available(id);const art=shoe&&!awaitingDesign(shoe)?displayDesign(shoe):null;
     return <div className="royal-mint-parent" key={i}>
@@ -16,7 +16,7 @@ export default function MintLayoutPreview({shoes,displayDesign,awaitingDesign}){
      </select>
     </div>;
    })}</div>
-   <div className="royal-mint-result" aria-label="生成結果未確定">？</div>
+   <div className="royal-mint-result" aria-label="生成結果未確定"><img src={import.meta.env.BASE_URL+"mkt-sakura-2027/mint-result-silhouette.png"} alt="生成されるシューズは未確定"/></div>
    <div className="royal-mint-info"><h2>ミントに必要なコスト</h2><p>MKW —　 MKT —</p><p>費用・生成確率・条件は未確定です。</p></div>
    <button type="button" disabled className="royal-mint-submit">ミントする（準備中）</button>
    <div className="royal-mint-info"><h2>生成されるシューズのレアリティ（表示案）</h2><div className="royal-mint-rarities">{['COMMON','UNCOMMON','RARE','SUPER RARE','LEGENDARY'].map(rank=><span key={rank}>{rank}</span>)}</div></div>
