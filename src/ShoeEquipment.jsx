@@ -69,6 +69,8 @@ export default function ShoeEquipment({
             key={index}
             type="button"
             className="mkt-equipment-slot"
+            data-royal-empty={!item?'yes':'no'}
+            data-royal-slot={explorationOrder?['efficiency','luck','fever','durability'][index]:undefined}
             disabled={
               disabled ||
               typeof onSelectSlot !== "function"
