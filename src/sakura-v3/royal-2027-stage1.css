@@ -1,0 +1,15 @@
+/* Stage 1: controls and layout, no backend or NFT transaction changes. */
+[data-mkt-royal-stage="1"] .v3-live-hero{border:2px solid #cfa34c!important;box-shadow:0 0 0 2px #fff1ca,inset 0 0 12px #fff!important}
+.royal-edit-button,.royal-edit-back{display:flex;align-items:center;justify-content:center;gap:7px;margin:7px auto;padding:9px 16px;border:1px solid #ce9c43;border-radius:999px;background:linear-gradient(#fff8fc,#f5c1d8);color:#8a204b;font-weight:800;min-height:44px}
+.royal-edit-button svg{width:18px;height:18px}
+.royal-shoe-arrow{position:absolute;top:48%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border:2px solid #d7af60;border-radius:50%;background:linear-gradient(#fff8fc,#f5c8de);color:#96244f;font-size:30px;font-weight:700;line-height:1;box-shadow:0 2px 5px #8f355940}
+.royal-shoe-prev{left:-10px}.royal-shoe-next{right:-10px}.royal-shoe-arrow:disabled{opacity:.35}
+.royal-mint-preview{max-width:440px;margin:auto;display:grid;gap:12px;color:#8a204b;text-align:center}
+.royal-mint-preview h1{font:bold 32px Georgia,serif;color:#985c12}
+.royal-mint-parents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.royal-mint-parent,.royal-mint-info,.royal-mint-result{border:2px solid #d7ad56;border-radius:20px;padding:12px;background:radial-gradient(ellipse at center,#fff5d9,#f8c8df);box-shadow:inset 0 0 0 2px #fff8ed}
+.royal-mint-stage{display:grid;place-items:center;min-height:100px;aspect-ratio:3/2;font-size:42px;color:#b9688e}
+.royal-mint-stage img{max-width:100%;max-height:100%;object-fit:contain}
+.royal-mint-parent select{width:100%;min-height:44px;border:1px solid #d9a5bc;border-radius:12px;background:#fff5fa;color:#81224a;font-size:12px}
+.royal-mint-result{font-size:48px;font-weight:bold}.royal-mint-submit{min-height:48px;border:2px solid #d8ae61;border-radius:999px;background:#e6a9c5;color:#661a3b;font-weight:bold}
+.royal-mint-rarities{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}.royal-mint-rarities span{border-radius:12px;border:1px solid #d7ae60;background:#fff5fa;padding:4px 7px;font-size:11px}
