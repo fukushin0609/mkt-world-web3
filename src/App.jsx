@@ -2326,9 +2326,17 @@ const [gpsSession, setGpsSession] = useState({
   // --------------------------------------------------------------------------
   // D. REAL GPS WALKING SESSION (navigator.geolocation.watchPosition)
   // --------------------------------------------------------------------------
+  // Never render the legacy NFT artwork before the authenticated shoe profile arrives.
   const equippedSneaker = useMemo(
-    () => { const s=ownedSneakers.find(s=>s.nftId===equippedSneakerId); return s ? {...s,...(playerStats.shoeProfiles||[]).find(p=>p.assetId===s.nftId)} : null; },
-    [ownedSneakers, equippedSneakerId,playerStats.shoeProfiles]
+    () => {
+      if (network !== 'devnet' || !walletState.connected ||
+          !gameSession || gameSession.wallet !== walletState.publicKey) return null;
+      const s = ownedSneakers.find(s => s.nftId === equippedSneakerId);
+      const p = s && (playerStats.shoeProfiles || []).find(p => p.assetId === s.nftId);
+      return s && p ? {...s, ...p, nftId: s.nftId} : null;
+    },
+    [ownedSneakers, equippedSneakerId, playerStats.shoeProfiles, network,
+     walletState.connected, walletState.publicKey, gameSession]
   );
 
   // Elapsed timer while GPS session is active and not paused
