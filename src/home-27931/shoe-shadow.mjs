@@ -8,7 +8,7 @@ export function soleProfile(pixels,w,h){
 export function shadowField(profile,outW,outH,placement){
  const {bottom,ground,w,h}=profile,{x,y,width,height,pixelRatio=1}=placement;
  const rgba=new Uint8ClampedArray(outW*outH*4),groundY=y+(ground+.5)/h*height;
- const rowStart=Math.max(0,Math.ceil(groundY)),rowEnd=Math.min(outH,Math.ceil(groundY+12*pixelRatio));
+ const rowStart=Math.max(0,Math.floor(groundY-4*pixelRatio)),rowEnd=Math.min(outH,Math.ceil(groundY+8*pixelRatio));
  // Use the visible sole span, not the transparent padding around the NFT.
  const first=bottom.findIndex(v=>v>=0),last=bottom.findLastIndex(v=>v>=0);
  const span=Math.max(1,last-first);
@@ -28,14 +28,14 @@ export function shadowField(profile,outW,outH,placement){
    // contact reinforcement; the arch/central shadow is unchanged.
    const edgeBand=Math.max(0,Math.min(1,(Math.abs(2*(j-first)/span-1)-.46)/.44));
    const endContact=edgeBand*Math.exp(-gap/Math.max(3*pixelRatio,height*.10));
-   strength+=edgeWeight*(.035+.34*contact+.055*endContact);
+   strength+=edgeWeight*(.055+.48*contact+.055*endContact);
    spread+=edgeWeight*((2.5+Math.min(gap/pixelRatio*.12,2.0)+.3*endContact)*pixelRatio);
    weight+=edgeWeight;
   }
   if(!weight||!strength)continue;
   const intensity=strength/weight,sigma=Math.max(2.5*pixelRatio,spread/weight);
   for(let py=rowStart;py<rowEnd;py++){
-   const dy=py-groundY-3.8*pixelRatio,opacity=intensity*Math.exp(-dy*dy/(2*sigma*sigma))*Math.min(1,(py-groundY+.5)/pixelRatio);
+   const dy=py-groundY-1.5*pixelRatio,opacity=intensity*Math.exp(-dy*dy/(2*sigma*sigma));
    const i=(py*outW+px)*4;rgba[i]=112;rgba[i+1]=65;rgba[i+2]=49;rgba[i+3]=Math.round(255*opacity);
   }
  }

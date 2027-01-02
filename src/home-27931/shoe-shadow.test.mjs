@@ -16,8 +16,8 @@ test('variable sole produces stronger contact shadow than its raised arch',()=>{
  const f=shadowField(b,160,100,placement),ground=10+(b.ground+.5)/h*60;
  const alpha=(x,y)=>f[(y*160+x)*4+3],line=Math.round(ground+4);
  assert(alpha(30,line)>alpha(70,line)*2);
- assert(alpha(30,line)>0&&alpha(30,line)<112);
- for(let y=0;y<Math.ceil(ground);y++)for(let x=0;x<160;x++)assert.equal(alpha(x,y),0);
+ assert(alpha(30,line)>0&&alpha(30,line)<140); assert(alpha(30,Math.round(ground))>alpha(30,line));
+ for(let y=0;y<Math.max(0,Math.floor(ground-4));y++)for(let x=0;x<160;x++)assert.equal(alpha(x,y),0);
 });
 test('alpha fitting keeps visible shoe contained despite transparent padding',()=>{
  const p=new Uint8ClampedArray(100*100*4);
