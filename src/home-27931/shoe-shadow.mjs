@@ -9,6 +9,10 @@ export function shadowField(profile,outW,outH,placement){
  const {bottom,ground,w,h}=profile,{x,y,width,height,pixelRatio=1}=placement;
  const rgba=new Uint8ClampedArray(outW*outH*4),groundY=y+(ground+.5)/h*height;
  const rowStart=Math.max(0,Math.ceil(groundY)),rowEnd=Math.min(outH,Math.ceil(groundY+12*pixelRatio));
+ // Use the visible sole span, not the transparent padding around the NFT.
+ const first=bottom.findIndex(v=>v>=0),last=bottom.findLastIndex(v=>v>=0);
+ const span=Math.max(1,last-first);
+
  for(let px=0;px<outW;px++){
   const u=(px-x)/width*w;
   if(u< -5||u>w+5)continue;
@@ -20,8 +24,12 @@ export function shadowField(profile,outW,outH,placement){
    if(j<0||j>=w||bottom[j]<0){weight+=edgeWeight;continue}
    const gap=Math.max(0,(ground-bottom[j])/h*height);
    const contact=Math.exp(-gap/Math.max(2,height*.025));
-   strength+=edgeWeight*(.035+.34*contact);
-   spread+=edgeWeight*((2.5+Math.min(gap/pixelRatio*.12,2.0))*pixelRatio);
+   // The outer sole (heel and toe) receives a small, distance-sensitive
+   // contact reinforcement; the arch/central shadow is unchanged.
+   const edgeBand=Math.max(0,Math.min(1,(Math.abs(2*(j-first)/span-1)-.46)/.44));
+   const endContact=edgeBand*Math.exp(-gap/Math.max(3*pixelRatio,height*.10));
+   strength+=edgeWeight*(.035+.34*contact+.055*endContact);
+   spread+=edgeWeight*((2.5+Math.min(gap/pixelRatio*.12,2.0)+.3*endContact)*pixelRatio);
    weight+=edgeWeight;
   }
   if(!weight||!strength)continue;

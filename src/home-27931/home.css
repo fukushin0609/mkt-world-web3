@@ -198,3 +198,11 @@ html:has([data-mkt-home="true"]),body:has([data-mkt-home="true"]){overflow-x:cli
   background:linear-gradient(to bottom,#fbe3ed00,#fbe3ed 12px,#fbe3ed);
   z-index:-1;pointer-events:none;
 }
+
+/* V33: a little more breathing room beneath the navigation icons. */
+[data-mkt-home="true"] nav.h26-nav .h26-nav-label{padding-bottom:2.2cqw}
+/* CORS-only fallback: keep the soft centre shadow with faint heel/toe contact. */
+.h27931-stage-content:not([data-shadow-ready="true"]):has(.h27931-shoe-art[data-loaded="true"]:not([hidden]),.h27931-shoe-button[data-shoe-fallback="true"])::after{
+  left:14%;right:14%;
+  background:radial-gradient(ellipse 17% 65% at 13% 48%,#70413126,transparent 85%),radial-gradient(ellipse 17% 65% at 87% 48%,#70413126,transparent 85%),radial-gradient(ellipse at center,#70413138,#70413116 50%,transparent 82%);
+}
