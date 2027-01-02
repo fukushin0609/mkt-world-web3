@@ -172,3 +172,12 @@ html:has([data-mkt-home="true"]),body:has([data-mkt-home="true"]){overflow-x:cli
 .h27931-equipped-stage .h27931-prev{left:1.42%}
 .h27931-equipped-stage .h27931-next{right:1.42%}
 [data-mkt-home="true"] .h27931-art-hero .mkt-sakura-controls{left:8.52%;width:82.96%}
+
+/* V31 approved: 0.75% total horizontal inset (about 0.5 mm on Galaxy).
+   Preserve the V28 stage height and sole anchor; reduce shoe bounds 4%. */
+[data-mkt-home="true"] .h27931-home .h27931-art-hero:has(.h27931-equipped-stage){
+  width:99.25%!important;
+  margin-inline:auto!important;
+}
+[data-mkt-home="true"] .h27931-equipped-stage{aspect-ratio:1175.12/1092}
+.h27931-equipped-stage .h27931-shoe-button{left:12.760705%;width:74.478590%;top:11.81392%;height:40.48608%}
