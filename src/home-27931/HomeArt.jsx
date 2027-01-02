@@ -9,16 +9,17 @@ import fever from './fever.png';
 import distance from './distance.png';
 import streak from './streak.png';
 import level from './level.png';
-import efficiency from './efficiency.png';
-import luck from './luck.png';
-import durability from './durability.png';
-import bonus from './bonus.png';
-import efficiencySlot from './efficiency-slot.png';
-import luckSlot from './luck-slot.png';
-import durabilitySlot from './durability-slot.png';
-import bonusSlot from './bonus-slot.png';
+import efficiency from './efficiency-v10.png';
+import luck from './luck-v10.png';
+import durability from './durability-v10.png';
+import bonus from './bonus-v10.png';
+import efficiencySlot from './efficiency-slot-v10.png';
+import luckSlot from './luck-slot-v10.png';
+import durabilitySlot from './durability-slot-v10.png';
+import bonusSlot from './bonus-slot-v10.png';
 export {default as homeStart} from './start.png';
-export {default as homeStage} from './stage-full.png';
+export {default as homeStage} from './stage-v10.png';
+export {default as homeMintIcon} from './mint-nav-v10.png';
 
 function balanceDisplay(text) {
   return /^\d+\.\d+$/.test(text) ? text.replace(/0+$/,'').replace(/\.$/,'') : text;
@@ -50,12 +51,11 @@ export function HomeProgress({stats,session,onSync,syncError}) {
     <div className="h27931-progress">{info.map(([art,label,value])=><div key={label} aria-label={label+' '+value}><img src={art} alt=""/><b>{value}</b></div>)}</div>
   </>;
 }
-export function HomeShoeStats({shoe,onEdit,profileStats,durabilityValue}) {
+export function HomeShoeStats({shoe,onEdit,profileStats}) {
   const entries=[[efficiencySlot,efficiency,'Efficiency',profileStats?.efficiency],[luckSlot,luck,'Luck',profileStats?.luck],[durabilitySlot,durability,'Durability',profileStats?.resilience],[bonusSlot,bonus,'Bonus',null]];
   return <section className="h27931-shoe-stats" aria-label="シューズの装備管理・ステータス">
     <div className="h27931-slots">{entries.map(([slot,,label])=><button key={label} type="button" disabled={!shoe||label==='Bonus'} onClick={onEdit} aria-label={label==='Bonus'?'Bonus（未対応）':label+' 装備管理'}><img src={slot} alt={label}/></button>)}</div>
     <div className="h27931-stats">{entries.map(([,art,label,value])=><div key={label} aria-label={label+' '+val(value)}><img src={art} alt=""/><b>{val(value)}</b></div>)}</div>
-    <div className="h27931-durability">シューズ耐久値 <strong>{val(durabilityValue)} / 100</strong></div>
     <small className="sr-only">装備の確認・変更はシューズ編集へ。Bonusは未対応です。</small>
   </section>;
 }
