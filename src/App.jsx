@@ -24,7 +24,7 @@ import myShoesForge from "./myshoes-v219-forge.png";
 import SakuraGauge from './SakuraGauge.jsx';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import {useTestShoeDesigns,TestShoeDesignPanel} from './TestShoeDesign.jsx';
-import { HomeHeader, HomeProgress, HomeShoeStats, homeStart, homeEdit, homePrev, homeNext } from './home-27931/HomeArt.jsx';
+import { HomeHeader, HomeProgress, HomeShoeStats, homeStart, homeStage } from './home-27931/HomeArt.jsx';
 import './sakura-v3/SakuraV3.css';
 import './sakura-v3/live.css';
 import sakuraMission from './sakura-v3/mission.webp';
@@ -3344,7 +3344,7 @@ function syncSakuraLabelCanvas(event) {
           <div className="mkt-sakura-home v3-live-home mkt-v3 h27931-home space-y-5">
             {/* CENTER STAGE: EQUIPPED SNEAKER OR MANDATORY MARKETPLACE GATE */}
             <HomeProgress stats={playerStats} session={gameSession} syncError={walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error')} onSync={()=>setShowSettingsModal(true)}/>
-<section data-v3-rank={equippedSneaker?.rarity || "NONE"} className="mkt-sakura-hero v3-live-hero bg-white/95 backdrop-blur-xl rounded-[32px] p-4 sm:p-6 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] relative overflow-hidden">
+<section data-v3-rank={equippedSneaker?.rarity || "NONE"} className={`mkt-sakura-hero v3-live-hero relative ${equippedSneaker ? "h27931-art-hero" : "bg-white/95 backdrop-blur-xl rounded-[32px] p-4 sm:p-6 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] overflow-hidden"}`}>
               {/* Subtle Pearl Shimmer Corner */}
               <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-gradient-to-br from-[#F9D5E5]/60 to-[#E6D9FF]/40 blur-2xl pointer-events-none" />
 
@@ -3472,21 +3472,22 @@ function syncSakuraLabelCanvas(event) {
                 </div>
               ) : (
                 /* EQUIPPED SNEAKER VIEW (When real on-chain NFT is verified) */
-                <div className="v3-live-equipped h27931-equipped">
+                <div className="h27931-equipped-stage">
+                  <img className="h27931-stage-backdrop" src={homeStage} alt="" aria-hidden="true"/>
 
-                  <div className="v4-art-frame" key={testShoeDesigns.awaitingDesign(equippedSneaker) ? "design-pending" : (equippedDisplay.image || "fallback")}>
-<div className="v7-shoe-labels"><span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span><span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">Lv.{equippedSneaker.level} / 30</span></div>
-                    <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
-                      {testShoeDesigns.awaitingDesign(equippedSneaker) ? <div className="v3-live-fallback" role="status">シューズデザイン確認中</div> : equippedSneaker.image ? <img src={ownedDisplayArt(equippedDisplay, import.meta.env.BASE_URL)} className="v3-art" onLoad={syncSakuraLabelCanvas} alt={equippedDisplay.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
+                  <div className="h27931-stage-content" key={testShoeDesigns.awaitingDesign(equippedSneaker) ? "design-pending" : (equippedDisplay.image || "fallback")}>
+<span className="h27931-rank" data-rarity={String(equippedSneaker.rarity).toUpperCase()}>{equippedSneaker.rarity}</span><span className="h27931-level">Lv.{equippedSneaker.level} / 30</span>
+                    <button type="button" className="h27931-shoe-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
+                      {testShoeDesigns.awaitingDesign(equippedSneaker) ? <div className="v3-live-fallback" role="status">シューズデザイン確認中</div> : equippedSneaker.image ? <img src={ownedDisplayArt(equippedDisplay, import.meta.env.BASE_URL)} className="h27931-shoe-art" alt={equippedDisplay.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
                     </button>
-                    {[-1,1].map((step)=><button key={step} type="button" className={'h27931-stage-arrow '+(step<0?'h27931-prev':'h27931-next')} aria-label={step<0?'前の所有シューズを確認':'次の所有シューズを確認'} disabled={ownedSneakers.length<2} onClick={()=>{const i=ownedSneakers.findIndex(shoe=>shoe.nftId===equippedSneaker.nftId);if(i>=0){setMyShoePage((i+step+ownedSneakers.length)%ownedSneakers.length);setActiveTab('sneakers');}}}><img src={step<0?homePrev:homeNext} alt=""/></button>)}
+                    {[-1,1].map((step)=><button key={step} type="button" className={'h27931-stage-arrow '+(step<0?'h27931-prev':'h27931-next')} aria-label={step<0?'前の所有シューズを確認':'次の所有シューズを確認'} disabled={ownedSneakers.length<2} onClick={()=>{const i=ownedSneakers.findIndex(shoe=>shoe.nftId===equippedSneaker.nftId);if(i>=0){setMyShoePage((i+step+ownedSneakers.length)%ownedSneakers.length);setActiveTab('sneakers');}}}><span className="sr-only">{step<0?"前のシューズ":"次のシューズ"}</span></button>)}
                   </div>
 
-<button type="button" className="v3-live-name-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
+<button type="button" className="h27931-shoe-name" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
                     <h2 className="v3-name">{testShoeDesigns.awaitingDesign(equippedSneaker) ? "デザイン確認待ち" : String(equippedDisplay.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
                     <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>
-                  <button type="button" className="h27931-edit" onClick={()=>{const index=ownedSneakers.findIndex(shoe=>shoe.nftId===equippedSneaker.nftId);if(index>=0)setMyShoePage(index);setActiveTab('sneakers');}}><img src={homeEdit} alt="シューズ編集"/></button>
+                  <button type="button" className="h27931-edit" onClick={()=>{const index=ownedSneakers.findIndex(shoe=>shoe.nftId===equippedSneaker.nftId);if(index>=0)setMyShoePage(index);setActiveTab('sneakers');}}><span className="sr-only">シューズ編集</span></button>
                 </div>
               )}
 <div className="relative z-10 mt-3 space-y-3 mkt-sakura-controls"><button

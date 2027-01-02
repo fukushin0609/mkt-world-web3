@@ -19,12 +19,6 @@
 .h27931-progress b{position:absolute;top:56%;left:4%;right:4%;text-align:center;font-size:clamp(10px,3vw,15px)}
 [data-mkt-home="true"] .h27931-home .v3-live-hero{margin:2px 0!important;padding:8px!important;border:3px solid #efae45!important;border-radius:24px!important;background:linear-gradient(145deg,#fdbed5,#e487b2 55%,#fbdce6)!important;box-shadow:inset 0 0 0 2px #fff5cd,inset 0 0 0 4px #d77928,0 3px 10px #a34d7560!important}
 [data-mkt-home="true"] .h27931-home .v3-live-hero::before,[data-mkt-home="true"] .h27931-home .v3-live-hero::after{content:none!important}
-[data-mkt-home="true"] .h27931-equipped .v4-art-frame{width:100%!important;max-width:none!important;padding:9px 4px 5px!important;border:0!important;box-shadow:none!important;background:#f5b5d0 url('./stage.png') center/100% 100% no-repeat!important;border-radius:14px!important}
-[data-mkt-home="true"] .h27931-equipped .v7-shoe-labels{padding:0 4px 4px!important}
-[data-mkt-home="true"] .h27931-equipped .v7-shoe-labels .v3-rank{background:linear-gradient(#fff8db,var(--rank-fill,#edf0f3))!important;border:1px solid var(--rank-edge,#bfc3cc)!important}
-[data-mkt-home="true"] .h27931-equipped .v3-art-button{width:76%!important;max-width:none!important;margin:0 auto!important}
-[data-mkt-home="true"] .h27931-equipped .v3-art{background:transparent!important;border:0!important;box-shadow:none!important;object-fit:contain!important}
-[data-mkt-home="true"] .h27931-equipped .v3-live-name-button h2{font-size:clamp(17px,5vw,25px)!important}
 .h27931-edit{width:57%;margin:6px auto 2px}
 .h27931-edit img,.h27931-home .v3-live-start-art{border-radius:999px!important;clip-path:inset(0 round 999px)}
 [data-mkt-home="true"] .h27931-home .mkt-sakura-controls>button{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;min-height:auto!important;display:block!important;width:100%;opacity:1}
@@ -45,3 +39,33 @@
 .h27931-stage-arrow{position:absolute;top:49%;transform:translateY(-50%);width:12%;min-width:32px;padding:0;border:0;background:none}
 .h27931-prev{left:0}.h27931-next{right:0}.h27931-stage-arrow img{width:100%;height:auto;clip-path:circle(48%)}
 .h27931-stage-arrow:disabled{opacity:.55}
+
+/* Use the supplied complete stage as one decoration. Transparent real controls
+   keep the original art alignment; no nested legacy art card or fake rank. */
+[data-mkt-home="true"] .h27931-header .h27931-balance b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-size:clamp(8px,2.7vw,12px);left:40%;right:6%}
+[data-mkt-home="true"] .h27931-home .h27931-art-hero{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;overflow:visible!important;isolation:isolate}
+.h27931-equipped-stage{position:relative;width:100%;isolation:isolate}
+.h27931-stage-backdrop{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.h27931-stage-content{position:absolute;inset:0}
+.h27931-rank{position:absolute;left:12%;top:6.1%;width:37%;height:9.5%;display:flex;align-items:center;justify-content:center;z-index:2;font-size:clamp(12px,4.3vw,20px);font-weight:900;color:var(--rank-ink,#555963);background:linear-gradient(180deg,var(--rank-light,#fafbfc),var(--rank-fill,#edf0f3));border:2px solid var(--rank-edge,#bfc3cc);border-radius:999px;white-space:nowrap}
+.h27931-rank[data-rarity="LEGENDARY"]{background:transparent;border:0;color:transparent}
+.h27931-level{position:absolute;right:8%;top:7.2%;z-index:2;padding:4px 9px;border-radius:99px;font-weight:800;font-size:clamp(10px,3.1vw,14px);color:#790d43;background:#fff6e9e6;border:1px solid #dba353}
+.h27931-shoe-button{position:absolute;left:16%;top:15.7%;width:68%;height:34.3%;padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center}
+.h27931-shoe-art{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;border:0;background:none;filter:none}
+.h27931-shoe-button .v3-live-fallback{width:100%;height:100%;background:transparent;border:0;aspect-ratio:auto;font-size:12px}
+.h27931-shoe-button .v3-live-fallback svg{width:auto;max-height:100%;max-width:100%}
+.h27931-equipped-stage .h27931-stage-arrow{position:absolute;top:32.5%;width:12%;height:13%;transform:translateY(-50%);min-width:0;background:transparent;border:0;border-radius:50%;padding:0;cursor:pointer}
+.h27931-equipped-stage .h27931-prev{left:4%}.h27931-equipped-stage .h27931-next{right:4%}
+.h27931-equipped-stage .h27931-stage-arrow:disabled{background:#fff5f855;opacity:1;cursor:default}
+.h27931-shoe-name{position:absolute;top:55.2%;left:13%;width:74%;text-align:center;color:#702440;background:none;padding:0;border:0;line-height:1.1}
+.h27931-shoe-name h2{margin:0!important;font-size:clamp(14px,4.8vw,22px)!important;font-weight:800;line-height:1.15!important;color:#702440!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h27931-shoe-name .v3-id{font-size:clamp(9px,2.7vw,12px);margin-top:3px;color:#8b5267;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h27931-equipped-stage .h27931-edit{position:absolute;top:65.5%;left:24%;width:52%;height:13%;margin:0;border-radius:999px;background:none;cursor:pointer}
+[data-mkt-home="true"] .h27931-art-hero .mkt-sakura-controls{position:absolute;left:10%;top:80%;width:80%;height:18%;display:block!important;z-index:3;margin:0!important;padding:0!important}
+[data-mkt-home="true"] .h27931-art-hero .mkt-sakura-controls>button{position:absolute;inset:0;height:100%;width:100%;min-height:0!important;border:0!important;border-radius:999px!important;box-shadow:none!important;background:none!important;padding:0!important;margin:0!important;cursor:pointer;transform:none!important}
+[data-mkt-home="true"] .h27931-art-hero .mkt-sakura-controls>button .v3-live-start-art{position:absolute;width:1px!important;height:1px!important;opacity:0;overflow:hidden;clip-path:inset(50%)}
+[data-mkt-home="true"] .h27931-art-hero .mkt-sakura-controls>button:disabled{background:#a58b9690!important;cursor:not-allowed;backdrop-filter:grayscale(.8)}
+[data-mkt-home="true"] .h27931-home .h27931-shoe-stats{margin-top:1px!important}
+[data-mkt-home="true"] .h27931-home .h27931-durability{margin:1px auto;font-size:10px;line-height:1.3}
+[data-mkt-home="true"] nav[aria-label="Main Navigation"]{padding:2px 4px max(2px,env(safe-area-inset-bottom))!important}
+[data-mkt-home="true"] nav .mkt-nav-item{min-height:47px;gap:2px!important}

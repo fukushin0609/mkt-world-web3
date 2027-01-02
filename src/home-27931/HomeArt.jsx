@@ -18,13 +18,14 @@ import luckSlot from './luck-slot.png';
 import durabilitySlot from './durability-slot.png';
 import bonusSlot from './bonus-slot.png';
 export {default as homeStart} from './start.png';
-export {default as homeEdit} from './edit.png';
-export {default as homePrev} from './prev.png';
-export {default as homeNext} from './next.png';
+export {default as homeStage} from './stage-full.png';
 
+function balanceDisplay(text) {
+  return /^\d+\.\d+$/.test(text) ? text.replace(/0+$/,'').replace(/\.$/,'') : text;
+}
 export function HomeHeader({balance,onWallet,onNotice,onProfile,onSettings}) {
   return <header className="h27931-header">
-    {[['MKT',mkt],['MKW',mkw]].map(([name,art])=><button type="button" key={name} className="h27931-balance" onClick={onWallet} aria-label={name+' '+balance(name)}><img src={art} alt=""/><b title={balance(name)}>{balance(name)}</b></button>)}
+    {[['MKT',mkt],['MKW',mkw]].map(([name,art])=><button type="button" key={name} className="h27931-balance" onClick={onWallet} aria-label={name+' '+balance(name)}><img src={art} alt=""/><b title={balance(name)}>{balanceDisplay(balance(name))}</b></button>)}
     {[[notice,'通知',onNotice],[profile,'プロフィール',onProfile],[settings,'設定',onSettings]].map(([art,label,action])=><button type="button" key={label} aria-label={label} onClick={action}><img src={art} alt=""/></button>)}
   </header>;
 }
@@ -55,6 +56,6 @@ export function HomeShoeStats({shoe,onEdit,profileStats,durabilityValue}) {
     <div className="h27931-slots">{entries.map(([slot,,label])=><button key={label} type="button" disabled={!shoe||label==='Bonus'} onClick={onEdit} aria-label={label==='Bonus'?'Bonus（未対応）':label+' 装備管理'}><img src={slot} alt={label}/></button>)}</div>
     <div className="h27931-stats">{entries.map(([,art,label,value])=><div key={label} aria-label={label+' '+val(value)}><img src={art} alt=""/><b>{val(value)}</b></div>)}</div>
     <div className="h27931-durability">シューズ耐久値 <strong>{val(durabilityValue)} / 100</strong></div>
-    <small>装備の確認・変更はシューズ編集へ。Bonusは未対応です。</small>
+    <small className="sr-only">装備の確認・変更はシューズ編集へ。Bonusは未対応です。</small>
   </section>;
 }
