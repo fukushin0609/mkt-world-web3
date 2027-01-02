@@ -89,3 +89,18 @@
 .h27931-stats{gap:4px;overflow:visible}.h27931-stats>div{overflow:visible}.h27931-stats img{width:100%;height:auto;display:block;object-fit:contain;clip-path:none!important;border-radius:0!important}.h27931-stats b{right:8%;}
 .h27931-mint-icon{display:block;width:27px;height:23px;object-fit:contain}
 nav button[aria-current="page"] .h27931-mint-icon{filter:brightness(0) invert(1)}
+
+/* Approved V15: enlarge the full stage slightly, without moving individual artwork.
+   Keep all contact zones in the same coordinate space as the stage image. */
+[data-mkt-home="true"] .h27931-home .h27931-art-hero{
+  width:calc(100.8% + 10.08px)!important;
+  margin-left:calc(-.4% - 5.04px)!important;
+  margin-right:calc(-.4% - 5.04px)!important;
+}
+[data-mkt-home="true"] .h27931-equipped-stage{aspect-ratio:1000 / 1091.5;}
+[data-mkt-home="true"] .h27931-equipped-stage>.h27931-stage-backdrop{
+  width:100%;height:100%!important;object-fit:fill;
+}
+[data-mkt-home="true"] .h27931-stage-content .h27931-rank[data-rarity]{top:5.1%;}
+[data-mkt-home="true"] .h27931-stage-content .h27931-level{top:5.5%;}
+html:has([data-mkt-home="true"]),body:has([data-mkt-home="true"]){overflow-x:clip;}
