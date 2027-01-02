@@ -165,3 +165,10 @@ html:has([data-mkt-home="true"]),body:has([data-mkt-home="true"]){overflow-x:cli
 [data-mkt-home="true"] nav.h26-nav .h26-nav-label.active{color:white!important}
 .h26-stat-track i:has(+i){border-radius:999px 0 0 999px}
 .h26-stat-track .h26-stat-added{border-radius:0 999px 999px 0;border-left:1px solid #fff9;background:linear-gradient(#ffbddb,#e577af)}
+
+/* V28 approved: slightly wider and taller surround, unchanged shoe bounds. */
+[data-mkt-home="true"] .h27931-equipped-stage{aspect-ratio:1184/1092}
+.h27931-equipped-stage .h27931-shoe-button{top:10.127%;height:42.173%}
+.h27931-equipped-stage .h27931-prev{left:1.42%}
+.h27931-equipped-stage .h27931-next{right:1.42%}
+[data-mkt-home="true"] .h27931-art-hero .mkt-sakura-controls{left:8.52%;width:82.96%}
