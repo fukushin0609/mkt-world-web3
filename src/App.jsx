@@ -24,9 +24,9 @@ import myShoesForge from "./myshoes-v219-forge.png";
 import SakuraGauge from './SakuraGauge.jsx';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import {useTestShoeDesigns,TestShoeDesignPanel} from './TestShoeDesign.jsx';
-import { SakuraV3Gauge } from './sakura-v3/SakuraV3Home.jsx';
+import { HomeHeader, HomeProgress, HomeShoeStats, homeStart, homeEdit, homePrev, homeNext } from './home-27931/HomeArt.jsx';
+import './sakura-v3/SakuraV3.css';
 import './sakura-v3/live.css';
-import sakuraStart from './sakura-v3/start.webp';
 import sakuraMission from './sakura-v3/mission.webp';
 import { exhibitionIds } from './mkt-rotation.mjs';
 import { approvedShoeImage, rotationBucket, uniqueExhibitionIds } from './mkt-approved-shoes.mjs';
@@ -3242,12 +3242,7 @@ function syncSakuraLabelCanvas(event) {
       {/* ====================================================================
           TOP HEADER BAR (User Profile, Balances, Energy, Notifications, Settings)
           ==================================================================== */}
-      {activeTab === 'home' ? <header className="v3-live-header">
-        <button type="button" className="v3-live-brand" aria-label="プロフィール編集" onClick={openPlayerProfile}>{validAvatar(playerProfile.profile?.avatar)?<span className="mkt-home-avatar"><img src={playerProfile.profile.avatar} alt="プロフィール写真"/></span>:<span className="v15-logo"><Crown aria-hidden="true"/></span>}<span className="v15-brand-copy"><strong>MKT WORLD</strong><small>MOVE TO EARN</small></span></button>
-        <button type="button" className="v3-live-notice" aria-label="通知" onClick={()=>setShowNotificationsModal(true)}><Bell aria-hidden="true"/></button>
-        <button type="button" className="v3-live-profile" aria-label="プロフィール" onClick={openPlayerProfile}><User aria-hidden="true"/></button>
-        <button type="button" className="v3-live-settings" aria-label="設定" onClick={()=>setShowSettingsModal(true)}><Settings aria-hidden="true"/></button>
-      </header> : activeTab === 'sneakers' ? null : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
+      {activeTab === 'home' ? <HomeHeader balance={spendingText} onWallet={()=>setActiveTab('wallet')} onNotice={()=>setShowNotificationsModal(true)} onProfile={openPlayerProfile} onSettings={()=>setShowSettingsModal(true)}/> : activeTab === 'sneakers' ? null : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           {/* Left: Brand & Player Level Pill */}
           <div className="flex items-center gap-2.5">
@@ -3346,13 +3341,9 @@ function syncSakuraLabelCanvas(event) {
             TAB 1: HOME SCREEN
             ------------------------------------------------------------------ */}
         {activeTab === 'home' && (
-          <div className="mkt-sakura-home v3-live-home mkt-v3 space-y-5">
+          <div className="mkt-sakura-home v3-live-home mkt-v3 h27931-home space-y-5">
             {/* CENTER STAGE: EQUIPPED SNEAKER OR MANDATORY MARKETPLACE GATE */}
-            {equippedSneaker && (<div className="v4-player-strip" aria-label="プレイヤー進捗">
-                    <span className="v4-stat-chip"><span className="v7-stat-label"><Footprints aria-hidden="true"/>累計距離</span><b>{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? playerStats.totalDistanceKm.toFixed(3) : '—'} km</b></span>
-                    <span className="v4-stat-chip"><span className="v7-stat-label"><Clock aria-hidden="true"/>継続日数</span><b>{gameSession && Number.isFinite(playerStats.streakDays) ? playerStats.streakDays : '—'} 日</b></span>
-                    <span className="v4-stat-chip"><span className="v7-stat-label"><Star aria-hidden="true"/>プレイヤー</span><b>Lv.{gameSession && Number.isFinite(playerStats.totalDistanceKm) ? Math.floor(playerStats.totalDistanceKm / 2) + 1 : '—'}</b></span>
-                  </div>)}
+            <HomeProgress stats={playerStats} session={gameSession} syncError={walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error')} onSync={()=>setShowSettingsModal(true)}/>
 <section data-v3-rank={equippedSneaker?.rarity || "NONE"} className="mkt-sakura-hero v3-live-hero bg-white/95 backdrop-blur-xl rounded-[32px] p-4 sm:p-6 border border-[#F5B8D0] shadow-[0_18px_45px_rgba(236,120,167,0.16)] relative overflow-hidden">
               {/* Subtle Pearl Shimmer Corner */}
               <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-gradient-to-br from-[#F9D5E5]/60 to-[#E6D9FF]/40 blur-2xl pointer-events-none" />
@@ -3481,20 +3472,21 @@ function syncSakuraLabelCanvas(event) {
                 </div>
               ) : (
                 /* EQUIPPED SNEAKER VIEW (When real on-chain NFT is verified) */
-                <div className="v3-live-equipped">
+                <div className="v3-live-equipped h27931-equipped">
 
                   <div className="v4-art-frame" key={testShoeDesigns.awaitingDesign(equippedSneaker) ? "design-pending" : (equippedDisplay.image || "fallback")}>
 <div className="v7-shoe-labels"><span className="v3-pill v3-rank v4-frame-pill v4-frame-left">{equippedSneaker.rarity}</span><span className="v3-pill v4-shoe-level v4-frame-pill v4-frame-right">Lv.{equippedSneaker.level} / 30</span></div>
                     <button type="button" className="v3-art-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
                       {testShoeDesigns.awaitingDesign(equippedSneaker) ? <div className="v3-live-fallback" role="status">シューズデザイン確認中</div> : equippedSneaker.image ? <img src={ownedDisplayArt(equippedDisplay, import.meta.env.BASE_URL)} className="v3-art" onLoad={syncSakuraLabelCanvas} alt={equippedDisplay.name}/> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}
                     </button>
+                    {[-1,1].map((step)=><button key={step} type="button" className={'h27931-stage-arrow '+(step<0?'h27931-prev':'h27931-next')} aria-label={step<0?'前の所有シューズを確認':'次の所有シューズを確認'} disabled={ownedSneakers.length<2} onClick={()=>{const i=ownedSneakers.findIndex(shoe=>shoe.nftId===equippedSneaker.nftId);if(i>=0){setMyShoePage((i+step+ownedSneakers.length)%ownedSneakers.length);setActiveTab('sneakers');}}}><img src={step<0?homePrev:homeNext} alt=""/></button>)}
                   </div>
 
 <button type="button" className="v3-live-name-button" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
                     <h2 className="v3-name">{testShoeDesigns.awaitingDesign(equippedSneaker) ? "デザイン確認待ち" : String(equippedDisplay.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
                     <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>
-
+                  <button type="button" className="h27931-edit" onClick={()=>{const index=ownedSneakers.findIndex(shoe=>shoe.nftId===equippedSneaker.nftId);if(index>=0)setMyShoePage(index);setActiveTab('sneakers');}}><img src={homeEdit} alt="シューズ編集"/></button>
                 </div>
               )}
 <div className="relative z-10 mt-3 space-y-3 mkt-sakura-controls"><button
@@ -3511,7 +3503,7 @@ onClick={() => {
                     : 'bg-[#F9D5E5]/60 text-[#49333F]/45 border border-[#F5B8D0] cursor-not-allowed'
                 }`}
               >
-                {equippedSneaker ? <img className="v3-live-start-art" src={sakuraStart} alt={t.startWalk}/> : <span>{t.startWalk}</span>}
+                <img className="v3-live-start-art" src={homeStart} alt={t.startWalk}/>
                 {!equippedSneaker && (
                   <span className="text-[10px] font-semibold tracking-normal mt-0.5">
                     {t.noSneakerLocked}
@@ -3520,10 +3512,7 @@ onClick={() => {
               </button>
 </div>
             </section>
-<div className="v3-live-meters"><div className="mkt-sakura-meters">
-<div><SakuraV3Gauge label="エナジー" value={playerStats.currentEnergy} max={playerStats.maxEnergy} energy />
-{walletState.connected && network==='devnet' && (syncStatus==='error'||syncStatus==='auth'||gameConnectionStatus==='error') && <button type="button" onClick={()=>setShowSettingsModal(true)} className="text-xs text-rose-600 underline">同期を確認</button>}</div>
-<SakuraV3Gauge label="耐久値" value={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} max={100}/><SakuraV3Gauge label="フィーバー" value={playerStats.fever?.active?100:playerStats.fever?.percent} max={100} fever multiplier={playerStats.fever?.multiplier} active={playerStats.fever?.active}/></div></div>
+<HomeShoeStats shoe={equippedSneaker} profileStats={equippedSneaker?.stats} durabilityValue={equippedSneaker?.durability ?? (equippedSneaker && playerStats.sneakerCount===1 ? playerStats.serverShoeDurability : null)} onEdit={()=>{const index=ownedSneakers.findIndex(shoe=>shoe.nftId===equippedSneaker?.nftId);if(index>=0)setMyShoePage(index);setActiveTab('sneakers');}}/>
 <button type="button" className="v3-live-mission" onClick={()=>setActiveTab('mission')}><img src={sakuraMission} alt="今月のミッション 今日もコツコツ歩行"/></button>
 
             {/* REAL GPS LIVE TELEMETRY PANEL (When GPS Walk is Active) */}
