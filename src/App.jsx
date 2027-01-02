@@ -24,7 +24,7 @@ import myShoesForge from "./myshoes-v219-forge.png";
 import SakuraGauge from './SakuraGauge.jsx';
 import { ownedDisplayArt } from './sakura-v3/owned-display-art.mjs';
 import {useTestShoeDesigns,TestShoeDesignPanel} from './TestShoeDesign.jsx';
-import { HomeHeader, HomeProgress, HomeShoeStats, homeStart, homeStage, homeMintIcon } from './home-27931/HomeArt.jsx';
+import { HomeHeader, HomeProgress, HomeShoeStats, HomeNav, HomeShoeType, homeStart, homeStage, homeMintIcon } from './home-27931/HomeArt.jsx';
 import './sakura-v3/SakuraV3.css';
 import './sakura-v3/live.css';
 import HomeShoeVisual from './home-27931/HomeShoeVisual.jsx';
@@ -1934,7 +1934,7 @@ const [gpsSession, setGpsSession] = useState({
   const [transferBusy, setTransferBusy] = useState(false);
 
   // Notification Log (Real system & security notices only)
-  const [notifications] = useState([
+  const [notifications, setNotifications] = useState([
     {
       id: 'sys-1',
       title: 'MKT WORLD 開発プレビュー（取引未実装）',
@@ -3242,7 +3242,7 @@ function syncSakuraLabelCanvas(event) {
       {/* ====================================================================
           TOP HEADER BAR (User Profile, Balances, Energy, Notifications, Settings)
           ==================================================================== */}
-      {activeTab === 'home' ? <HomeHeader balance={spendingText} onWallet={()=>setActiveTab('wallet')} onNotice={()=>setShowNotificationsModal(true)} onProfile={openPlayerProfile} onSettings={()=>setShowSettingsModal(true)}/> : activeTab === 'sneakers' ? null : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
+      {activeTab === 'home' ? <HomeHeader balance={spendingText} unread={notifications.some(n=>n.unread)} onWallet={()=>setActiveTab('wallet')} onNotice={()=>{setShowNotificationsModal(true);setNotifications(ns=>ns.map(n=>({...n,unread:false})));}} onProfile={openPlayerProfile} onSettings={()=>setShowSettingsModal(true)}/> : activeTab === 'sneakers' ? null : (      <header className="mkt-sakura-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#F5B8D0]/60">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           {/* Left: Brand & Player Level Pill */}
           <div className="flex items-center gap-2.5">
@@ -3476,17 +3476,16 @@ function syncSakuraLabelCanvas(event) {
                   <img className="h27931-stage-backdrop" src={homeStage} alt="" aria-hidden="true"/>
 
                   <div className="h27931-stage-content" data-rarity={String(equippedSneaker.rarity).toUpperCase()} key={testShoeDesigns.awaitingDesign(equippedSneaker) ? "design-pending" : (equippedDisplay.image || "fallback")}>
-                    <img className="h27931-rank-clean" src={homeStage} alt="" aria-hidden="true"/>
-<span className="h27931-rank" data-rarity={String(equippedSneaker.rarity).toUpperCase()}>{equippedSneaker.rarity}</span><span className="h27931-level">Lv.{equippedSneaker.level} / 30</span>
+<span className="h27931-rank" data-rarity={String(equippedSneaker.rarity).toUpperCase()}>{equippedSneaker.rarity}</span>
                     {!testShoeDesigns.awaitingDesign(equippedSneaker) && equippedSneaker.image ? <HomeShoeVisual src={ownedDisplayArt(equippedDisplay, import.meta.env.BASE_URL)} alt={equippedDisplay.name} onClick={()=>setActiveTab('sneakers')}/> : <button type="button" className="h27931-shoe-button" data-shoe-fallback={!testShoeDesigns.awaitingDesign(equippedSneaker) ? "true" : undefined} onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">{testShoeDesigns.awaitingDesign(equippedSneaker) ? <div className="v3-live-fallback" role="status">シューズデザイン確認中</div> : <div className="v3-live-fallback"><SneakerSVG spec={equippedSneaker} size={200}/></div>}</button>}
                     {[-1,1].map((step)=><button key={step} type="button" className={'h27931-stage-arrow '+(step<0?'h27931-prev':'h27931-next')} aria-label={step<0?'前の所有シューズを確認':'次の所有シューズを確認'} disabled={ownedSneakers.length<2} onClick={()=>{const i=ownedSneakers.findIndex(shoe=>shoe.nftId===equippedSneaker.nftId);if(i>=0){setMyShoePage((i+step+ownedSneakers.length)%ownedSneakers.length);setActiveTab('sneakers');}}}><span className="sr-only">{step<0?"前のシューズ":"次のシューズ"}</span></button>)}
                   </div>
 
 <button type="button" className="h27931-shoe-name" onClick={()=>setActiveTab('sneakers')} aria-label="シューズ変更・育成ステータス確認">
                     <h2 className="v3-name">{testShoeDesigns.awaitingDesign(equippedSneaker) ? "デザイン確認待ち" : String(equippedDisplay.name ?? "").replace(/\s*#\d+\s*$/, "")}</h2>
-                    <div className="v3-id">{equippedSneaker.formattedId} / {String(equippedSneaker.type || '').toUpperCase()}</div>
                   </button>
-                  <button type="button" className="h27931-edit" onClick={()=>{const index=ownedSneakers.findIndex(shoe=>shoe.nftId===equippedSneaker.nftId);if(index>=0)setMyShoePage(index);setActiveTab('sneakers');}}><span className="sr-only">シューズ編集</span></button>
+                  <button type="button" className="h27931-edit" onClick={()=>{const index=ownedSneakers.findIndex(shoe=>shoe.nftId===equippedSneaker.nftId);if(index>=0)setMyShoePage(index);setActiveTab('sneakers');}}>シューズ編集</button>
+                  <div className="h26-shoe-meta"><HomeShoeType type={equippedSneaker.type}/><span className="h26-level"><span aria-hidden="true" className="h26-level-star">★</span>Lv.{equippedSneaker.level ?? '—'} / 30</span></div>
                 </div>
               )}
 <div className="relative z-10 mt-3 space-y-3 mkt-sakura-controls"><button
@@ -4435,7 +4434,7 @@ routePoints={gpsSession.routePoints}
       {/* ====================================================================
           FIXED BOTTOM 5-TAB NAVIGATION BAR
           ==================================================================== */}
-      <nav
+      {activeTab==='home' ? <HomeNav items={[{id:'home',label:t.navHome},{id:'sneakers',label:'MINT'},{id:'market',label:t.navMarket},{id:'ranking',label:t.navRanking},{id:'wallet',label:t.navWallet}]} onSelect={setActiveTab}/> : <nav
         aria-label="Main Navigation"
         className="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-xl border-t border-[#F5B8D0]/80 shadow-[0_-8px_30px_rgba(236,120,167,0.12)]"
       >
@@ -4468,7 +4467,7 @@ routePoints={gpsSession.routePoints}
             );
           })}
         </div>
-      </nav>
+      </nav>}
 
       {/* ====================================================================
           MODAL 1: ONBOARDING & SOLANA WALLET AUTHENTICATION
