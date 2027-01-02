@@ -181,3 +181,20 @@ html:has([data-mkt-home="true"]),body:has([data-mkt-home="true"]){overflow-x:cli
 }
 [data-mkt-home="true"] .h27931-equipped-stage{aspect-ratio:1175.12/1092}
 .h27931-equipped-stage .h27931-shoe-button{left:12.760705%;width:74.478590%;top:11.81392%;height:40.48608%}
+
+/* V32 approved: align fixed bottom navigation with its own artwork.
+   Reserve the full bar height so the last stat can scroll above the bar. */
+[data-mkt-home="true"]{
+  --nav-bottom:max(2px,calc(env(safe-area-inset-bottom,0px) - 6px));
+  padding-bottom:calc(min(19.25676vw,92.43243px) + var(--nav-bottom) + 8px)!important;
+}
+[data-mkt-home="true"] nav.h26-nav[aria-label="Main Navigation"]{
+  bottom:var(--nav-bottom);
+  padding:0!important;
+  isolation:isolate;
+}
+[data-mkt-home="true"] nav.h26-nav[aria-label="Main Navigation"]::before{
+  content:"";position:absolute;inset:2px 0 calc(-1 * var(--nav-bottom) - 2px);
+  background:linear-gradient(to bottom,#fbe3ed00,#fbe3ed 12px,#fbe3ed);
+  z-index:-1;pointer-events:none;
+}
